@@ -1,5 +1,5 @@
 import sys, math
-sys.path.insert(0, "/home/claude/shiftbots-repo/tools")
+sys.path.insert(0, "/home/claude/shiftbots/tools")
 import bpy
 from lib import *
 
@@ -112,6 +112,6 @@ for o in bpy.data.objects:
         o.location = piv + (o.location - piv) * 1.25
         o.scale = o.scale * 1.25
 studio((0, 0, 0.6), (1.45, -2.55, 1.15), lens=70, res=int(__import__("os").environ.get("RES","1100")), samples=int(__import__("os").environ.get("SPP","128")))
-bpy.context.scene.render.filepath = f"/home/claude/shiftbots-repo/renders/robot_{__import__('os').environ.get('SCHEME','blue')}.png"
+bpy.context.scene.render.filepath = f"/home/claude/shiftbots/renders/robot_{__import__('os').environ.get('SCHEME','blue')}.png"
 bpy.ops.render.render(write_still=True)
 print("saved")

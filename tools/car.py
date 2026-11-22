@@ -1,5 +1,5 @@
 import sys, math
-sys.path.insert(0, "/home/claude/shiftbots-repo/tools")
+sys.path.insert(0, "/home/claude/shiftbots/tools")
 import bpy
 from lib import *
 
@@ -72,6 +72,6 @@ for y in (-0.29, 0.29):
         wheel((sx * 0.235, y, 0.1), 0.1, 0.075, P, "x", 5, sx)
 
 studio((0, 0, 0.22), (1.55, -1.95, 0.9), lens=60, res=int(__import__("os").environ.get("RES","1100")), samples=int(__import__("os").environ.get("SPP","128")))
-bpy.context.scene.render.filepath = f"/home/claude/shiftbots-repo/renders/car_{__import__('os').environ.get('SCHEME','blue')}.png"
+bpy.context.scene.render.filepath = f"/home/claude/shiftbots/renders/car_{__import__('os').environ.get('SCHEME','blue')}.png"
 bpy.ops.render.render(write_still=True)
 print("saved")
