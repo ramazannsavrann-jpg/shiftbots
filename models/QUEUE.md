@@ -21,3 +21,5 @@ Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-
 | 13 | Flexi Shark (9 joints, full-model sweep) | 2.99 EUR | v2: domed segments, rounded necks, no nubs (critic v1 said too mechanical); mechanics re-validated; owner to judge before upload |
 | 14 | Bundle: Flexi Gecko + Dragon + Axolotl + Shark | 8.99 EUR | create after singles |
 | 15 | Haunted graveyard scatter set (9 STL) | 4.99 EUR | files + render + listing ready |
+| 16 | Dungeon dressing set (7 STL) | 4.99 EUR | files + render + listing ready |
+| 17 | Bundle: Medieval village + Graveyard + Dungeon + Fantasy dice tower | 14.99 EUR | create after singles |
