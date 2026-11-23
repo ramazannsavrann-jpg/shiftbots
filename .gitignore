@@ -1,1 +1,4 @@
 __pycache__/
+figures/out/**/*.stl
+upload/
+figures/out/**/*.3mf

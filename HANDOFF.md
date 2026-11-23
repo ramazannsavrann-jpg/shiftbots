@@ -64,3 +64,5 @@ so the pipeline is: concept image (FLUX.1-schnell) -> image-to-3D (Microsoft TRE
 - Cults3D: tick "made with AI" (honest). No copyrighted characters (no Yoda/Superman/club logos).
 - After figures: articulated (flexi) dragon = AI-sculpted head/wings/tail + proven barrel-joint chain (models/flexi).
 - Use agents: design-critic (quality), mech-qa (print), listing-writer (marketing/price) before uploading.
+
+- 2026-11-23 11:00: beer_belly_man uploaded (5.99 EUR). Cleanup that worked: figure_post.py (Blender voxel shell 0.25 mm + eroded voxel core, manifold union) -> fast_simplification to ~160k tris -> pymeshfix repair -> zip STL (<3.8 MB for Chrome upload) + 3MF. Render with system/fig_render.py (color = AI texture as paint suggestion, grey = real print file).

@@ -1,11 +1,11 @@
 {
- "tris": 269490,
+ "tris": 2004432,
  "watertight": true,
  "size_mm": [
-  83.5,
-  57.5,
-  120.0
+  83.3,
+  57.2,
+  119.4
  ],
- "volume_cm3": 164.2,
+ "volume_cm3": 147.6,
  "bodies": 1
 }

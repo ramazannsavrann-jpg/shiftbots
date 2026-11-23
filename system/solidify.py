@@ -24,6 +24,8 @@ inside = ndimage.binary_erosion(inside, iterations=DIL) | G
 lab, n = ndimage.label(inside)
 if n > 1:
     sizes = ndimage.sum(inside, lab, range(1, n + 1)); inside = lab == (1 + int(np.argmax(sizes)))
+ER = int(__import__("os").environ.get("ERODE", 0))
+if ER: inside = ndimage.binary_erosion(inside, iterations=ER)
 print("filled frac", float(inside.mean()), flush=True)
 inside[:, :, 0] = False
 vol = ndimage.gaussian_filter(inside.astype(np.float32), 0.6)
