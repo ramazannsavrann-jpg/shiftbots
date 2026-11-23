@@ -8,7 +8,8 @@ Rule: every product = printable STL (watertight, single body, flat base, no supp
 | 2 | Sci-Fi Outpost scatter terrain (11 pcs) | 4.99 EUR | files + renders + listing ready, waiting upload |
 | 3 | Sci-Fi Outpost dice tower (matches #2) | 4.99 EUR | files + render + listing ready |
 | 4 | Industrial sci-fi base toppers pack (25/32/40/50 mm, many variants) | 3.99 EUR | files (32 STL) + renders + listing ready |
-| 5 | Sci-Fi Outpost Vol.2: modular walls, cargo container, comms tower | 4.99 EUR | in progress |
-| 6 | Bundle: Outpost Vol.1 + Vol.2 + dice tower | 11.99 EUR | queued |
+| 5 | Sci-Fi Outpost Vol.2: modular walls, cargo container, comms tower | 4.99 EUR | files (8 STL) + render + listing ready |
+| 6 | Bundle: Outpost Vol.1 + Vol.2 + dice tower | 11.99 EUR | listing ready (create on Cults3D after singles) |
+| 7 | TCG commander deck box (100 sleeved cards), sliding lid | 2.99 EUR | in progress |
 
 Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-35); sci-fi scatter sets sell at USD 2.99-5.99; base template packs sell (USD 8 for 168). Plain functional prints compete with free files.
