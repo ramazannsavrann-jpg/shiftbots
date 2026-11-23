@@ -103,3 +103,11 @@ Upload packs live in upload/ (gitignored, rebuild with zip -j from the stl folde
 ### Owner preferences
 Turkish, short messages, copy-paste lines for anything he types, no paid services, publish allowed ("üret koy"),
 show only polished images, never type his passwords/keys, tokens only via GitHub secrets.
+
+## UPDATE 2026-11-23 17:50
+- The other account's retry (commit 2e5386f, 13:58) failed: HF ZeroGPU free quota was 0 for the day ("exceeded your ZeroGPU runs limit").
+- Cause found: figure_job.py tried all 3 jobs in one run, so the daily quota was split / wasted. Fixed:
+  only ONE 3D attempt per run, jobs sorted by "priority" (dragon_statue = 1, others default 9).
+- Tomorrow (2026-11-24, after ~10:00 TR): bump figures/jobs/dragon_statue.json (e.g. add/raise "try") and push.
+  Only the dragon runs. When model.glb appears, follow the beer-man cleanup recipe (system/figure_post.py), render, design-critic, upload ~5.99 €.
+  Next days: give hoodie_skeleton priority 2, old_fisherman priority 3 (or just leave default; one per day in name order).

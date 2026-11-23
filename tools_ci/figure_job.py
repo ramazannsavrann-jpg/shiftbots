@@ -68,7 +68,10 @@ def to3d_v1(img, seed, out):
     shutil.copy(glb, os.path.join(out, "model.glb"))
 
 
-for job in sorted(glob.glob("figures/jobs/*.json")):
+# One 3D attempt per run: the free ZeroGPU quota only covers ~1 model a day.
+# Lower "priority" runs first (default 9), then by name.
+_jobs = sorted(glob.glob("figures/jobs/*.json"), key=lambda p: (json.load(open(p)).get("priority", 9), p))
+for job in _jobs:
     name = os.path.splitext(os.path.basename(job))[0]
     out = os.path.join("figures", "out", name); os.makedirs(out, exist_ok=True)
     j = json.load(open(job)); seed = int(j.get("seed", 7)); log = []
@@ -95,3 +98,5 @@ for job in sorted(glob.glob("figures/jobs/*.json")):
     except Exception as e:
         log.append("FAILED: " + traceback.format_exc()[-1500:])
     open(os.path.join(out, "log.txt"), "w").write("\n".join(log)); print(name, log)
+    if not j.get("concept_only"):
+        break  # quota spent on this job; others wait for the next run
