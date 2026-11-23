@@ -1,5 +1,6 @@
 {
  "prompt": "a single majestic fierce dragon with one head perched on a rocky outcrop, wings spread, detailed overlapping scales, horns and spines, tail wrapped around the rock, collectible statue, highly detailed hand-sculpted look, studio product photo, soft light, plain light grey background, three-quarter view",
  "seed": 23,
- "concept_only": false
+ "concept_only": false,
+ "engine": "tripo"
 }
