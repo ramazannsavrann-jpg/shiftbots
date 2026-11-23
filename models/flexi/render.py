@@ -44,7 +44,8 @@ if mode == "hero":
     out = f"/home/claude/shiftbots/renders/{NAME}.png"
 elif mode == "close":
     place(f"{D}/{NAME}.stl", 0.0, 0.05, 10, silk("g1", C1, C2))
-    studio((0.35, 0.0, 0.0), (0.75, -0.75, 0.6), lens=72, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
+    CX = float(os.environ.get("CX", 0.35))
+    studio((CX, float(os.environ.get("CY", 0.0)), 0.0), (CX + 0.4, -0.75, 0.6), lens=72, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
     out = f"/home/claude/shiftbots/renders/{NAME}_close.png"
 else:
     cols = [((0.95, 0.35, 0.02), (0.6, 0.02, 0.05)), ((0.75, 0.2, 0.9), (0.05, 0.25, 0.85)), ((1.0, 0.8, 0.1), (0.9, 0.2, 0.3))]
