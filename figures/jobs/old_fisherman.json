@@ -2,5 +2,6 @@
  "prompt": "an old bearded sea fisherman in a rain coat and wool beanie, holding a big fish proudly, wrinkled weathered face, rubber boots, collectible figurine, full body visible head to feet, standing on a simple round base, highly detailed hand-sculpted look, realistic anatomy and cloth folds, single solid piece, studio product photo, soft light, plain light grey background, three-quarter front view",
  "seed": 11,
  "concept_only": false,
- "engine": "tripo"
+ "engine": "tripo",
+ "try": 1
 }
