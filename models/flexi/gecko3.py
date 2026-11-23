@@ -77,45 +77,71 @@ def leg3(cx, side, fwd, s=1.0):
 
 
 def head3(cx):
-    skull = M.sphere(1.0, SEG).scale([12.5, 10.5, 8.5]).translate([cx, 0, 0])
-    snout = M.sphere(1.0, SEG).scale([7.2, 8.0, 6.0]).translate([cx + 9.2, 0, 0])
-    h = ground(M.batch_hull([skull, snout]))
+    skull = M.sphere(1.0, SEG).scale([12.5, 10.5, 7.6]).translate([cx, 0, 1.4])
+    snout = M.sphere(1.0, SEG).scale([9.0, 5.6, 3.6]).translate([cx + 10.0, 0, 1.2])
+    foot = [M.sphere(1.0, SEG).scale([11.0, 9.0, 0.3]).translate([cx, 0, 0.3]),          # undercut jaw: 45 deg chamfer to the bed
+            M.sphere(1.0, SEG).scale([7.8, 4.6, 0.3]).translate([cx + 10.0, 0, 0.3])]
+    h = ground(M.batch_hull([skull, snout] + foot))
     for sg in (1, -1):
-        # eyelid ring + eye (big gecko eye, pupil slit)
-        h = h + M.sphere(1.0, 48).scale([4.9, 4.6, 4.3]).translate([cx + 2.4, sg * 6.4, 5.9])
-        h = h - M.sphere(4.2, 48).translate([cx + 2.6, sg * 7.0, 6.4])
-        h = h + M.sphere(3.9, 48).translate([cx + 2.6, sg * 7.0, 6.2])
-        h = h - M.cube([1.1, 3, 5.6]).translate([cx + 5.0, sg * 10.0 - 1.5, 3.6])
+        # eyelid ring + big bulging eye with a vertical slit pupil (no hollow crescent)
+        h = h + M.sphere(1.0, 48).scale([4.4, 3.6, 3.4]).translate([cx + 2.4, sg * 7.6, 4.6])
+        h = h + M.sphere(2.75, 48).translate([cx + 2.6, sg * 8.4, 4.9])
+        h = h - M.cube([0.7, 1.6, 3.4], center=True).translate([cx + 2.6, sg * 11.1, 4.9])
         # brow ridge (hull down to skull, <=45 deg)
         h = h + M.batch_hull([M.sphere(1.0, 20).scale([3.6, 1.4, 1.0]).translate([cx + 2.0, sg * 4.6, 8.6]),
                               M.sphere(1.0, 20).scale([3.0, 1.2, 0.8]).translate([cx + 1.5, sg * 4.0, 7.2])])
-        # nostrils with rims
-        h = h + M.sphere(1.0, 16).scale([1.5, 1.2, 0.9]).translate([cx + 14.6, sg * 2.5, 4.8])
-        h = h - M.sphere(0.7, 12).translate([cx + 15.3, sg * 2.6, 5.1])
+        # nostril slits cut into the snout
+        h = h - M.cube([1.6, 0.6, 2.0], center=True).rotate([0, 0, sg * 25]).translate([cx + 14.2, sg * 2.4, 4.4])
         # ear opening behind the eye
         h = h - M.sphere(1.0, 20).scale([1.3, 1.0, 1.6]).translate([cx - 6.8, sg * 9.6, 3.6])
-        # cheek tubercles
-        for dx, dy, dz in ((-3.5, 8.2, 4.6), (-5.5, 7.4, 5.8), (-1.5, 8.6, 3.0)):
-            h = h + M.sphere(1.0, 12).scale([0.75, 0.75, 0.6]).translate([cx + dx, sg * dy, dz])
-    # granular tubercles on top of the head
-    for dx, dy in ((-4, 0), (-7, 2.4), (-7, -2.4), (-2, 2.2), (-2, -2.2), (-9.5, 0), (-4.5, 4.4), (-4.5, -4.4)):
-        z = 8.5 * math.sqrt(max(0.0, 1 - (dx / 12.5) ** 2 - (dy / 10.5) ** 2))
-        h = h + M.sphere(1.0, 12).scale([0.8, 0.8, 0.6]).translate([cx + dx, dy, z - 0.25])
+    # soft frontal ridge between the eyes (reads as a head shape, not dots)
+    h = h + M.batch_hull([M.sphere(1.0, 24).scale([5.0, 2.6, 1.0]).translate([cx + 1.0, 0, 7.9]),
+                          M.sphere(1.0, 24).scale([4.0, 2.0, 0.8]).translate([cx + 7.5, 0, 5.6])])
     # smile line
     grv = M.cube([19, 40, 0.8]).translate([cx + 1, -20, 2.3])
-    h = h - (grv - ground(M.batch_hull([M.sphere(1.0, SEG).scale([11.8, 9.8, 7.8]).translate([cx, 0, 0]),
-                                        M.sphere(1.0, SEG).scale([6.5, 7.3, 5.3]).translate([cx + 9.2, 0, 0])])))
+    h = h - (grv - ground(M.batch_hull([M.sphere(1.0, SEG).scale([11.8, 9.8, 6.9]).translate([cx, 0, 1.4]),
+                                        M.sphere(1.0, SEG).scale([8.3, 4.9, 2.9]).translate([cx + 10.0, 0, 1.2])])))
     return h
 
 
+def side_scales(pin, s, H, Rc):
+    """Low pointed scale plates in one row each side of the spine, tips leaning back toward the tail."""
+    r0, b, rmax, _ = g.jd(s, H)
+    r = rmax + g.C + 0.5 * (Rc - rmax - g.C)
+    out = []
+    for deg in (125, 150, -150, -125):
+        a = math.radians(deg)
+        x, y = pin + r * math.cos(a), r * math.sin(a)
+        z = dome_z(r, Rc, H)
+        front = M.sphere(1.0, 14).scale([1.1 * s, 0.95 * s, 0.4]).translate([x + 0.5 * s, y, z - 0.22])
+        tip = M.sphere(0.18, 6).translate([x - 1.6 * s, y + 0.25 * math.sin(a) * s, dome_z(min(Rc - 0.3, r + 0.6), Rc, H) - 0.15])
+        out.append(M.batch_hull([front, tip]))
+    return out
+
+
 def extras(nxt, tag, pin, s, H, Rc):
-    for t in tubercles(pin, s, H, Rc, rows=(0.35, 0.85) if s >= 1.1 else ((0.55,) if s >= 0.85 else ())):
+    for t in side_scales(pin, s, H, Rc):
         nxt = nxt + t
     nxt = nxt + spine(pin, s, H, Rc)
     if tag in ("gfront", "grear"):
         for side in (1, -1):
             nxt = nxt + leg3(pin, side, 1 if tag == "gfront" else -1)
     return nxt
+
+
+def tail_tip_scales(tip, pin):
+    """Small pointed plates along the top of the tail-tip cone so it matches the scaled tail."""
+    lo = tip.bounding_box()[0]
+    for k, x in enumerate(np.linspace(pin - 6.5, lo + 1.6, 4)):
+        sl = tip ^ M.cube([0.6, 1.2, 40]).translate([x - 0.3, -0.6, -1])
+        if sl.is_empty():
+            continue
+        z = sl.bounding_box()[5]
+        sz = 0.9 - 0.12 * k
+        front = M.sphere(1.0, 12).scale([sz, 0.8 * sz, 0.35]).translate([x + 0.4, 0, z - 0.2])
+        point = M.sphere(0.15, 6).translate([x - 1.4 * sz, 0, z - 0.25])
+        tip = tip + M.batch_hull([front, point])
+    return tip
 
 
 SEGS = [("head", 1.0, 8.0, None),
@@ -136,7 +162,8 @@ SEGS = [("head", 1.0, 8.0, None),
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
-    parts, pins = g.build(SEGS, head3, extras, tip_len=15)
+    parts, pins = g.build(SEGS, head3, extras, tip_len=8)
+    parts[-1] = tail_tip_scales(parts[-1], pins[-1])
     curl = [float(x) for x in os.environ.get("CURL", "0,6,3,3,4,12,16,18,20,22,22,22,22").split(",")]
     curl = (curl + [0] * len(pins))[:len(pins)]
     parts, P = g.pose(parts, pins, curl)

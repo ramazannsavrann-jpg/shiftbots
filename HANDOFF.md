@@ -132,3 +132,16 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   Status: waiting owner approval to upload (5.99 EUR, made with AI, supports needed under wings).
 - Flexi Gecko v3 (models/flexi/gecko3.py): joints validated (full sweep +/-35, min gap 0.345). design-critic: FIX FIRST
   (pimple-like bumps, boxy links, weak head/eye, abrupt tail tip). Not shown to owner yet.
+
+## UPDATE 2026-11-24 01:50
+- Dragon: draft on Cults3D account **aisaasavran** (NOT the Savranne store rmznsvrn) - Chrome got logged in with Google as aisaasavran
+  after the Cloudflare check. Not published. Waiting owner: publish there, or log into rmznsvrn and re-upload (upload/dragon_statue.zip + dragon_statue_1..5.jpg ready, listing text in this session; 5.99 EUR, made with AI, cat 23 / sub 43).
+- Gecko v3: 4 critic rounds (scales -> pointed plates, wedge head, sunk eyes, chamfered jaw, scaled tail tip). Joints OK (min gap 0.345). Preview sent to owner, waiting approval.
+- HF ZeroGPU still 0 quota at 22:40 UTC. Owner's PC Chrome was asleep at 01:35 local -> Hunyuan not run.
+- NEW DIRECTION (owner 2026-11-24 01:43): car parts/accessories line. Research notes:
+  * Material: PLA softens ~55-65 C; cabin air 47-60 C, dashboard 69-80 C -> listings must say PETG (shaded) / ASA (sun-exposed).
+  * eBay: car trim is a top 3D-printed category, but single-vehicle parts sell slowly (<10/month even for best). -> prefer
+    families that fit many cars (parametric by make/model table) over one exact OEM part.
+  * Exact OEM replacement parts need the physical part or official dimensions - we cannot measure; do not sell fit we cannot verify.
+  * No brand logos/badges; "compatible with <model>" text only. No safety-critical parts (airbag paths, seat belts, brakes).
+  * TR market leaders 2026: Renault Clio (1st 9 months), Togg T10X (monthly leader), VW T-Roc, Renault Megane Sedan/Boreal/Duster, Toyota Corolla.
