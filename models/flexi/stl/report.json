@@ -1,0 +1,94 @@
+{
+ "joints": [
+  {
+   "k": 0,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 1,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 2,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 3,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 4,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 5,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 6,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 7,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 8,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 9,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 10,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 11,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 12,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  }
+ ],
+ "ok": true,
+ "nonadjacent_min_gap": 1.0,
+ "size_mm": [
+  119.3,
+  88.3,
+  10.2
+ ],
+ "parts": 14,
+ "volume_cm3": 9.7,
+ "genus": [
+  0,
+  0,
+  6,
+  0,
+  0,
+  6,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ]
+}

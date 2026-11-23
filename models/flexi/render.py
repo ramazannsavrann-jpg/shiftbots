@@ -1,0 +1,47 @@
+import sys, os, math
+sys.path.insert(0, "/home/claude/shiftbots/system")
+import bpy
+from kit import reset, mat, studio
+
+reset()
+S = 0.01
+D = "/home/claude/shiftbots/models/flexi/stl"
+mode = os.environ.get("MODE", "hero")
+
+def silk(name, c1, c2, axis=0, lo=-55.0, hi=55.0):
+    m = mat(name, c1, 0.0, 0.28, coat=0.4, vary=0.06)
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = lo; mr.inputs["From Max"].default_value = hi
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*c2, 1); ramp.color_ramp.elements[1].color = (*c1, 1)
+    nt.links.new(tc.outputs["Object"], sep.inputs[0]); nt.links.new(sep.outputs[axis], mr.inputs["Value"])
+    nt.links.new(mr.outputs[0], ramp.inputs["Fac"]); nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    try:
+        b.inputs["Sheen Weight"].default_value = 0.3
+    except Exception:
+        pass
+    return m
+
+def place(fn, x, y, rz, m):
+    bpy.ops.wm.stl_import(filepath=fn)
+    o = bpy.context.object; o.scale = (S, S, S); o.location = (x, y, 0); o.rotation_euler = (0, 0, math.radians(rz))
+    bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
+    o.location = (x, y, o.dimensions.z / 2)
+    o.data.materials.append(m)
+    bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
+    return o
+
+res = int(os.environ.get("RES", 1000)); spp = int(os.environ.get("SPP", 48))
+if mode == "hero":
+    place(f"{D}/flexi_gecko.stl", 0.0, 0.05, 10, silk("g1", (0.45, 0.85, 0.0), (0.0, 0.18, 0.7)))
+    studio((0.0, 0.0, 0.0), (0.2, -1.55, 1.5), lens=60, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
+    out = "/home/claude/shiftbots/renders/flexi_gecko.png"
+else:
+    cols = [((0.95, 0.35, 0.02), (0.6, 0.02, 0.05)), ((0.75, 0.2, 0.9), (0.05, 0.25, 0.85)), ((1.0, 0.8, 0.1), (0.9, 0.2, 0.3))]
+    for i, (c1, c2) in enumerate(cols):
+        place(f"{D}/flexi_gecko.stl", 0.1 - i * 0.05, 0.62 - i * 0.62, 10, silk(f"c{i}", c1, c2))
+    studio((0.0, -0.1, 0.0), (0.3, -2.6, 2.9), lens=60, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
+    out = "/home/claude/shiftbots/renders/flexi_gecko_colours.png"
+bpy.context.scene.render.filepath = out
+bpy.ops.render.render(write_still=True); print("saved", out)
