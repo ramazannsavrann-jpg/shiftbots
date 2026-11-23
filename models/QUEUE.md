@@ -18,4 +18,5 @@ Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-
 | 10 | Flexi Gecko print-in-place (13 barrel joints, swept +/-35 deg, 0.35 mm) | 2.99 EUR | files + 2 renders + listing ready |
 | 11 | Flexi Dragon with wings (17 joints, full-model sweep, 0.35 mm) | 3.99 EUR | files + 2 renders + listing ready |
 | 12 | Flexi Axolotl (13 joints, full-model sweep) | 2.99 EUR | files + 2 renders + listing ready |
-| 13 | Bundle: Flexi Gecko + Dragon + Axolotl | 6.99 EUR | create after singles |
+| 13 | Flexi Shark (9 joints, full-model sweep) | 2.99 EUR | files + 2 renders + listing ready |
+| 14 | Bundle: Flexi Gecko + Dragon + Axolotl + Shark | 8.99 EUR | create after singles |
