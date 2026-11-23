@@ -44,3 +44,23 @@ Rules: original designs only; show only polished results; never type passwords; 
   two file inputs (models, images). Price is set in a later step. Upload via Claude in Chrome file_upload (<=3.8 MB per call).
 - Cults3D best-seller pages are behind Cloudflare (WebFetch fails); use WebSearch.
 - Claude in Chrome only works on desktop Chrome (not phone). PC sleeping disconnects the extension.
+
+## AI FIGURE PIPELINE (added 2026-11-23, owner approved; continue here if the session ends)
+Owner wants artist-level, realistic figures (see examples: stylised collectible figurines). Code-modelling is not enough,
+so the pipeline is: concept image (FLUX.1-schnell) -> image-to-3D (Microsoft TRELLIS.2, MIT) -> printable cleanup -> renders -> upload.
+- Runs on **GitHub Actions** (.github/workflows/figure.yml, tools_ci/figure_job.py) with the repo secret **HF_TOKEN**
+  (owner's Hugging Face token). NEVER put a token in chat, files or code; the sandbox safety system blocks that anyway.
+- Add a job: figures/jobs/<name>.json {"prompt": ..., "seed": N, "concept_only": true|false}. Push -> workflow runs ->
+  results committed to figures/out/<name>/ (concept.webp, model.glb, log.txt). Then `git pull`.
+- concept_only=true first; show owner the concept; after approval set false and push again (reuses the concept).
+- Free ZeroGPU quota ≈ ONE TRELLIS run per day per account. A cron retry was blocked by the safety system,
+  so re-push (touch a job file) the next day for queued jobs. Owner budget is $0 (no HF PRO).
+- Status 2026-11-23: concepts done for beer_belly_man, hoodie_skeleton, old_fisherman, dragon_statue (owner approved all 4).
+  model.glb done: beer_belly_man. Others queued (quota).
+- Cleanup: `NAME=<name> HEIGHT=120 python3 system/figure_post.py` -> calls system/solidify.py (voxel flood fill, PITCH 0.5;
+  0.35 runs out of RAM) -> solid watertight STL + renders renders/fig_<name>_color.png and _grey.png.
+  Known issue: voxel solid loses fine detail (stair-steps). Next step planned: union of Blender voxel-remesh shell (0.25 mm,
+  keeps detail) with the eroded voxel core (manifold3d) so it is solid AND detailed.
+- Cults3D: tick "made with AI" (honest). No copyrighted characters (no Yoda/Superman/club logos).
+- After figures: articulated (flexi) dragon = AI-sculpted head/wings/tail + proven barrel-joint chain (models/flexi).
+- Use agents: design-critic (quality), mech-qa (print), listing-writer (marketing/price) before uploading.
