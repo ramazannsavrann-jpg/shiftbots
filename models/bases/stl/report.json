@@ -1,0 +1,162 @@
+{
+ "25_tread": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.09
+ },
+ "25_grating": {
+  "ok": true,
+  "dropped": 0,
+  "h": 3.6
+ },
+ "25_hexmesh": {
+  "ok": true,
+  "dropped": 0,
+  "h": 3.6
+ },
+ "25_riveted": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.15
+ },
+ "25_fan": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.15
+ },
+ "25_hazard": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.04
+ },
+ "25_plates": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.69
+ },
+ "25_pipes": {
+  "ok": true,
+  "dropped": 0,
+  "h": 5.0
+ },
+ "32_tread": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.09
+ },
+ "32_grating": {
+  "ok": true,
+  "dropped": 0,
+  "h": 3.6
+ },
+ "32_hexmesh": {
+  "ok": true,
+  "dropped": 0,
+  "h": 3.6
+ },
+ "32_riveted": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.15
+ },
+ "32_fan": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.15
+ },
+ "32_hazard": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.04
+ },
+ "32_plates": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.69
+ },
+ "32_pipes": {
+  "ok": true,
+  "dropped": 0,
+  "h": 5.0
+ },
+ "40_tread": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.49
+ },
+ "40_grating": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.0
+ },
+ "40_hexmesh": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.0
+ },
+ "40_riveted": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.55
+ },
+ "40_fan": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.55
+ },
+ "40_hazard": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.44
+ },
+ "40_plates": {
+  "ok": true,
+  "dropped": 0,
+  "h": 5.09
+ },
+ "40_pipes": {
+  "ok": true,
+  "dropped": 0,
+  "h": 5.4
+ },
+ "50_tread": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.49
+ },
+ "50_grating": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.0
+ },
+ "50_hexmesh": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.0
+ },
+ "50_riveted": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.55
+ },
+ "50_fan": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.55
+ },
+ "50_hazard": {
+  "ok": true,
+  "dropped": 0,
+  "h": 4.44
+ },
+ "50_plates": {
+  "ok": true,
+  "dropped": 0,
+  "h": 5.09
+ },
+ "50_pipes": {
+  "ok": true,
+  "dropped": 0,
+  "h": 5.4
+ }
+}
