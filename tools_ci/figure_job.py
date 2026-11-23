@@ -42,9 +42,13 @@ def to3d_v1(img, seed, out):
 for job in sorted(glob.glob("figures/jobs/*.json")):
     name = os.path.splitext(os.path.basename(job))[0]
     out = os.path.join("figures", "out", name); os.makedirs(out, exist_ok=True)
+    j = json.load(open(job)); seed = int(j.get("seed", 7)); log = []
     if os.path.exists(os.path.join(out, "model.glb")):
         continue
-    j = json.load(open(job)); seed = int(j.get("seed", 7)); log = []
+    if j.get("concept_only") and glob.glob(os.path.join(out, "concept.*")):
+        continue
+    if not j.get("image") and glob.glob(os.path.join(out, "concept.*")):
+        j["image"] = glob.glob(os.path.join(out, "concept.*"))[0]
     try:
         img = j.get("image") or concept(j["prompt"], seed, out)
         if j.get("concept_only"):
