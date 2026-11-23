@@ -140,10 +140,11 @@ SEGS = [("head", 1.0, 8.0, None),
         ("tip", 0.68, 4.3, None)]
 
 
-def build():
+def build(segs=None, head_fn=None, extra_fn=None, head_rear=12.5, tip_len=9):
+    SEGS = segs or globals()["SEGS"]
     parts, pins = [], []
     head_cx = 14.0
-    cur = head(head_cx)
+    cur = (head_fn or head)(head_cx)
     # joint k sits inside clamp of segment k+1; pin x positions
     x_prev_pin = None
     for i in range(1, len(SEGS)):
@@ -152,7 +153,7 @@ def build():
         r0, b, rmax, Rc = jd(s, Hj)
         wn = 2 * r0 * 0.95
         if i == 1:
-            pin = head_cx - 12.5 - Rc + 1.0           # clamp just behind the head (wedge faces the head)
+            pin = head_cx - head_rear - Rc + 1.0           # clamp just behind the head (wedge faces the head)
         else:
             Rc_prev = jd(SEGS[i - 1][1], min(SEGS[i - 1][2], SEGS[i - 2][2]))[3]
             pin = x_prev_pin - (Rc_prev + Rc + GAP)
@@ -168,12 +169,14 @@ def build():
         # rear segment starts with the clamp
         w, half = wedge(pin, s, Hj, wn)
         nxt = clamp(pin, s, H, Hj) + dorsal(pin, s, H, Rc)
-        if legs:
+        if legs in ("front", "rear"):
             for side in (1, -1):
                 nxt = nxt + leg(pin, side, 1 if legs == "front" else -1, s=1.0)
+        if extra_fn and legs:
+            nxt = extra_fn(nxt, legs, pin, s, H, Rc)
         nxt = nxt - knuckle_hole(pin, s, Hj) - w
         if name == "tip":
-            L = 9
+            L = tip_len
             tip = ground(M.batch_hull([M.sphere(1.0, 32).scale([Rc * 0.5, Rc * 0.62, H * 0.75]).translate([pin - Rc + 1.0, 0, 0]),
                                        M.sphere(1.0, 16).scale([1.7, 1.7, 1.8]).translate([pin - Rc - L, 0, 0])]))
             nxt = nxt + (tip - knuckle_hole(pin, s, Hj))

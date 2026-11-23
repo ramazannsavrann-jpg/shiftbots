@@ -16,3 +16,5 @@ Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-
 | 8 | Medieval village scatter set (9 pcs) | 4.99 EUR | files (9 STL) + render + listing ready |
 | 9 | Fantasy stone dice tower (pairs with #8) | 4.99 EUR | files + render + listing ready |
 | 10 | Flexi Gecko print-in-place (13 barrel joints, swept +/-35 deg, 0.35 mm) | 2.99 EUR | files + 2 renders + listing ready |
+| 11 | Flexi Dragon with wings (17 joints, full-model sweep, 0.35 mm) | 3.99 EUR | files + 2 renders + listing ready |
+| 12 | Bundle: Flexi Gecko + Flexi Dragon | 5.49 EUR | create after singles |

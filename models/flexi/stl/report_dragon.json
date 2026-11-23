@@ -1,0 +1,120 @@
+{
+ "joints": [
+  {
+   "k": 0,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 1,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 2,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 3,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 4,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 5,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 6,
+   "range": 25,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 7,
+   "range": 25,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 8,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 9,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.345
+  },
+  {
+   "k": 10,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 11,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 12,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.346
+  },
+  {
+   "k": 13,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 14,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 15,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 16,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  },
+  {
+   "k": 17,
+   "range": 35,
+   "max_int_vol": 0.0,
+   "min_gap": 0.347
+  }
+ ],
+ "ok": true,
+ "size_mm": [
+  178.1,
+  101.7,
+  9.2
+ ],
+ "parts": 19,
+ "volume_cm3": 14.76
+}

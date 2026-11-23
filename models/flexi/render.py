@@ -7,8 +7,13 @@ reset()
 S = 0.01
 D = "/home/claude/shiftbots/models/flexi/stl"
 mode = os.environ.get("MODE", "hero")
+NAME = os.environ.get("NAME", "flexi_gecko")
+C1 = tuple(float(v) for v in os.environ.get("C1", "0.45,0.85,0.0").split(","))
+C2 = tuple(float(v) for v in os.environ.get("C2", "0.0,0.18,0.7").split(","))
+SPAN = float(os.environ.get("SPAN", 55))
 
-def silk(name, c1, c2, axis=0, lo=-55.0, hi=55.0):
+def silk(name, c1, c2, axis=0, lo=None, hi=None):
+    lo = -SPAN if lo is None else lo; hi = SPAN if hi is None else hi
     m = mat(name, c1, 0.0, 0.28, coat=0.4, vary=0.06)
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -34,14 +39,18 @@ def place(fn, x, y, rz, m):
 
 res = int(os.environ.get("RES", 1000)); spp = int(os.environ.get("SPP", 48))
 if mode == "hero":
-    place(f"{D}/flexi_gecko.stl", 0.0, 0.05, 10, silk("g1", (0.45, 0.85, 0.0), (0.0, 0.18, 0.7)))
-    studio((0.0, 0.0, 0.0), (0.2, -1.55, 1.5), lens=60, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
-    out = "/home/claude/shiftbots/renders/flexi_gecko.png"
+    place(f"{D}/{NAME}.stl", 0.0, 0.05, 10, silk("g1", C1, C2))
+    studio((0.0, 0.0, 0.0), (0.2, -1.55 * float(os.environ.get('ZOOM', 1)), 1.5 * float(os.environ.get('ZOOM', 1))), lens=60, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
+    out = f"/home/claude/shiftbots/renders/{NAME}.png"
+elif mode == "close":
+    place(f"{D}/{NAME}.stl", 0.0, 0.05, 10, silk("g1", C1, C2))
+    studio((0.35, 0.0, 0.0), (0.75, -0.75, 0.6), lens=72, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
+    out = f"/home/claude/shiftbots/renders/{NAME}_close.png"
 else:
     cols = [((0.95, 0.35, 0.02), (0.6, 0.02, 0.05)), ((0.75, 0.2, 0.9), (0.05, 0.25, 0.85)), ((1.0, 0.8, 0.1), (0.9, 0.2, 0.3))]
     for i, (c1, c2) in enumerate(cols):
-        place(f"{D}/flexi_gecko.stl", 0.1 - i * 0.05, 0.62 - i * 0.62, 10, silk(f"c{i}", c1, c2))
+        place(f"{D}/{NAME}.stl", 0.1 - i * 0.05, 0.62 - i * 0.62, 10, silk(f"c{i}", c1, c2))
     studio((0.0, -0.1, 0.0), (0.3, -2.6, 2.9), lens=60, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
-    out = "/home/claude/shiftbots/renders/flexi_gecko_colours.png"
+    out = f"/home/claude/shiftbots/renders/{NAME}_colours.png"
 bpy.context.scene.render.filepath = out
 bpy.ops.render.render(write_still=True); print("saved", out)
