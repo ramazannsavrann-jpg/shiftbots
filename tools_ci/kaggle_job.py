@@ -59,6 +59,7 @@ print("DONE faces", len(mesh.faces), "sec", int(time.time() - t0), flush=True)
 
 
 def main():
+    global REF
     job = pick()
     if not job:
         print("no pending job with a concept image"); return
@@ -75,7 +76,6 @@ def main():
                "is_private": True, "enable_gpu": True, "enable_internet": True,
                "dataset_sources": [], "competition_sources": [], "kernel_sources": []},
               open(os.path.join(d, "kernel-metadata.json"), "w"), indent=1)
-    global REF
     if os.environ.get("FETCH_ONLY") != "1":
         o = sh("kaggle", "kernels", "push", "-p", d)
         m = re.search(r"kaggle\.com/code/([^/\s]+)/([^/\s]+)", o)
