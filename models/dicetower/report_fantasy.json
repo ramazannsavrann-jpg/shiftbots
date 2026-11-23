@@ -1,0 +1,12 @@
+{
+ "split_parts": [],
+ "size_mm": [
+  72.0,
+  147.3,
+  159.0
+ ],
+ "manifold_ok": true,
+ "components_dropped": [],
+ "volume_cm3": 285.92,
+ "overhang_area_mm2": 4682.7
+}

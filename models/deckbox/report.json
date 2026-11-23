@@ -1,5 +1,6 @@
 {
  "body": {
+  "split_parts": [],
   "size_mm": [
    81.0,
    87.5,
@@ -7,10 +8,11 @@
   ],
   "manifold_ok": true,
   "components_dropped": [],
-  "volume_cm3": 113.53,
-  "overhang_area_mm2": 2277.5
+  "volume_cm3": 115.57,
+  "overhang_area_mm2": 839.3
  },
  "lid": {
+  "split_parts": [],
   "size_mm": [
    81.0,
    87.3,

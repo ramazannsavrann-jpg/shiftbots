@@ -3,7 +3,7 @@ import sys, math, os
 sys.path.insert(0, "/home/claude/shiftbots/system")
 import bpy
 from mathutils import Vector
-from kit import reset, mat, studio, box, cyl, cut, cut_cyl, prism, sphere
+from kit import groove_ring, reset, mat, studio, box, cyl, cut, cut_cyl, prism, sphere
 
 reset()
 M = 0.01
@@ -54,7 +54,7 @@ def barricade(x, y, rz, L=60):
     for zz in (12, 22):
         cut(w, mm(70, 2.0, 1.2), mm(0, -6.5 - (zz - 12) * 0.03, 4 + zz))
     for xx in ((-15, 15) if L > 40 else (0,)):
-        cut(w, mm(1.2, 20, 40), mm(xx, 0, 20))
+        cut(w, mm(1.2, 2.4, 40), mm(xx, -6.6, 20)); cut(w, mm(1.2, 2.0, 40), mm(xx, 6.0, 20))
     for i in range(4):
         cut(w, mm(10, 3, 1.2), mm(0, -7, 4 + 5 + i * 2.2))
     for sx in (-1, 1):

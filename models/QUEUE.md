@@ -14,4 +14,4 @@ Rule: every product = printable STL (watertight, single body, flat base, no supp
 
 Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-35); sci-fi scatter sets sell at USD 2.99-5.99; base template packs sell (USD 8 for 168). Plain functional prints compete with free files.
 | 8 | Medieval village scatter set (9 pcs) | 4.99 EUR | files (9 STL) + render + listing ready |
-| 9 | Fantasy stone dice tower (pairs with #8) | 4.99 EUR | in progress |
+| 9 | Fantasy stone dice tower (pairs with #8) | 4.99 EUR | files + render + listing ready |

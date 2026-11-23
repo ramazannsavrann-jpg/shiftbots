@@ -227,3 +227,9 @@ def studio(target, cam_loc, lens=85, res=(1400, 1400), samples=160, floor=(0.13,
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
     return cam
+
+def groove_ring(target, w, d, z, h=0.8, depth=0.9, cx=0.0, cy=0.0):
+    """Surface groove around a w x d (units) box at height z: four face strips, never a full slab."""
+    t2 = depth * 2
+    cut(target, (w + 0.02, t2, h), (cx, cy - d / 2, z)); cut(target, (w + 0.02, t2, h), (cx, cy + d / 2, z))
+    cut(target, (t2, d + 0.02, h), (cx - w / 2, cy, z)); cut(target, (t2, d + 0.02, h), (cx + w / 2, cy, z))

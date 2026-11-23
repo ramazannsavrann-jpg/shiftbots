@@ -2,7 +2,7 @@
  "barricade_long": {
   "dropped_fragments_mm3": [],
   "manifold_ok": true,
-  "genus": 0,
+  "genus": 2,
   "size_mm": [
    70.0,
    16.0,
@@ -11,13 +11,13 @@
   "watertight": true,
   "bodies": 1,
   "skipped": [],
-  "volume_cm3": 24.7,
-  "overhang_area_mm2": 159.4
+  "volume_cm3": 25.44,
+  "overhang_area_mm2": 159.3
  },
  "barricade_short": {
   "dropped_fragments_mm3": [],
   "manifold_ok": true,
-  "genus": 0,
+  "genus": 1,
   "size_mm": [
    42.0,
    16.0,
@@ -26,7 +26,7 @@
   "watertight": true,
   "bodies": 1,
   "skipped": [],
-  "volume_cm3": 15.07,
+  "volume_cm3": 15.44,
   "overhang_area_mm2": 90.6
  },
  "crate_large": {

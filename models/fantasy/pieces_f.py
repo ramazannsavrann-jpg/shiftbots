@@ -3,7 +3,7 @@ import sys, math, os
 sys.path.insert(0, "/home/claude/shiftbots/models/terrain"); sys.path.insert(0, "/home/claude/shiftbots/system")
 import bpy
 import pieces as P
-from pieces import mm, M, box, cyl, cut, cut_cyl, prism, _root, painted
+from pieces import mm, M, box, cyl, cut, cut_cyl, prism, _root, painted, groove_ring
 from kit import mat
 
 WOOD = painted("wood", (0.11, 0.055, 0.022), (0.05, 0.025, 0.01), 0.7, 40)
@@ -18,7 +18,7 @@ def planks_box(w, d, h, z0=0, n=5, m=WOOD):
     b = box(mm(w, d, h), mm(0, 0, z0 + h / 2), m, 0.006)
     for i in range(1, n):
         z = z0 + i * h / n
-        cut(b, mm(w + 2, d + 2, 0.7), mm(0, 0, z))
+        groove_ring(b, w * M, d * M, z * M, 0.7 * M, 0.7 * M)
     return b
 
 def crate(x=0, y=0, rz=0, s=22):

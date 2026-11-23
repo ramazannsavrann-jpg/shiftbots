@@ -3,7 +3,7 @@ import sys, os, json
 sys.path.insert(0, "/home/claude/shiftbots/models/terrain"); sys.path.insert(0, "/home/claude/shiftbots/system")
 import bpy, math
 import pieces as P
-from pieces import mm, M, box, cyl, cut, OLIVE, DARKM, METAL, HAZY, HAZK, _attach
+from pieces import groove_ring, mm, M, box, cyl, cut, OLIVE, DARKM, METAL, HAZY, HAZK, _attach
 from kit import studio, mat
 import printexport as PX
 
@@ -31,7 +31,7 @@ def body():
         for sy in (-1, 1):
             objs.append(box(mm(7, 7, STEP_Z), mm(sx * (OW / 2 - 2.5), sy * (OD / 2 - 2.5), STEP_Z / 2), DARKM, 0.006))
     for z in (14, 64):
-        cut(low, mm(OW + 2, OD + 2, 1.4), mm(0, 0, z))
+        groove_ring(low, OW * M, OD * M, z * M, 1.4 * M, 0.9 * M)
     for sx in (-1, 1):
         cut(low, mm(3, 40, 12), mm(sx * OW / 2, 0, 44))                             # handle recesses
         objs.append(box(mm(2.6, 30, 4), mm(sx * (OW / 2 - 0.8), 0, 44), METAL, 0.002))

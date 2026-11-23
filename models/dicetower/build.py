@@ -3,7 +3,7 @@ import sys, os, math, json
 sys.path.insert(0, "/home/claude/shiftbots/models/terrain"); sys.path.insert(0, "/home/claude/shiftbots/system")
 import bpy
 import pieces as P
-from pieces import mm, M, box, cyl, cut, prism, OLIVE, DARKM, METAL, HAZY, HAZK, RUST, GLOW, _attach
+from pieces import groove_ring, mm, M, box, cyl, cut, prism, OLIVE, DARKM, METAL, HAZY, HAZK, RUST, GLOW, _attach
 from kit import studio, mat
 import printexport as PX
 
@@ -42,7 +42,7 @@ for sx in (-1, 1):
         objs.append(box(mm(8, 8, H + 2), mm(sx * (W / 2 - 2), sy * (D / 2 - 2), H / 2 + 1), DARKM, 0.008))
         objs.append(box(mm(10, 10, 4), mm(sx * (W / 2 - 2), sy * (D / 2 - 2), H + 3), DARKM, 0.006, taper=(0.8, 0.8)))
 for z in (48, 100):
-    cut(shell, mm(W + 2, D + 2, 1.4), mm(0, 0, z))                               # horizontal panel lines
+    groove_ring(shell, W * M, D * M, z * M, 1.4 * M, 0.9 * M)                     # horizontal panel lines
 for ang in (0, 90, 180, 270):                                                    # recessed panels
     import mathutils
     for zc, hh in ((74, 40), (126, 38)):

@@ -3,7 +3,7 @@ import sys, math, os
 sys.path.insert(0, "/home/claude/shiftbots/models/terrain")
 import bpy
 import pieces as P
-from pieces import (mm, M, box, cyl, cut, cut_cyl, prism, OLIVE, DARKM, METAL, HAZY, HAZK, RUST, GLOW, CONC, _root, _attach)
+from pieces import (groove_ring, mm, M, box, cyl, cut, cut_cyl, prism, OLIVE, DARKM, METAL, HAZY, HAZK, RUST, GLOW, CONC, _root, _attach)
 
 def _bolts(objs, xs, zs, y, m=METAL, axis="y"):
     for x in xs:
@@ -19,7 +19,7 @@ def wall(kind="straight", x=0, y=0, rz=0, L=75, H=45):
         objs.append(box(mm(8, 12, H + 3), mm(sx * (L / 2 - 4), 0, 3 + (H + 3) / 2), DARKM, 0.008))
         objs.append(box(mm(10, 16, 3), mm(sx * (L / 2 - 4), 0, 3 + H + 3), DARKM, 0.006, taper=(0.8, 0.8)))
         objs.append(box(mm(6, 4, 30), mm(sx * (L / 2 - 4), -7, 3 + 15), DARKM, 0.004, taper=(1, 0.3)))   # buttress
-    cut(w, mm(L, 12, 1.2), mm(0, 0, 3 + H * 0.62))
+    groove_ring(w, (L - 8) * M, 8 * M, (3 + H * 0.62) * M, 1.2 * M, 0.8 * M)
     if kind == "door":
         cut(w, mm(24, 12, 26), mm(0, 0, 3 + 13))
         cut(w, mm(17, 12, 17), mm(0, 0, 3 + 26), rot=(0, 45, 0))
@@ -74,7 +74,7 @@ def cargo_container(x=0, y=0, rz=0, L=64, W=26, H=28):
 def comms_tower(x=0, y=0, rz=0):
     objs = [box(mm(34, 34, 10), mm(0, 0, 5), DARKM, 0.008, taper=(0.85, 0.85))]
     for i in range(4):
-        cut(objs[0], mm(36, 1.2, 1.2), mm(0, 0, 3 + i * 2))
+        groove_ring(objs[0], 34 * M * (1 - 0.15 * (3 + i * 2) / 10), 34 * M * (1 - 0.15 * (3 + i * 2) / 10), (3 + i * 2) * M, 1.0 * M, 0.7 * M)
     objs.append(cyl(5 * M, 72 * M, mm(0, 0, 10 + 36), METAL, "z", 32, 0.002))
     for z in (24, 44, 64):
         objs.append(cyl(7 * M, 3 * M, mm(0, 0, z), DARKM, "z", 32, 0.002))
@@ -84,8 +84,14 @@ def comms_tower(x=0, y=0, rz=0):
     # dish: cone tilted 40 deg (support free), attached to mast
     objs.append(box(mm(4, 14, 4), mm(0, -8, 50), DARKM, 0.002))                       # arm
     objs.append(cyl(3 * M, 9 * M, mm(0, -15, 50 + 2 + 4.5), OLIVE, "z", 48, 0.003, r2=12 * M))  # dish, 45 deg, faces up
-    cut_cyl(objs[-1], 10.5 * M, 6 * M, mm(0, -15, 50 + 2 + 9), "z")
-    objs.append(cyl(0.8 * M, 10 * M, mm(0, -15, 50 + 2 + 9), METAL, "z", 12, 0.0003))
+    dish = objs[-1]
+    inner = cyl(1.0 * M, 8.0 * M, mm(0, -15, 50 + 2 + 9 - 4.0 + 0.3), DARKM, "z", 48, 0.0, r2=10.6 * M)   # bowl, 1.5 mm wall
+    inner.hide_render = True; inner.hide_viewport = True
+    md = dish.modifiers.new("bowl", "BOOLEAN"); md.object = inner; md.operation = "DIFFERENCE"; md.solver = "EXACT"
+    with bpy.context.temp_override(object=dish):
+        for nm in ("bevel", "wn"):
+            if nm in dish.modifiers: bpy.ops.object.modifier_move_to_index(modifier=nm, index=len(dish.modifiers) - 1)
+    objs.append(cyl(0.8 * M, 12 * M, mm(0, -15, 58.6), METAL, "z", 12, 0.0003))
     objs.append(sphere_glow := cyl(2.4 * M, 3 * M, mm(0, 0, 83.5), GLOW, "z", 24, 0.0008))
     objs.append(box(mm(12, 2.6, 5), mm(0, -17 + 1.2, 5), HAZY, 0.0005))
     return _root("comms_tower", objs, x, y, 0, rz)

@@ -1,5 +1,6 @@
 {
  "crate": {
+  "split_parts": [],
   "size_mm": [
    23.0,
    24.4,
@@ -7,10 +8,11 @@
   ],
   "manifold_ok": true,
   "components_dropped": [],
-  "volume_cm3": 10.51,
-  "overhang_area_mm2": 1296.2
+  "volume_cm3": 11.41,
+  "overhang_area_mm2": 122.0
  },
  "barrel": {
+  "split_parts": [],
   "size_mm": [
    21.2,
    21.2,
@@ -22,6 +24,7 @@
   "overhang_area_mm2": 196.9
  },
  "chest": {
+  "split_parts": [],
   "size_mm": [
    28.0,
    20.0,
@@ -29,10 +32,11 @@
   ],
   "manifold_ok": true,
   "components_dropped": [],
-  "volume_cm3": 9.43,
-  "overhang_area_mm2": 732.4
+  "volume_cm3": 9.93,
+  "overhang_area_mm2": 129.7
  },
  "table": {
+  "split_parts": [],
   "size_mm": [
    44.0,
    24.0,
@@ -44,6 +48,7 @@
   "overhang_area_mm2": 1035.6
  },
  "bench": {
+  "split_parts": [],
   "size_mm": [
    40.0,
    9.0,
@@ -55,6 +60,7 @@
   "overhang_area_mm2": 314.6
  },
  "well": {
+  "split_parts": [],
   "size_mm": [
    34.0,
    30.0,
@@ -66,6 +72,7 @@
   "overhang_area_mm2": 934.0
  },
  "fence": {
+  "split_parts": [],
   "size_mm": [
    50.0,
    8.0,
@@ -77,6 +84,7 @@
   "overhang_area_mm2": 158.8
  },
  "ruined_wall": {
+  "split_parts": [],
   "size_mm": [
    60.0,
    16.4,
@@ -90,6 +98,7 @@
   "overhang_area_mm2": 243.4
  },
  "hay_bales": {
+  "split_parts": [],
   "size_mm": [
    27.6,
    20.0,

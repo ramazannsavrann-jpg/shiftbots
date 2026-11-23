@@ -54,6 +54,7 @@ for name, fn in PIECES:
     solid = None; bad = []
     for o in parts:
         mf = to_manifold(o, dg)
+        if len([c for c in mf.decompose() if c.volume() > 1.0]) > 1: bad.append("split:" + o.name)
         if mf.status() != m3.Error.NoError or mf.volume() <= 0:
             bad.append(o.name); continue
         solid = mf if solid is None else solid + mf
