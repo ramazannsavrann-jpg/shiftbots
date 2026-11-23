@@ -53,5 +53,6 @@ else:
         place(f"{D}/{NAME}.stl", 0.1 - i * 0.05, 0.62 - i * 0.62, 10, silk(f"c{i}", c1, c2))
     studio((0.0, -0.1, 0.0), (0.3, -2.6, 2.9), lens=60, res=(res, res), samples=spp, floor=(0.32, 0.33, 0.36), key=0.6)
     out = f"/home/claude/shiftbots/renders/{NAME}_colours.png"
+bpy.context.scene.view_settings.exposure = float(os.environ.get("EXPO", 0))
 bpy.context.scene.render.filepath = out
 bpy.ops.render.render(write_still=True); print("saved", out)
