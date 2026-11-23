@@ -145,3 +145,9 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   * Exact OEM replacement parts need the physical part or official dimensions - we cannot measure; do not sell fit we cannot verify.
   * No brand logos/badges; "compatible with <model>" text only. No safety-critical parts (airbag paths, seat belts, brakes).
   * TR market leaders 2026: Renault Clio (1st 9 months), Togg T10X (monthly leader), VW T-Roc, Renault Megane Sedan/Boreal/Duster, Toyota Corolla.
+- 2026-11-24 02:40 Vent Buddy line started (owner approved idea; "target car brands/models whose owners buy most, worldwide").
+  models/vent/ventbuddy.py: gecko figure (39x33x10 mm, flat back, blind pocket) + flat clips S (gap 1.4, slats ~0.8-2.2 mm)
+  and L (gap 2.8, ~2.2-4 mm); slats are typically 1-5 mm. render_vent.py (hero on vent, plate). Critic round 2 fixes done
+  (wedge face, side eyes, crest, spots, curled tail, flat toe pads, hidden clip). Not sliced yet. Waiting owner approval.
+  Plan next: dragon/cat buddies; then model-family parts for high-accessory-spend owners (Tesla Model 3/Y, Jeep Wrangler,
+  Ford Bronco, pickups) - only parts whose dimensions are published or parametric.
