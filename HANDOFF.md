@@ -117,3 +117,18 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
 - 3D sources now: Hugging Face TRELLIS (1/day, figure.yml) + Hunyuan 3D web (3d.hunyuan.tencent.com, owner logs in on his PC,
   Claude drives it via Claude in Chrome with figures/out/<name>/concept.webp as input image).
 - Next code product: Flexi Gecko detail pass (dragon2-style), owner approved 2026-11-23 21:33.
+
+## UPDATE 2026-11-23 23:00 (this account)
+- Hunyuan 3D GLOBAL works: hy3d.tencent.ai (email login, owner's account; 5 free generations/day shown, "limited-time").
+  Chinese site 3d.hunyuan.tencent.com needs an application (applied, pending) - not needed.
+  The model viewer freezes the owner's PC Chrome. Download WITHOUT opening the viewer: on hy3d.tencent.ai run page JS:
+  POST /api/3d/creations/list body {} -> creations[].result[0].urlResult.glb -> create <a href=url> and click (native download).
+  Owner then attaches the .glb to chat. (Do not print the signed URL; it is redacted by the tool anyway.)
+- dragon_statue: model.glb from Hunyuan (94 MB, not committed) -> figure_post.py (needs libigl, shapely, rtree, pymeshfix)
+  -> decimate 160k + pymeshfix -> figures/out/dragon_statue/dragon_statue_print.stl (1 body, watertight, 146x74x120 mm,
+  99.4% of surface >= 1.0 mm thick). upload/dragon_statue_stl.zip (3.8 MB), dragon_statue_3mf.zip, jpgs.
+  New grey multi-view renderer: system/fig_views.py (front/back/side/top/scale with coin). fig_render.py hung 28 min on the
+  94 MB GLB - avoid it for big GLBs; figure_post.py colour render works.
+  Status: waiting owner approval to upload (5.99 EUR, made with AI, supports needed under wings).
+- Flexi Gecko v3 (models/flexi/gecko3.py): joints validated (full sweep +/-35, min gap 0.345). design-critic: FIX FIRST
+  (pimple-like bumps, boxy links, weak head/eye, abrupt tail tip). Not shown to owner yet.
