@@ -7,7 +7,8 @@ Model: Tencent Hunyuan3D-2 shape (DiT v2-0). Env: KAGGLE_USERNAME, KAGGLE_KEY.
 """
 import base64, glob, json, os, subprocess, sys, time, shutil
 
-USER = os.environ["KAGGLE_USERNAME"].strip()
+import re
+USER = os.environ.get("KAGGLE_OWNER", "aisaasavran").strip()  # real Kaggle handle (secret name may differ)
 SLUG = "shiftbots-3d"
 REF = f"{USER}/{SLUG}"
 
@@ -74,7 +75,12 @@ def main():
                "is_private": True, "enable_gpu": True, "enable_internet": True,
                "dataset_sources": [], "competition_sources": [], "kernel_sources": []},
               open(os.path.join(d, "kernel-metadata.json"), "w"), indent=1)
-    sh("kaggle", "kernels", "push", "-p", d)
+    global REF
+    if os.environ.get("FETCH_ONLY") != "1":
+        o = sh("kaggle", "kernels", "push", "-p", d)
+        m = re.search(r"kaggle\.com/code/([^/\s]+)/([^/\s]+)", o)
+        if m: REF = m.group(1) + "/" + m.group(2)
+    print("kernel:", REF)
     status = ""
     for _ in range(150):  # up to ~75 min
         time.sleep(30)
