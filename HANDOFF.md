@@ -72,3 +72,34 @@ so the pipeline is: concept image (FLUX.1-schnell) -> image-to-3D (Microsoft TRE
 - 2026-11-23 12:45: Flexi Dragon v2 (models/flexi/dragon2.py, plate scales + spikes, validated) uploaded step 1 on Cults3D; Chrome disconnected before the price step -> finish: Cults3D > Designs (creations/mine) > draft 'Flexi Dragon with Wings...' > set price 2.99 EUR, Publish. Files: upload/flexi_dragon_stl.zip, renders/flexi_dragon_v2*.png.
 
 - 2026-11-23 13:20: Dragon Egg Box uploaded (models/dragonegg/egg.py). Bundles active: Sci-Fi Complete, Fantasy Complete (Cults3D bundles: add designs one checkbox at a time with ~2.5 s pauses, reload to verify, then click ETKINLEŞTIR/Activate).
+
+
+## STATUS SNAPSHOT 2026-11-23 14:00 (weekly limit almost used; continue from another Claude account)
+### Live on Cults3D (rmznsvrn / Savranne Studio), all with "made with AI" ticked
+Sci-Fi Outpost Vol.1 4.99 | Vol.2 4.99 | Sci-Fi dice tower 4.99 | Bases 3.99 | Deck box 2.99 | Medieval village 4.99 |
+Graveyard 4.99 | Dungeon 4.99 | Camp 4.99 | Objective markers 1.99 | Fantasy watchtower dice tower 4.99 | Crypt dice tower 3.99 |
+Beer Belly Man figure 5.99 | Flexi Dragon v2 2.99 | Gridfinity Workshop Pack 3.99 | Dragon Egg Box 3.99 | Gridfinity paint holder FREE.
+Bundles active (-30%): Sci-Fi Complete (5), Fantasy Complete (6).
+### Upload recipe (Claude in Chrome on owner's PC, Cults3D form)
+1. navigate https://cults3d.com/en/creations/new, run JS to set creation_name / creation_description / creation_details /
+   creation_flat_keywords, tomselect setValue for creation_category_id (31 Game, 23 Art, 30 Home, 27 Tool),
+   creation_sub_category_ids (98 RPG, 91 board games, 99 toys, 96 mechanical toys, 40 people, 43 sculptures, 61 home decor,
+   106 tool holders), creation_meta_tags (no_support, print_in_place, articulated, functional_part); click creation_made_with_ai.
+2. find the two hidden file inputs (first = models, second = images); file_upload zip (<3.8 MB per call) and jpgs.
+3. wait, click the last button[type=submit] (Next). 4. On /price/edit set creation_download_price (EUR) and click input[name=commit].
+Upload packs live in upload/ (gitignored, rebuild with zip -j from the stl folders).
+### Queued / next
+- AI figures (FREE ONLY): concepts approved for dragon_statue, hoodie_skeleton, old_fisherman. Each day push a change to a
+  figures/jobs/*.json (e.g. bump a "try" field) -> GitHub Action runs TRELLIS with HF_TOKEN -> figures/out/<name>/model.glb.
+  Then: python3 system/figure_post.py (NAME, HEIGHT=120) -> decimate+pymeshfix to ~140k tris -> zip STL + 3MF ->
+  system/fig_render.py renders -> upload (5.99 EUR). Owner wants the realistic dragon first (static), then an articulated
+  version using its head/wings on the barrel-joint chain.
+- Owner should sign up (Google) at printables.com, makerworld.com, thangs.com -> upload the same products there
+  (tag as AI). NOT MyMiniFactory/Thingiverse (they ban AI). Hunyuan 3D web (3d.hunyuan.tencent.com, email login) = extra free
+  figure source once owner logs in on his PC.
+- More code-made products: keep quality high (design-critic agent before upload). Ideas not done yet: sci-fi Vol.3
+  (pipes/tanks/ruins), medieval Vol.2 (market stalls, walls), more Gridfinity (tool-specific), flexi gecko/axolotl/shark
+  (validated, need the dragon2-style detail pass before upload).
+### Owner preferences
+Turkish, short messages, copy-paste lines for anything he types, no paid services, publish allowed ("üret koy"),
+show only polished images, never type his passwords/keys, tokens only via GitHub secrets.
