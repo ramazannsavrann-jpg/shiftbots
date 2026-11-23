@@ -1,3 +1,5 @@
+**UPLOADED to Cults3D 2026-11-23 ~10:20 (all 12 paid listings live, 'made with AI' box ticked).**
+
 # Morning hand-off (night of 2026-11-23)
 
 Ready to upload to Cults3D (owner approves first). Each: STL folder + render + LISTING file.
