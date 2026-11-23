@@ -1,0 +1,34 @@
+{
+ "char": "cat",
+ "figure_genus": 2,
+ "figure_bodies": 1,
+ "figure_size": [
+  39.7,
+  33.6,
+  9.6
+ ],
+ "clip_S": {
+  "gap_mm": 1.4,
+  "gap_at_bumps_mm": 0.7,
+  "bodies": 1,
+  "size": [
+   24.0,
+   13.0,
+   4.0
+  ],
+  "tab_vs_figure_overlap_mm3": 0.0,
+  "min_wall_behind_pocket_note": "pocket depth 6.18 mm of figure"
+ },
+ "clip_L": {
+  "gap_mm": 2.8,
+  "gap_at_bumps_mm": 2.1,
+  "bodies": 1,
+  "size": [
+   24.0,
+   13.0,
+   4.0
+  ],
+  "tab_vs_figure_overlap_mm3": 0.0,
+  "min_wall_behind_pocket_note": "pocket depth 6.18 mm of figure"
+ }
+}

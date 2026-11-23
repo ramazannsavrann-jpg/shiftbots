@@ -151,3 +151,9 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   (wedge face, side eyes, crest, spots, curled tail, flat toe pads, hidden clip). Not sliced yet. Waiting owner approval.
   Plan next: dragon/cat buddies; then model-family parts for high-accessory-spend owners (Tesla Model 3/Y, Jeep Wrangler,
   Ford Bronco, pickups) - only parts whose dimensions are published or parametric.
+- 2026-11-24 03:10 Vent Buddy series: gecko, cat, dragon (critic fixes applied: cat eyes recessed, dragon longer snout,
+  bat-wing scallops, top hands removed). Upload packs in upload/ventbuddy_<char>.zip + _N.jpg (upload/ is gitignored -
+  rebuild with the loop in this session if missing). Listings: models/vent/LISTINGS.md (1.99 EUR each, Flexi Gecko v3 2.99).
+  Owner approved uploading all of them (2026-11-24 02:11, "price as you like"). Morning upload task set for 10:00.
+- Headrest post sizes found: 10, 11, 12, 12.7, 13.8/14, 16 mm (Ford 10/12/12.7, Toyota 12/13.88, Honda 10/12.7, GM 10-14).
+  Headrest hook design needs care: print orientation vs load (hook bending across layers) - design two-part or flat hook.

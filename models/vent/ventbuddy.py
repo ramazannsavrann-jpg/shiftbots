@@ -85,6 +85,129 @@ def gecko_figure():
     return f, (z0, z0 + TAB_H)
 
 
+def smile_cut(f, pts, inner, zmin=5.0, w=0.9):
+    """Cut a w-wide groove along a polyline (x,y) only into the front skin (outside `inner`, above zmin)."""
+    pts = sorted(pts)
+    up = [(x, y + w / 2) for x, y in pts]; dn = [(x, y - w / 2) for x, y in pts[::-1]]
+    band = M.extrude(CS([(up + dn)[::-1]]), 30)
+    return f - ((band - inner) ^ M.cube([80, 80, 30]).translate([-40, -40, zmin]))
+
+
+def add_pocket(f):
+    w = TAB_T + 2 * FIT
+    pocket = M.cube([w, TAB_H + 2 * FIT, TAB_D + FIT]).translate([-w / 2, POCKET_Z0 - FIT, 0])
+    f = f - pocket
+    parts = f.decompose()                      # drop zero-volume slivers left by groove cuts
+    keep = [p for p in parts if p.volume() > 0.5]
+    out = keep[0]
+    for p in keep[1:]:
+        out = out + p
+    return out
+
+
+def curl_tail(cx, cy, root_from, r0=5.2, th=1.9, z=1.6, turns=300):
+    pts = []
+    for t in np.linspace(0, 1, 18):
+        ang = math.radians(-90 + turns * t)
+        rad = r0 - 0.5 * r0 * t
+        pts.append(ell((cx + rad * math.cos(ang), cy + rad * math.sin(ang), z), (th - 0.45 * th * t, th - 0.45 * th * t, z - 0.3 * z * t), 16))
+    out = M.batch_hull([ell(root_from, (th + 0.6, th + 0.3, z), 16), ell((cx, cy - r0, z), (th, th, z), 16)])
+    for a, b in zip(pts[:-1], pts[1:]):
+        out = out + M.batch_hull([a, b])
+    return out
+
+
+def cat_figure():
+    """Chibi cat peeking over the slat: pointed ears, big eyes with slit pupils, tiny nose, 'w' mouth, whisker grooves,
+    round paws with toe beans over the slat edge, curled tail at the side."""
+    head = ell((0, 0, 0), (15.5, 11.5, 9.6))
+    cheeks = ell((0, -4.0, 0.4), (13.0, 7.0, 8.6))
+    f = M.batch_hull([head, cheeks])
+    for sx in (1, -1):
+        # ear: hull of a fat base and a point, inner ear recess
+        base = ell((sx * 7.6, 8.0, 3.8), (4.4, 2.4, 3.4), 24)
+        tip = M.sphere(0.6, 10).translate([sx * 9.4, 16.2, 2.6])
+        f = f + M.batch_hull([base, tip])
+        f = f - M.batch_hull([ell((sx * 7.8, 9.4, 6.6), (2.4, 1.2, 1.6), 16), M.sphere(0.3, 8).translate([sx * 9.0, 14.4, 4.8])])
+        # eyes: raised almond domes, vertical slit pupils
+        c = (sx * 6.4, 1.6, 6.3)
+        f = f + ell(c, (3.9, 3.4, 2.8))
+        f = f - M.cube([1.5, 4.6, 2.4], center=True).translate([c[0], c[1], c[2] + 2.9])
+        # whisker grooves: three per side, fanning out over the cheek
+        for k, (ang, y0) in enumerate(((10, -4.2), (0, -5.4), (-10, -6.6))):
+            a = math.radians(ang)
+            pts = [(sx * (6.5 + 7.5 * t), y0 + sx * 7.5 * t * math.tan(a) * sx) for t in np.linspace(0, 1, 12)]
+            inner = M.batch_hull([ell((0, 0, 0), (14.8, 10.8, 8.9)), ell((0, -4.0, 0.4), (12.3, 6.3, 7.9))])
+            f = smile_cut(f, pts, inner, zmin=3.0, w=0.6)
+    # tiny triangular nose (raised) and 'w' mouth
+    f = f + M.batch_hull([ell((-1.3, -3.0, 8.6), (0.7, 0.5, 0.6), 10), ell((1.3, -3.0, 8.6), (0.7, 0.5, 0.6), 10),
+                          ell((0, -4.4, 8.6), (0.5, 0.5, 0.6), 10)])
+    inner = M.batch_hull([ell((0, 0, 0), (14.8, 10.8, 8.9)), ell((0, -4.0, 0.4), (12.3, 6.3, 7.9))])
+    w_pts = [(x, -5.6 - 1.2 * math.sin(math.pi * (x + 3.2) / 3.2) ** 2 * 0.9) for x in np.linspace(-3.2, 3.2, 31)]
+    f = smile_cut(f, w_pts, inner, zmin=4.0, w=0.7)
+    # paws over the slat edge: round paws with three toe beans and a palm pad (raised)
+    for sx in (1, -1):
+        cx, cy = sx * 7.6, -12.4
+        f = f + ell((cx, cy - 1.2, 2.6), (4.0, 3.2, 2.6))
+        f = f + ell((cx, cy + 1.6, 2.2), (3.8, 2.6, 2.2))
+        for dx in (-2.2, 0.0, 2.2):
+            f = f + ell((cx + dx, cy + 3.0 - 0.25 * abs(dx), 3.6), (0.95, 0.85, 0.5), 14)
+        f = f + ell((cx, cy + 0.6, 4.0), (1.6, 1.1, 0.5), 16)
+    f = f + curl_tail(18.0, -6.0, (5.0, -10.0, 2.0), r0=5.0, th=2.2, z=1.9)
+    f = f ^ HALF
+    return add_pocket(f), None
+
+
+def dragon_figure():
+    """Chibi dragon peeking over the slat: wedge snout with flared nostrils, back-swept horns, heavy brows, crest,
+    small fangs, folded bat-wing tips at the sides, three-clawed hands over the slat edge."""
+    crown = ell((0, 3.0, 0), (14.5, 9.4, 9.4))
+    snout = ell((0, -11.4, 0.8), (7.6, 6.2, 8.0))
+    f = M.batch_hull([crown, snout])
+    inner = M.batch_hull([ell((0, 3.0, 0), (13.7, 8.6, 8.6)), ell((0, -11.4, 0.8), (6.8, 5.4, 7.2))])
+    for sx in (1, -1):
+        # horns: tapered, sweeping up and outward from the crown (flat relief on the bed side)
+        h = [ell((sx * (8.0 + 1.6 * t * 4), 9.0 + 5.5 * t, 4.0 - 2.2 * t), (1.9 - 1.2 * t, 1.9 - 1.2 * t, 1.9 - 1.0 * t), 16) for t in np.linspace(0, 1, 6)]
+        for a, b in zip(h[:-1], h[1:]):
+            f = f + M.batch_hull([a, b])
+        # eyes + heavy brow ridge
+        c = (sx * 8.0, 2.4, 6.8)
+        f = f + ell(c, (3.6, 3.2, 3.0))
+        f = f - M.cube([1.0, 4.0, 2.0], center=True).translate([c[0], c[1], c[2] + 3.0])
+        f = f + M.batch_hull([ell((sx * 9.6, 5.6, 7.4), (3.0, 1.2, 1.4), 16), ell((sx * 4.0, 4.6, 8.4), (1.6, 1.0, 1.0), 12)])
+        # flared nostrils on the snout tip
+        f = f + ell((sx * 2.8, -12.4, 7.4), (2.0, 1.6, 1.3), 16)
+        f = f - ell((sx * 2.9, -12.6, 8.6), (0.9, 0.7, 1.0), 12)
+        # fang at the mouth corner (points down, relief)
+        f = f + M.batch_hull([ell((sx * 4.2, -14.0, 4.6), (0.8, 0.5, 0.8), 10), M.sphere(0.2, 6).translate([sx * 4.0, -15.7, 3.8])])
+        # folded wing tips beside the head: 3 ribs + membrane (flat, on the bed)
+        root = (sx * 13.0, 0.0, 1.6)
+        for ang, L in ((40, 9.0), (10, 10.5), (-20, 8.0)):
+            a = math.radians(ang)
+            tip = (root[0] + sx * L * math.cos(a), root[1] + L * math.sin(a), 1.2)
+            f = f + M.batch_hull([ell(root, (1.1, 1.1, 1.4), 12), ell(tip, (0.45, 0.45, 0.9), 10)])
+        ribs = ((40, 9.5), (10, 11.0), (-22, 8.5))
+        tips = [(root[0] + sx * L * math.cos(math.radians(an)), root[1] + L * math.sin(math.radians(an))) for an, L in ribs]
+        mem = M.batch_hull([ell((root[0], root[1], 0.7), (1.0, 1.0, 0.7), 10)] + [ell((x, y, 0.7), (0.5, 0.5, 0.7), 8) for x, y in tips])
+        for (x1, y1), (x2, y2) in zip(tips[:-1], tips[1:]):
+            mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+            vx, vy = mx - root[0], my - root[1]; n = math.hypot(vx, vy)
+            mem = mem - M.cylinder(4, 2.6, 2.6, 32).translate([mx + vx / n * 1.6, my + vy / n * 1.6, -1])
+        f = f + mem
+    # crest spikes along the crown
+    for x, hgt in ((-3.6, 1.6), (0.0, 2.2), (3.6, 1.6)):
+        y0 = 3.0 + 9.4 * math.sqrt(max(0.0, 1 - (x / 14.5) ** 2)) - 1.8
+        f = f + M.batch_hull([ell((x, y0, 4.6), (1.5, 1.0, 1.7), 14), M.sphere(0.25, 8).translate([x, y0 + 1.6 + hgt, 3.2])])
+    # belly-plate style scale ridges on the snout bridge
+    for k in range(3):
+        y = -1.0 - 2.4 * k
+        f = smile_cut(f, [(x, y) for x in np.linspace(-2.4 + 0.4 * k, 2.4 - 0.4 * k, 9)], inner, zmin=7.5, w=0.5)
+    # toothy grin
+    f = smile_cut(f, [(5.4 * t, -14.2 + 1.8 * t * t) for t in np.linspace(-1, 1, 31)], inner, zmin=3.5, w=0.9)
+    f = f ^ HALF
+    return add_pocket(f), None
+
+
 def clip(gap):
     """2D profile in (Y_inst, Z_inst) extruded TAB_T. Returned in print frame: profile in XY, thickness z."""
     t = 2.2           # prong thickness
@@ -119,7 +242,7 @@ def save(m, path):
 if __name__ == "__main__":
     char = os.environ.get("CHAR", "gecko")
     os.makedirs(os.path.join(HERE, "stl"), exist_ok=True)
-    fig, pocket = {"gecko": gecko_figure}[char]()
+    fig, pocket = {"gecko": gecko_figure, "cat": cat_figure, "dragon": dragon_figure}[char]()
     rep = {"char": char, "figure_genus": fig.genus(), "figure_bodies": len(fig.decompose()),
            "figure_size": [round(v, 1) for v in np.subtract(fig.bounding_box()[3:], fig.bounding_box()[:3])]}
     save(fig, os.path.join(HERE, "stl", f"ventbuddy_{char}.stl"))
