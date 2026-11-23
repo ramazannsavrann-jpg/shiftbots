@@ -1,0 +1,32 @@
+name: kaggle-3d
+on:
+  push:
+    paths: ["figures/kaggle_run.txt", ".github/workflows/kaggle3d.yml", "tools_ci/kaggle_job.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: figures
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install kaggle pillow
+      - name: check Kaggle login
+        run: kaggle kernels list --mine --page-size 1
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      - run: python tools_ci/kaggle_job.py
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      - name: commit results
+        if: always()
+        run: |
+          git config user.name "figure-bot"; git config user.email "figure-bot@users.noreply.github.com"
+          git add figures/out || true
+          git diff --cached --quiet || (git commit -m "kaggle 3d outputs" && git pull --rebase && git push)
