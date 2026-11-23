@@ -1,0 +1,33 @@
+{
+ "egg_base": {
+  "watertight": true,
+  "bodies": 1,
+  "size_mm": [
+   66.7,
+   66.7,
+   42.9
+  ],
+  "volume_cm3": 26.8
+ },
+ "egg_lid": {
+  "watertight": true,
+  "bodies": 1,
+  "size_mm": [
+   64.5,
+   64.6,
+   35.9
+  ],
+  "volume_cm3": 14.5
+ },
+ "egg_stand": {
+  "watertight": true,
+  "bodies": 1,
+  "size_mm": [
+   68.6,
+   70.2,
+   21.7
+  ],
+  "volume_cm3": 8.0
+ },
+ "base_lid_overlap_mm3": -0.0
+}

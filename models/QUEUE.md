@@ -30,3 +30,5 @@ Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-
 | 22 | AI figures: hoodie skeleton, old fisherman, dragon statue | ~5.99-7.99 EUR | concepts approved; 3D waits for free GPU quota (1/day) |
 | 23 | Gridfinity Workshop Pack (15 STL) | 3.99 EUR | UPLOADED 2026-11-23 |
 | 24 | Flexi Dragon v2 detailed | 2.99 EUR | UPLOADED 2026-11-23 |
+| 25 | Dragon Egg Box + claw stand (3 STL) | 3.99 EUR | UPLOADED 2026-11-23 |
+| 26 | Bundles: Sci-Fi Complete (5 items, -30%), Fantasy Complete (6 items, -30%) | - | ACTIVE 2026-11-23 |

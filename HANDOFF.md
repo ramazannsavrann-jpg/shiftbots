@@ -70,3 +70,5 @@ so the pipeline is: concept image (FLUX.1-schnell) -> image-to-3D (Microsoft TRE
 - 2026-11-23 12:25 OWNER RULE: only FREE systems, no paid credits. Tripo API key is in secret TRIPO_API_KEY but the account has 0 credits (no free API credits any more) and Tripo free outputs are NOT licensed for commercial use -> do not use Tripo. Free sources: Hugging Face TRELLIS (MIT, ~1 run/day, HF_TOKEN secret) and Hunyuan 3D web (20/day, email login, owner logs in on his PC). Jobs now use engine=trellis. Do not create extra accounts to get around limits.
 
 - 2026-11-23 12:45: Flexi Dragon v2 (models/flexi/dragon2.py, plate scales + spikes, validated) uploaded step 1 on Cults3D; Chrome disconnected before the price step -> finish: Cults3D > Designs (creations/mine) > draft 'Flexi Dragon with Wings...' > set price 2.99 EUR, Publish. Files: upload/flexi_dragon_stl.zip, renders/flexi_dragon_v2*.png.
+
+- 2026-11-23 13:20: Dragon Egg Box uploaded (models/dragonegg/egg.py). Bundles active: Sci-Fi Complete, Fantasy Complete (Cults3D bundles: add designs one checkbox at a time with ~2.5 s pauses, reload to verify, then click ETKINLEŞTIR/Activate).
