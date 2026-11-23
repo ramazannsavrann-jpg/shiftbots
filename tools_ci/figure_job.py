@@ -6,8 +6,35 @@ import glob, json, os, shutil, sys, traceback
 from gradio_client import Client, handle_file
 
 TOK = os.environ.get("HF_TOKEN")
-if not TOK:
-    sys.exit("HF_TOKEN secret missing")
+TRIPO = os.environ.get("TRIPO_API_KEY")
+if not TOK and not TRIPO:
+    sys.exit("no HF_TOKEN / TRIPO_API_KEY secret")
+
+
+def to3d_tripo(img, out):
+    """Tripo OpenAPI: upload image -> image_to_model task -> poll -> download GLB."""
+    import time, requests
+    H = {"Authorization": f"Bearer {TRIPO}"}
+    ext = os.path.splitext(img)[1].lstrip(".").lower()
+    if ext not in ("png", "jpg", "jpeg", "webp"):
+        ext = "png"
+    with open(img, "rb") as f:
+        up = requests.post("https://api.tripo3d.ai/v2/openapi/upload", headers=H, files={"file": (os.path.basename(img), f, f"image/{ext}")}).json()
+    tok = up["data"]["image_token"]
+    body = {"type": "image_to_model", "file": {"type": "webp" if ext == "webp" else ("jpg" if ext in ("jpg", "jpeg") else "png"), "file_token": tok},
+            "texture": True, "pbr": True, "face_limit": 300000}
+    task = requests.post("https://api.tripo3d.ai/v2/openapi/task", headers={**H, "Content-Type": "application/json"}, json=body).json()
+    tid = task["data"]["task_id"]
+    for _ in range(120):
+        time.sleep(10)
+        st = requests.get(f"https://api.tripo3d.ai/v2/openapi/task/{tid}", headers=H).json()["data"]
+        if st["status"] in ("success", "failed", "cancelled", "banned", "expired"):
+            break
+    if st["status"] != "success":
+        raise RuntimeError("tripo " + st["status"])
+    o = st.get("output", {})
+    url = o.get("pbr_model") or o.get("model") or o.get("base_model")
+    r = requests.get(url, timeout=300); open(os.path.join(out, "model.glb"), "wb").write(r.content)
 
 
 def concept(prompt, seed, out):
@@ -47,16 +74,22 @@ for job in sorted(glob.glob("figures/jobs/*.json")):
         continue
     if j.get("concept_only") and glob.glob(os.path.join(out, "concept.*")):
         continue
+    if j.get("concept_only") and not TOK:
+        continue
     if not j.get("image") and glob.glob(os.path.join(out, "concept.*")):
         j["image"] = glob.glob(os.path.join(out, "concept.*"))[0]
     try:
         img = j.get("image") or concept(j["prompt"], seed, out)
         if j.get("concept_only"):
             print(name, "concept only"); continue
-        try:
-            to3d_v2(img, seed, out); log.append("trellis2 ok")
-        except Exception as e:
-            log.append("trellis2 failed: " + repr(e)[:400]); to3d_v1(img, seed, out); log.append("trellis1 ok")
+        engine = j.get("engine", "tripo" if TRIPO else "trellis")
+        if engine == "tripo" and TRIPO:
+            to3d_tripo(img, out); log.append("tripo ok")
+        else:
+            try:
+                to3d_v2(img, seed, out); log.append("trellis2 ok")
+            except Exception as e:
+                log.append("trellis2 failed: " + repr(e)[:400]); to3d_v1(img, seed, out); log.append("trellis1 ok")
     except Exception as e:
         log.append("FAILED: " + traceback.format_exc()[-1500:])
     open(os.path.join(out, "log.txt"), "w").write("\n".join(log)); print(name, log)

@@ -14,10 +14,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install gradio_client
+      - run: pip install gradio_client requests
       - run: python tools_ci/figure_job.py
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
       - name: commit results
         run: |
           git config user.name "figure-bot"; git config user.email "figure-bot@users.noreply.github.com"
