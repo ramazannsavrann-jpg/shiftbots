@@ -1,0 +1,137 @@
+{
+ "bin_1x1x3u": {
+  "solids": 1,
+  "volume_cm3": 18.3,
+  "bbox": [
+   41.5,
+   41.5,
+   25.4
+  ]
+ },
+ "bin_2x1x3u": {
+  "solids": 1,
+  "volume_cm3": 35.4,
+  "bbox": [
+   83.5,
+   41.5,
+   25.4
+  ]
+ },
+ "bin_2x2x3u": {
+  "solids": 1,
+  "volume_cm3": 58.9,
+  "bbox": [
+   83.5,
+   83.5,
+   25.4
+  ]
+ },
+ "bin_3x1x3u": {
+  "solids": 1,
+  "volume_cm3": 52.6,
+  "bbox": [
+   125.5,
+   41.5,
+   25.4
+  ]
+ },
+ "bin_3x2x3u": {
+  "solids": 1,
+  "volume_cm3": 86.9,
+  "bbox": [
+   125.5,
+   83.5,
+   25.4
+  ]
+ },
+ "bin_1x1x6u": {
+  "solids": 1,
+  "volume_cm3": 23.7,
+  "bbox": [
+   41.5,
+   41.5,
+   46.4
+  ]
+ },
+ "bin_2x1x6u": {
+  "solids": 1,
+  "volume_cm3": 44.5,
+  "bbox": [
+   83.5,
+   41.5,
+   46.4
+  ]
+ },
+ "bin_2x2x6u": {
+  "solids": 1,
+  "volume_cm3": 70.0,
+  "bbox": [
+   83.5,
+   83.5,
+   46.4
+  ]
+ },
+ "holder_AA_2x1": {
+  "solids": 1,
+  "volume_cm3": 103.5,
+  "bbox": [
+   83.5,
+   41.5,
+   46.4
+  ]
+ },
+ "holder_AAA_2x1": {
+  "solids": 1,
+  "volume_cm3": 119.2,
+  "bbox": [
+   83.5,
+   41.5,
+   46.4
+  ]
+ },
+ "holder_18650_2x1": {
+  "solids": 1,
+  "volume_cm3": 116.9,
+  "bbox": [
+   83.5,
+   41.5,
+   46.4
+  ]
+ },
+ "holder_hexbits_2x1": {
+  "solids": 1,
+  "volume_cm3": 87.3,
+  "bbox": [
+   83.5,
+   41.5,
+   32.4
+  ]
+ },
+ "holder_screwdrivers_2x1": {
+  "solids": 1,
+  "volume_cm3": 109.3,
+  "bbox": [
+   83.5,
+   41.5,
+   46.4
+  ]
+ },
+ "holder_sdcards_1x1": {
+  "solids": 1,
+  "volume_cm3": 40.3,
+  "bbox": [
+   41.5,
+   41.5,
+   32.4
+  ]
+ },
+ "holder_microsd_1x1": {
+  "solids": 1,
+  "volume_cm3": 35.2,
+  "bbox": [
+   41.5,
+   41.5,
+   25.4
+  ]
+ }
+}

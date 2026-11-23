@@ -28,3 +28,5 @@ Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-
 | 20 | Adventurers' camp scatter set (8 STL) | 4.99 EUR | files + render + listing ready |
 | 21 | AI figure: Jolly Beer Belly Man 120mm (STL+3MF) | 5.99 EUR | UPLOADED 2026-11-23 |
 | 22 | AI figures: hoodie skeleton, old fisherman, dragon statue | ~5.99-7.99 EUR | concepts approved; 3D waits for free GPU quota (1/day) |
+| 23 | Gridfinity Workshop Pack (15 STL) | 3.99 EUR | UPLOADED 2026-11-23 |
+| 24 | Flexi Dragon v2 detailed | 2.99 EUR | UPLOADED 2026-11-23 |
