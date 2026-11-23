@@ -1,0 +1,46 @@
+# HANDOFF — read this first (for any Claude session/account continuing this work)
+
+Owner: Ramazan (Turkish, beginner, mostly phone; PC with Chrome + Claude in Chrome for uploads).
+Store: **Savranne Studio** on **Cults3D** (account rmznsvrn). Listings in English, talk to owner in short Turkish.
+Rules: original designs only; show only polished results; never type passwords; publish only with owner OK
+(owner said 2026-11-23: "upload everything except the flexi animals", then "produce and upload, produce and upload").
+
+## Current goal (2026-11-23)
+1. Upload ready products (models/MORNING.md table) to Cults3D.
+2. Make ARTIST-QUALITY products: detailed sculpted dragons, very realistic human figures
+   (e.g. beer-belly man drinking beer). Owner explicitly does NOT want simple AI-looking things;
+   high price is fine if it is artist-level. Use design-critic agent before showing anything.
+
+## What exists (all in this repo)
+- models/QUEUE.md — every product, price, status. models/MORNING.md — upload table (files, renders, listings).
+- upload/ — zipped STL packs + JPG images per product, ready for the Cults3D form.
+- Terrain: models/terrain (sci-fi Vol.1 pieces.py, Vol.2 pieces2.py), models/fantasy (medieval pieces_f.py,
+  graveyard.py, dungeon.py, camp.py), export_*.py -> stl folders, lineup_*.py -> renders.
+- Dice towers: models/dicetower/build.py (sci-fi), build_fantasy.py, build_crypt.py (same proven ramps).
+- Bases: models/bases/gen.py (manifold3d). Markers: models/markers/gen.py (build123d + DejaVu fonts).
+- Flexi (print-in-place): models/flexi/gecko2.py (joint system + builder), dragon.py, axolotl.py, shark.py.
+  design-critic said v1 looked mechanical; v2 domed. Owner: redo dragons much more detailed before upload.
+- Robot ShiftBots (T-01/T-02): paused.
+
+## Pipeline that works
+- Geometry: Blender bpy 5.3 headless via system/kit.py helpers (box/cyl/prism/cut/groove_ring, studio()),
+  or manifold3d / build123d for exact solids.
+- Export + checks: system/printexport.py export_root() -> single watertight body, split_parts must be [],
+  components_dropped must be [] (non-empty = floating part: overlap it 0.3-0.5 mm into its support),
+  overhang_area_mm2 small (bed-edge bevels are fine; big numbers = real overhang, find faces with trimesh normals z<-0.71).
+- Render: Cycles, AgX, studio() infinity backdrop, 60-72 mm lens, RES/SPP env vars. Make contact sheets with PIL.
+- Review: design-critic agent on renders BEFORE showing owner. mech-qa for print files.
+
+## Lessons (hard-won)
+- Build primitives at origin, transform mesh, then set location (else parts orbit world origin).
+- Through-slab groove cutters split walls (hidden by corner posts) -> use groove_ring + split_parts check.
+- Floating details: anything merely touching is dropped -> always overlap.
+- Print-in-place flexi joint: vertical barrel knuckle (45 deg bulge) in a C-clamp disc centred on the pin,
+  discs 2*Rc+0.5 apart, 0.35 mm clearance, neck only in the mid band near the knuckle,
+  hole open above the knuckle. Validate: sweep each joint +/-35 deg against the WHOLE rest (dragon.validate_full).
+- Bookcase-type recesses: print on the back (no bridges). Cornices: 45 deg taper boxes, never flat ledges.
+- Fonts: build123d default "1" glyph looks wrong -> use /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf.
+- Cults3D form: creation[name], creation[description], creation[details], category select, keywords,
+  two file inputs (models, images). Price is set in a later step. Upload via Claude in Chrome file_upload (<=3.8 MB per call).
+- Cults3D best-seller pages are behind Cloudflare (WebFetch fails); use WebSearch.
+- Claude in Chrome only works on desktop Chrome (not phone). PC sleeping disconnects the extension.
