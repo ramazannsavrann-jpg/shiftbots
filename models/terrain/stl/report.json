@@ -1,0 +1,167 @@
+{
+ "barricade_long": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   70.0,
+   16.0,
+   30.0
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 24.7,
+  "overhang_area_mm2": 159.4
+ },
+ "barricade_short": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   42.0,
+   16.0,
+   30.0
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 15.07,
+  "overhang_area_mm2": 90.6
+ },
+ "crate_large": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   26.3,
+   26.3,
+   25.0
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 13.64,
+  "overhang_area_mm2": 68.8
+ },
+ "crate_small": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   19.3,
+   19.3,
+   18.0
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 5.27,
+  "overhang_area_mm2": 46.4
+ },
+ "crate_damaged": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   26.3,
+   26.3,
+   25.0
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 13.47,
+  "overhang_area_mm2": 89.9
+ },
+ "barrel": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   19.0,
+   19.0,
+   26.8
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 6.66,
+  "overhang_area_mm2": 78.4
+ },
+ "barrel_damaged": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   19.0,
+   19.0,
+   26.8
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 6.66,
+  "overhang_area_mm2": 77.7
+ },
+ "barrel_stack": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 6,
+  "size_mm": [
+   44.0,
+   24.0,
+   31.3
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 17.27,
+  "overhang_area_mm2": 466.1
+ },
+ "generator": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 4,
+  "size_mm": [
+   36.0,
+   23.8,
+   34.0
+  ],
+  "watertight": false,
+  "bodies": 3,
+  "skipped": [],
+  "volume_cm3": 13.06,
+  "overhang_area_mm2": 165.2
+ },
+ "ammo_box": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   24.0,
+   12.7,
+   11.8
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 3.18,
+  "overhang_area_mm2": 20.8
+ },
+ "vent_tile": {
+  "dropped_fragments_mm3": [],
+  "manifold_ok": true,
+  "genus": 0,
+  "size_mm": [
+   40.0,
+   40.0,
+   3.7
+  ],
+  "watertight": true,
+  "bodies": 1,
+  "skipped": [],
+  "volume_cm3": 3.99,
+  "overhang_area_mm2": 0.0
+ }
+}
