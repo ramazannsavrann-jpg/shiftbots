@@ -111,3 +111,9 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
 - Tomorrow (2026-11-24, after ~10:00 TR): bump figures/jobs/dragon_statue.json (e.g. add/raise "try") and push.
   Only the dragon runs. When model.glb appears, follow the beer-man cleanup recipe (system/figure_post.py), render, design-critic, upload ~5.99 €.
   Next days: give hoodie_skeleton priority 2, old_fisherman priority 3 (or just leave default; one per day in name order).
+
+## UPDATE 2026-11-23 21:35
+- Kaggle: owner DELETED the Kaggle account (job sat in "queued" > 75 min, no output). kaggle3d workflow disabled. Do not use Kaggle.
+- 3D sources now: Hugging Face TRELLIS (1/day, figure.yml) + Hunyuan 3D web (3d.hunyuan.tencent.com, owner logs in on his PC,
+  Claude drives it via Claude in Chrome with figures/out/<name>/concept.webp as input image).
+- Next code product: Flexi Gecko detail pass (dragon2-style), owner approved 2026-11-23 21:33.
