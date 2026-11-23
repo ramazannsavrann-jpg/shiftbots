@@ -27,6 +27,8 @@ Owner: Ramazan (Turkish, Android phone only, beginner). Talk to him in short Tur
 - Hard-surface look: bevel every edge (Bevel + Weighted Normal, harden normals), panel lines as thin boolean cuts, functional details (pistons at knees/elbows, ball joints, bolts, vents, exhaust stacks, calipers) instead of random greebles. Studio: infinity-curve backdrop, key + fill + two rims + top softbox, AgX "Punchy", 60–72 mm lens, 3/4 view.
 - Code pitfall: build boxes at the origin, transform the mesh, then set location (setting rotation_euler after a located primitive rotated parts around the world origin).
 - Print-in-place clearance (FDM PLA): 0.2–0.3 mm friction joint, 0.4–0.5 free; robots ≈0.3. Loose joints make robots collapse → click-lock or friction joints. Tell buyers to wiggle joints free.
+- Flexi (print-in-place) joint that works: vertical barrel knuckle (45° bulge) inside a C-clamp disc centred on the pin, discs spaced 2·Rc+0.5 → constant clearance at any angle. Neck through the clamp only in the mid band near the knuckle. Validate by sweeping every joint ±35° against the whole rest of the model (models/flexi/gecko2.py, dragon.py validate_full).
+- Through-slab groove cutters can split walls into pieces that corner posts hide: use groove_ring (surface grooves) and check printexport split_parts.
 - The first cube↔4-leg walker (legacy/cubebot) was rejected as too simple/unprofessional.
 
 ## Layout

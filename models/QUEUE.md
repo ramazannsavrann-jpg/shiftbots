@@ -15,9 +15,9 @@ Rule: every product = printable STL (watertight, single body, flat base, no supp
 Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-35); sci-fi scatter sets sell at USD 2.99-5.99; base template packs sell (USD 8 for 168). Plain functional prints compete with free files.
 | 8 | Medieval village scatter set (9 pcs) | 4.99 EUR | files (9 STL) + render + listing ready |
 | 9 | Fantasy stone dice tower (pairs with #8) | 4.99 EUR | files + render + listing ready |
-| 10 | Flexi Gecko print-in-place (13 barrel joints, swept +/-35 deg, 0.35 mm) | 2.99 EUR | mechanics validated; design-critic FAIL (body looks mechanical: C-slot cylinders, no taper) -> v2 body styling needed, NOT for upload yet |
-| 11 | Flexi Dragon with wings (17 joints, full-model sweep, 0.35 mm) | 3.99 EUR | mechanics validated; design-critic FAIL (body looks mechanical: C-slot cylinders, no taper) -> v2 body styling needed, NOT for upload yet |
-| 12 | Flexi Axolotl (13 joints, full-model sweep) | 2.99 EUR | mechanics validated; design-critic FAIL (body looks mechanical: C-slot cylinders, no taper) -> v2 body styling needed, NOT for upload yet |
-| 13 | Flexi Shark (9 joints, full-model sweep) | 2.99 EUR | mechanics validated; design-critic FAIL (body looks mechanical: C-slot cylinders, no taper) -> v2 body styling needed, NOT for upload yet |
+| 10 | Flexi Gecko print-in-place (13 barrel joints, swept +/-35 deg, 0.35 mm) | 2.99 EUR | v2: domed segments, rounded necks, no nubs (critic v1 said too mechanical); mechanics re-validated; owner to judge before upload |
+| 11 | Flexi Dragon with wings (17 joints, full-model sweep, 0.35 mm) | 3.99 EUR | v2: domed segments, rounded necks, no nubs (critic v1 said too mechanical); mechanics re-validated; owner to judge before upload |
+| 12 | Flexi Axolotl (13 joints, full-model sweep) | 2.99 EUR | v2: domed segments, rounded necks, no nubs (critic v1 said too mechanical); mechanics re-validated; owner to judge before upload |
+| 13 | Flexi Shark (9 joints, full-model sweep) | 2.99 EUR | v2: domed segments, rounded necks, no nubs (critic v1 said too mechanical); mechanics re-validated; owner to judge before upload |
 | 14 | Bundle: Flexi Gecko + Dragon + Axolotl + Shark | 8.99 EUR | create after singles |
 | 15 | Haunted graveyard scatter set (9 STL) | 4.99 EUR | files + render + listing ready |

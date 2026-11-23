@@ -48,20 +48,29 @@ def knuckle_profile(r0, b, H):
 
 def knuckle(x, s, H):
     r0, b, rmax, Rc = jd(s, H)
-    return M.revolve(knuckle_profile(r0, b, H), SEG).translate([x, 0, 0])
+    k = M.revolve(knuckle_profile(r0, b, H), SEG)
+    cap = M.sphere(1.0, SEG).scale([r0, r0, 1.1 * s]).translate([0, 0, H - 0.01])
+    cap = cap ^ M.cube([20, 20, 5]).translate([-10, -10, H - 0.01])
+    return (k + cap).translate([x, 0, 0])
 
 
 def knuckle_hole(x, s, H):
     r0, b, rmax, Rc = jd(s, H)
     o = knuckle_profile(r0, b, H).offset(C, JoinType.Miter) ^ CS.square([BIG, H + 4]).translate([0, -2])
-    return M.revolve(o, SEG).translate([x, 0, 0])
+    up = M.cylinder(30, r0 + C, r0 + C, SEG).translate([0, 0, H - b])      # open above the knuckle (cap stays free)
+    return (M.revolve(o, SEG) + up).translate([x, 0, 0])
 
 
 def clamp(x, s, H, Hj, top_chamfer=1.2):
+    """Domed body disc: vertical side to 50 % height, then a quarter-ellipse to the top."""
     r0, b, rmax, Rc = jd(s, Hj)
-    ch = min(top_chamfer * s, H * 0.3)
-    prof = CS([[(0, 0), (Rc, 0), (Rc, H - ch), (Rc - ch, H), (0, H)]])
-    return M.revolve(prof, SEG).translate([x, 0, 0])
+    zs = H * 0.5
+    pts = [(0, 0), (Rc, 0), (Rc, zs)]
+    for i in range(1, 12):
+        a = math.radians(90 * i / 12)
+        pts.append((Rc * (0.45 + 0.55 * math.cos(a)), zs + (H - zs) * math.sin(a)))
+    pts += [(Rc * 0.45, H), (0, H)]
+    return M.revolve(CS([pts]), SEG).translate([x, 0, 0])
 
 
 def wedge(x, s, H, wn):
@@ -80,7 +89,9 @@ def neck(x_from, x_knuckle, s, H, wn):
     r0, b, rmax, Rc = jd(s, H)
     x1 = x_knuckle + rmax + C + 0.25
     mid = M.cube([x1 - x_knuckle + 0.01, wn, H - 2 * b]).translate([x_knuckle, -wn / 2, b])
-    full = M.cube([x_from - x1, wn, H]).translate([x1, -wn / 2, 0])
+    hn = H - b                                    # neck sits lower than the domes
+    full = M.cube([x_from - x1, wn, hn - wn / 2]).translate([x1, -wn / 2, 0])
+    full = full + M.cylinder(x_from - x1, wn / 2, wn / 2, 24).rotate([0, 90, 0]).translate([x1, 0, hn - wn / 2])
     return mid + full
 
 
@@ -168,7 +179,7 @@ def build(segs=None, head_fn=None, extra_fn=None, head_rear=12.5, tip_len=9):
         pins.append(pin)
         # rear segment starts with the clamp
         w, half = wedge(pin, s, Hj, wn)
-        nxt = clamp(pin, s, H, Hj) + dorsal(pin, s, H, Rc)
+        nxt = clamp(pin, s, H, Hj)
         if legs in ("front", "rear"):
             for side in (1, -1):
                 nxt = nxt + leg(pin, side, 1 if legs == "front" else -1, s=1.0)
