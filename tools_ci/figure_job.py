@@ -1,0 +1,58 @@
+"""Runs on GitHub Actions. For every figures/jobs/<name>.json without figures/out/<name>/model.glb:
+1) concept image with FLUX.1-schnell (or use 'image' path given in the job)
+2) image -> 3D GLB with TRELLIS.2 (fallback: trellis-community/TRELLIS)
+HF token comes from the HF_TOKEN repository secret; it is never written anywhere."""
+import glob, json, os, shutil, sys, traceback
+from gradio_client import Client, handle_file
+
+TOK = os.environ.get("HF_TOKEN")
+if not TOK:
+    sys.exit("HF_TOKEN secret missing")
+
+
+def concept(prompt, seed, out):
+    c = Client("black-forest-labs/FLUX.1-schnell", token=TOK, verbose=False)
+    r, _ = c.predict(prompt=prompt, seed=seed, randomize_seed=False, width=1024, height=1024,
+                     num_inference_steps=4, api_name="/infer")
+    src = r if isinstance(r, str) else r["path"]
+    dst = os.path.join(out, "concept" + os.path.splitext(src)[1]); shutil.copy(src, dst); return dst
+
+
+def to3d_v2(img, seed, out):
+    c = Client("microsoft/TRELLIS.2", token=TOK, verbose=False)
+    c.predict(api_name="/start_session")
+    pre = c.predict(handle_file(img), api_name="/preprocess_image")
+    c.predict(image=handle_file(pre if isinstance(pre, str) else pre["path"]), seed=seed, api_name="/image_to_3d")
+    glb, dl = c.predict(decimation_target=300000, texture_size=2048, api_name="/extract_glb")
+    src = dl if isinstance(dl, str) else (dl or {}).get("path") or glb
+    shutil.copy(src, os.path.join(out, "model.glb"))
+
+
+def to3d_v1(img, seed, out):
+    c = Client("trellis-community/TRELLIS", token=TOK, verbose=False)
+    c.predict(api_name="/start_session")
+    res = c.predict(image=handle_file(img), multiimages=[], seed=seed, ss_guidance_strength=7.5, ss_sampling_steps=12,
+                    slat_guidance_strength=3.0, slat_sampling_steps=12, multiimage_algo="stochastic",
+                    mesh_simplify=0.9, texture_size=1024, api_name="/generate_and_extract_glb")
+    paths = [r if isinstance(r, str) else (r or {}).get("path") for r in (res if isinstance(res, (list, tuple)) else [res])]
+    glb = [p for p in paths if p and p.endswith(".glb")][0]
+    shutil.copy(glb, os.path.join(out, "model.glb"))
+
+
+for job in sorted(glob.glob("figures/jobs/*.json")):
+    name = os.path.splitext(os.path.basename(job))[0]
+    out = os.path.join("figures", "out", name); os.makedirs(out, exist_ok=True)
+    if os.path.exists(os.path.join(out, "model.glb")):
+        continue
+    j = json.load(open(job)); seed = int(j.get("seed", 7)); log = []
+    try:
+        img = j.get("image") or concept(j["prompt"], seed, out)
+        if j.get("concept_only"):
+            print(name, "concept only"); continue
+        try:
+            to3d_v2(img, seed, out); log.append("trellis2 ok")
+        except Exception as e:
+            log.append("trellis2 failed: " + repr(e)[:400]); to3d_v1(img, seed, out); log.append("trellis1 ok")
+    except Exception as e:
+        log.append("FAILED: " + traceback.format_exc()[-1500:])
+    open(os.path.join(out, "log.txt"), "w").write("\n".join(log)); print(name, log)
