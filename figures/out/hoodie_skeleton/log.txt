@@ -1,7 +1,0 @@
-FAILED: Traceback (most recent call last):
-  File "/home/runner/work/shiftbots/shiftbots/tools_ci/figure_job.py", line 89, in <module>
-    to3d_tripo(img, out); log.append("tripo ok")
-    ^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/shiftbots/shiftbots/tools_ci/figure_job.py", line 28, in to3d_tripo
-    raise RuntimeError("tripo task error: " + json.dumps(task)[:500])
-RuntimeError: tripo task error: {"code": 2010, "message": "You don't have enough credit to create this task", "suggestion": "Please purchase more credit"}

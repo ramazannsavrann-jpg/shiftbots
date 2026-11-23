@@ -66,3 +66,5 @@ so the pipeline is: concept image (FLUX.1-schnell) -> image-to-3D (Microsoft TRE
 - Use agents: design-critic (quality), mech-qa (print), listing-writer (marketing/price) before uploading.
 
 - 2026-11-23 11:00: beer_belly_man uploaded (5.99 EUR). Cleanup that worked: figure_post.py (Blender voxel shell 0.25 mm + eroded voxel core, manifold union) -> fast_simplification to ~160k tris -> pymeshfix repair -> zip STL (<3.8 MB for Chrome upload) + 3MF. Render with system/fig_render.py (color = AI texture as paint suggestion, grey = real print file).
+
+- 2026-11-23 12:25 OWNER RULE: only FREE systems, no paid credits. Tripo API key is in secret TRIPO_API_KEY but the account has 0 credits (no free API credits any more) and Tripo free outputs are NOT licensed for commercial use -> do not use Tripo. Free sources: Hugging Face TRELLIS (MIT, ~1 run/day, HF_TOKEN secret) and Hunyuan 3D web (20/day, email login, owner logs in on his PC). Jobs now use engine=trellis. Do not create extra accounts to get around limits.
