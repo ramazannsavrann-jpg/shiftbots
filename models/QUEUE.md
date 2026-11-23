@@ -24,3 +24,4 @@ Market notes (2026-11-23): dice towers are top sellers in their category (USD 1-
 | 16 | Dungeon dressing set (7 STL) | 4.99 EUR | files + render + listing ready |
 | 17 | Bundle: Medieval village + Graveyard + Dungeon + Fantasy dice tower | 14.99 EUR | create after singles |
 | 18 | Haunted crypt dice tower (pairs with #15) | 3.99 EUR | files + render + listing ready |
+| 19 | Objective markers 1-6, sci-fi + fantasy (12 STL) | 1.99 EUR | files + render + listing ready |

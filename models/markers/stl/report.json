@@ -1,0 +1,110 @@
+{
+ "scifi_1": {
+  "solids": 1,
+  "volume_mm3": 4711.6,
+  "bbox": [
+   40.0,
+   40.0,
+   5.9
+  ]
+ },
+ "scifi_2": {
+  "solids": 1,
+  "volume_mm3": 4729.0,
+  "bbox": [
+   40.0,
+   40.0,
+   5.9
+  ]
+ },
+ "scifi_3": {
+  "solids": 1,
+  "volume_mm3": 4732.0,
+  "bbox": [
+   40.0,
+   40.0,
+   5.9
+  ]
+ },
+ "scifi_4": {
+  "solids": 1,
+  "volume_mm3": 4735.6,
+  "bbox": [
+   40.0,
+   40.0,
+   5.9
+  ]
+ },
+ "scifi_5": {
+  "solids": 1,
+  "volume_mm3": 4738.4,
+  "bbox": [
+   40.0,
+   40.0,
+   5.9
+  ]
+ },
+ "scifi_6": {
+  "solids": 1,
+  "volume_mm3": 4750.8,
+  "bbox": [
+   40.0,
+   40.0,
+   5.9
+  ]
+ },
+ "fantasy_1": {
+  "solids": 1,
+  "volume_mm3": 5475.5,
+  "bbox": [
+   40.0,
+   40.0,
+   8.2
+  ]
+ },
+ "fantasy_2": {
+  "solids": 1,
+  "volume_mm3": 5483.3,
+  "bbox": [
+   40.0,
+   40.0,
+   8.2
+  ]
+ },
+ "fantasy_3": {
+  "solids": 1,
+  "volume_mm3": 5482.5,
+  "bbox": [
+   40.0,
+   40.0,
+   8.2
+  ]
+ },
+ "fantasy_4": {
+  "solids": 1,
+  "volume_mm3": 5485.7,
+  "bbox": [
+   40.0,
+   40.0,
+   8.2
+  ]
+ },
+ "fantasy_5": {
+  "solids": 1,
+  "volume_mm3": 5482.3,
+  "bbox": [
+   40.0,
+   40.0,
+   8.2
+  ]
+ },
+ "fantasy_6": {
+  "solids": 1,
+  "volume_mm3": 5492.4,
+  "bbox": [
+   40.0,
+   40.0,
+   8.2
+  ]
+ }
+}

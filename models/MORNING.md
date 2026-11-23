@@ -14,6 +14,7 @@ Ready to upload to Cults3D (owner approves first). Each: STL folder + render + L
 | Haunted graveyard (9) | 4.99 | models/fantasy/stl_graveyard | renders/graveyard.png | models/fantasy/LISTING_GRAVEYARD.md |
 | Dungeon dressing (7) | 4.99 | models/fantasy/stl_dungeon | renders/dungeon.png | models/fantasy/LISTING_DUNGEON.md |
 | Haunted crypt dice tower | 3.99 | models/dicetower/crypt_dice_tower.stl | renders/crypt_dice_tower.png | models/dicetower/LISTING_CRYPT.md |
+| Objective markers (12) | 1.99 | models/markers/stl | renders/markers.png | models/markers/LISTING.md |
 | Bundles | 11.99 / 14.99 | after singles | | QUEUE.md |
 
 Owner to judge (design-critic called v1 too mechanical; v2 improved):
