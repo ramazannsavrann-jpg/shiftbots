@@ -15,15 +15,17 @@ def to3d_tripo(img, out):
     """Tripo OpenAPI: upload image -> image_to_model task -> poll -> download GLB."""
     import time, requests
     H = {"Authorization": f"Bearer {TRIPO}"}
-    ext = os.path.splitext(img)[1].lstrip(".").lower()
-    if ext not in ("png", "jpg", "jpeg", "webp"):
-        ext = "png"
+    from PIL import Image
+    png = os.path.join(out, "_input.png"); Image.open(img).convert("RGB").save(png); img = png; ext = "png"
     with open(img, "rb") as f:
         up = requests.post("https://api.tripo3d.ai/v2/openapi/upload", headers=H, files={"file": (os.path.basename(img), f, f"image/{ext}")}).json()
+    if "data" not in up:
+        raise RuntimeError("tripo upload error: " + json.dumps(up)[:500])
     tok = up["data"]["image_token"]
-    body = {"type": "image_to_model", "file": {"type": "webp" if ext == "webp" else ("jpg" if ext in ("jpg", "jpeg") else "png"), "file_token": tok},
-            "texture": True, "pbr": True, "face_limit": 300000}
+    body = {"type": "image_to_model", "file": {"type": "png", "file_token": tok}}
     task = requests.post("https://api.tripo3d.ai/v2/openapi/task", headers={**H, "Content-Type": "application/json"}, json=body).json()
+    if "data" not in task:
+        raise RuntimeError("tripo task error: " + json.dumps(task)[:500])
     tid = task["data"]["task_id"]
     for _ in range(120):
         time.sleep(10)

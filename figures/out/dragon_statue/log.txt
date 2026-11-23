@@ -1,8 +1,0 @@
-FAILED: Traceback (most recent call last):
-  File "/home/runner/work/shiftbots/shiftbots/tools_ci/figure_job.py", line 87, in <module>
-    to3d_tripo(img, out); log.append("tripo ok")
-    ^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/shiftbots/shiftbots/tools_ci/figure_job.py", line 27, in to3d_tripo
-    tid = task["data"]["task_id"]
-          ~~~~^^^^^^^^
-KeyError: 'data'
