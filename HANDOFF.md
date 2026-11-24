@@ -223,3 +223,10 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   child lies at +Y of the axis (head) - it was notching the hood. Hips limited to -40..30 so the cab rear stays solid
   (thick-body clearance only applied for folds > 45 deg). Full STEP=5 validation: 0 overlap, gaps 0.295, 1 body each.
   Renders t01_shell2_vehicle/robot.png updated (internal). Reads more like a pickup now; robot mode still blocky.
+- 2026-11-24 13:50 T-01 pass 4 (design-critic WIP list applied in part): helmet head (rounded, visor slot, crest, cheek
+  guards, 6 mm neck), fists with knuckle grooves on forearms, wheels 24 mm dia (front 4 mm wide, rear 6 mm), thigh
+  outer side plates between joints, solid shins with tonneau panel line, arms moved out (ARM_X 25.4..34.4) to clear
+  plates. Full validation: 0 overlap, gaps 0.295, 1 body each, non-joint neighbours >= 0.6 mm.
+  Critic items still TODO: raked windshield wedge + dark side windows on torso sides, half-round fender arches with 2 mm
+  lip, cut torso "skirt" ~40% into two hip plates, knee caps + fake pistons, sloped toes + heel spur, 0.8 mm chamfers,
+  pauldrons over shoulder wheels. Critic WIP score: silhouette 3, detail 3, readability 3, originality 7.

@@ -94,7 +94,7 @@ AXIS_HEAD = (T_Y1 - 4.0, 6.6)      # head folds into a back-half pocket; it swin
 LEG_X = (3.5, 22.8)       # each leg spans |x| in this range
 HIP = (T_Y0, 9.0)
 KNEE = (44.0, 9.0)
-ARM_X = (TW / 2 + 0.8, TW / 2 + 9.8)
+ARM_X = (TW / 2 + 2.4, TW / 2 + 11.4)
 SH = (T_Y1 - 10.0, 9.0)
 ELB = (T_Y1 - 34.0, 9.0)
 
@@ -107,14 +107,30 @@ def build(c=C):
     torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
     torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 33, T_Y1 + 1, -1, 12.6 + 2 * c + 0.4)   # back-half pocket, longer than the head-corner sweep radius
     # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
-    head = box(-HEAD_W / 2, HEAD_W / 2, AXIS_HEAD[0], AXIS_HEAD[0] + 26.0, AXIS_HEAD[1] - 6.2, AXIS_HEAD[1] + 6.2)
+    ay, az = AXIS_HEAD
+    neck = box(-5.0, 5.0, ay, ay + 7.0, az - 5.0, az + 5.0)
+    hy0 = ay + 6.0
+    helmet = M.batch_hull([M.sphere(1.0, 32).scale([7.8, 3.0, 6.0]).translate([0, hy0 + 3.0, az]),
+                           M.sphere(1.0, 32).scale([7.4, 5.0, 6.0]).translate([0, hy0 + 9.0, az]),
+                           M.sphere(1.0, 32).scale([5.6, 3.0, 5.2]).translate([0, hy0 + 14.0, az - 0.4])])
+    # visor slot (robot front = +Z), centre crest, cheek guards
+    helmet = helmet - box(-5.8, 5.8, hy0 + 7.6, hy0 + 9.0, az + 3.6, az + 7.0)
+    helmet = helmet + M.batch_hull([M.sphere(1.0, 16).scale([0.9, 2.0, 1.0]).translate([0, hy0 + 15.5, az + 1.5]),
+                                    M.sphere(1.0, 16).scale([0.9, 1.0, 1.0]).translate([0, hy0 + 10.0, az + 5.6])])
+    for sx in (1, -1):
+        helmet = helmet + M.batch_hull([M.sphere(1.0, 16).scale([1.0, 2.0, 2.0]).translate([sx * 6.8, hy0 + 4.0, az + 2.4]),
+                                        M.sphere(1.0, 16).scale([0.8, 1.0, 1.4]).translate([sx * 5.6, hy0 + 1.0, az + 4.6])])
+    head = (neck + helmet) ^ box(-HEAD_W / 2, HEAD_W / 2, ay - 10, ay + 40, az - 6.2, az + 6.2)
     parts["torso"], parts["head"] = torso, head
     hw = HEAD_W / 2 + c + 0.6
     joints.append(("head", "torso", "head", AXIS_HEAD[0], AXIS_HEAD[1], -19.0, 19.0, (-180, 0), 6.0, -1))
     for s_, n in ((1, "R"), (-1, "L")):
         xa, xb = sorted((s_ * ARM_X[0], s_ * ARM_X[1]))
         parts[f"upper_{n}"] = box(xa, xb, ELB[0], SH[0], 0, D)
-        parts[f"fore_{n}"] = box(xa, xb, T_Y0 - 10, ELB[0], 0, D)
+        fist = box(xa + 0.6, xb - 0.6, T_Y0 - 19.0, T_Y0 - 10.0 + 0.5, 3.0, 14.0)
+        for k in range(3):                                     # knuckle grooves
+            fist = fist - box(xa, xb, T_Y0 - 18.0 + k * 2.8, T_Y0 - 17.5 + k * 2.8, 13.4, 15)
+        parts[f"fore_{n}"] = box(xa, xb, T_Y0 - 10, ELB[0], 0, D) + fist
         # shoulder: torso tab reaches out to the arm's x range
         bx0, bx1 = (TW / 2 - 1, xb) if s_ > 0 else (xa, -TW / 2 + 1)
         parts["torso"] = parts["torso"] + box(bx0, bx1, SH[0], T_Y1, 0, D)   # shoulder block (front fender / wheel housing)
