@@ -230,3 +230,8 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   Critic items still TODO: raked windshield wedge + dark side windows on torso sides, half-round fender arches with 2 mm
   lip, cut torso "skirt" ~40% into two hip plates, knee caps + fake pistons, sloped toes + heel spur, 0.8 mm chamfers,
   pauldrons over shoulder wheels. Critic WIP score: silhouette 3, detail 3, readability 3, originality 7.
+- 2026-11-24 14:20 T-01 pass 5: front wheels moved onto the UPPER ARMS (y=111, outer face) -> shoulder wheels at the
+  shoulder line in robot mode, front axle in vehicle mode; cab side windows (0.6 mm recess above the arms); sloped toe
+  chamfer on feet. Fender arches tried (fused to tyres read as solid blobs) -> removed. Validation: 0 overlap, 0.295,
+  1 body each, neighbours >= 0.6. Remaining: torso skirt split into hip plates, knee caps/pistons, chest detail,
+  chamfers, detents, stability + slicer, critic round.

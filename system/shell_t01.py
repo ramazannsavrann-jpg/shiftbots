@@ -81,6 +81,9 @@ def dress(parts, joints, c=S.C):
     for x in (-TW / 2 + 1.6, TW / 2 - 2.2):
         t = t - box(x, x + 0.6, T0 + 2, ws0, roof_z - 0.6, roof_z + 1)
     t = t - box(-TW / 2 + 4, TW / 2 - 4, T0 + 3.0, T0 + 3.6, roof_z - 0.6, roof_z + 1)
+    for sx in (-1, 1):
+        xw = sx * TW / 2
+        t = t - box(min(xw, xw - sx * 0.6), max(xw, xw - sx * 0.6), T0 + 4.0, ws0 - 1.0, 19.6, 24.4)
     # grille + headlights on the front face (y = T1), only outside the head pocket
     front = T1
     for x0_, x1_ in ((-TW / 2 + 2, TW / 2 - 2),):
@@ -146,6 +149,8 @@ def dress(parts, joints, c=S.C):
         sh = sh + box(la if s < 0 else lb - 2.4, la + 2.4 if s < 0 else lb, 12.5, S.KNEE[0] - 9.0 - 1.2, 18.0, 19.4)   # rail
         # tailgate panel lines + tail light on the foot's rear face (y = 2)
         sh = sh - (box(la + 1.5, lb - 1.5, 1.4, 2.5, 3.0, 23.0) - box(la + 2.1, lb - 2.1, 1.0, 3.0, 3.6, 22.4))   # tailgate panel line
+        toe = M.hull(box(la - 1, lb + 1, 12.6, 12.7, 14.0, 21.0) + box(la - 1, lb + 1, 7.5, 12.7, 20.6, 21.0))
+        sh = sh - toe
         tlx = lb - 4.0 if s > 0 else la + 1.0
         sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, 17.0, 23.0)
         sh = sh + box(tlx + 0.3, tlx + 2.7, 1.7, 2.8, 17.3, 22.7)
@@ -155,12 +160,17 @@ def dress(parts, joints, c=S.C):
     for s, n in ((1, "R"), (-1, "L")):
         xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
         # front wheel: on the outer side of the shoulder block at its front end, radius 8.5, axis at z = 8.5
+        # front wheels ride on the upper arms (shoulder wheels in robot mode, front axle in vehicle mode)
         xo = xb if s > 0 else xa
-        fw = wheel(min(xo, xo + s * 4.0), max(xo, xo + s * 4.0), S.T_Y1 - 3.0, 12.0, 12.0)
-        wheels[f"torso"] = wheels.get("torso", M()) + fw
+        WY = 111.0
+        fw = wheel(min(xo, xo + s * 4.0), max(xo, xo + s * 4.0), WY, 12.0, 12.0)
+        arch = (cylx(min(xo, xo + s * 4.6), max(xo, xo + s * 4.6), WY, 12.0, 14.6, 64) - cylx(min(xo, xo + s * 4.6) - 1, max(xo, xo + s * 4.6) + 1, WY, 12.0, 11.4, 64))
+        wheels[f"upper_{n}"] = fw
         la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
         xo = lb if s > 0 else la
         rw = wheel(min(xo, xo + s * 6.0), max(xo, xo + s * 6.0), 24.0, 12.0, 12.0)
+        rarch = (cylx(min(xo, xo + s * 6.4), max(xo, xo + s * 6.4), 24.0, 12.0, 14.6, 64) - cylx(min(xo, xo + s * 6.4) - 1, max(xo, xo + s * 6.4) + 1, 24.0, 12.0, 11.4, 64))
+
         wheels[f"shin_{n}"] = rw
     for k, wv in wheels.items():
         P[k] = P[k] + (wv - ko)
