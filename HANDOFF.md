@@ -191,3 +191,11 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   * Elbows, knees: click hinges 0/90; hips: click hinges (sit / pose). Robot stands by tipping the body upright.
   * Look rules: original pickup-truck cues (not a famous robot): no chest windows, no face-plate+antennae; crimson/gold.
   Next step: system/skeleton.py block-out of these parts with the joints, full-sweep validation, then shell detail.
+- 2026-11-24 10:40 system/skeleton.py T-01 block-out WORKS: torso, head, 2x upper arm/forearm, 2x thigh/shin+foot.
+  Joint type = fork/tongue knuckle (link ends concentric with the axis, links 2R=18 deep at limb joints, axes at z=9),
+  bands next to each axis cleared on both sides; thick bodies (torso 26) cleared outside the slab in fold directions.
+  Head is built in robot pose, jointed, then folded 180 into a pocket (pocket longer than the head-corner sweep radius).
+  Validation (STEP=5, each joint swept alone vs ALL other parts): all 9 joints 0 overlap; printed gaps 0.295 everywhere;
+  every part 1 body. Ranges: head 0..180, shoulders -90..90, elbows -90..0, hips -90..30, knees 0..90.
+  NOT yet: combined poses (e.g. bent knee + hip), click detents on these joints, shell detail, wheels, stability check,
+  slicer test. Render (internal): renders/t01_skeleton_blockout.png. Pitfall found: Python `a + b ^ c` = `(a + b) ^ c`.

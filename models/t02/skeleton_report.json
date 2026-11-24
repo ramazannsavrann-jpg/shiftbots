@@ -1,0 +1,97 @@
+{
+ "head": {
+  "range": [
+   0,
+   180
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "sh_R": {
+  "range": [
+   -90,
+   90
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "el_R": {
+  "range": [
+   -90,
+   0
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "hip_R": {
+  "range": [
+   -90,
+   30
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "kn_R": {
+  "range": [
+   0,
+   90
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "sh_L": {
+  "range": [
+   -90,
+   90
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "el_L": {
+  "range": [
+   -90,
+   0
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "hip_L": {
+  "range": [
+   -90,
+   30
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "kn_L": {
+  "range": [
+   0,
+   90
+  ],
+  "max_overlap_mm3": 0.0,
+  "at": null
+ },
+ "printed_pose_gaps": {
+  "head": 0.295,
+  "sh_R": 0.295,
+  "el_R": 0.295,
+  "hip_R": 0.295,
+  "kn_R": 0.295,
+  "sh_L": 0.295,
+  "el_L": 0.295,
+  "hip_L": 0.295,
+  "kn_L": 0.295
+ },
+ "bodies": {
+  "torso": 1,
+  "head": 1,
+  "upper_R": 1,
+  "fore_R": 1,
+  "thigh_R": 1,
+  "shin_R": 1,
+  "upper_L": 1,
+  "fore_L": 1,
+  "thigh_L": 1,
+  "shin_L": 1
+ }
+}
