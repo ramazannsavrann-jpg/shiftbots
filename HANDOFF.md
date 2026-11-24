@@ -235,3 +235,7 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   chamfer on feet. Fender arches tried (fused to tyres read as solid blobs) -> removed. Validation: 0 overlap, 0.295,
   1 body each, neighbours >= 0.6. Remaining: torso skirt split into hip plates, knee caps/pistons, chest detail,
   chamfers, detents, stability + slicer, critic round.
+- 2026-11-24 14:55 Old Fisherman PUBLISHED on aisaasavran (4.99 EUR, Art>Sculptures 23/43, made with AI ticked):
+  /en/3d-model/art/old-fisherman-with-fish-120-mm-bearded-sailor-character-figure-angler-gift
+  Pipeline: Hunyuan GLB (82 MB, owner attached) -> figure_post.py (6 min, 1 body, watertight) -> decimate 140k +
+  pymeshfix -> 99.3% of surface >= 1.0 mm -> fig_views.py (5 grey views) + figure_post colour render.
