@@ -43,6 +43,8 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
     """Fork (parent) / tongue (child) joint on an X axis at (y,z) spanning x0..x1, link ends concentric with the axis.
     R = link half-depth (the bodies are exactly 2R deep at the joint). parent_dir = +1 if the parent body lies at
     larger Y than the axis. Returns (pa_add, pa_cut, ch_add, ch_cut)."""
+    if parent_dir < 0:                       # fold sense flips when the child lies at +Y of the axis
+        fold = (-fold[1], -fold[0])
     W = x1 - x0
     ga = c + 0.1
     Lm = W * mid_frac
@@ -72,7 +74,7 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
     for xa, xb in ((x0 - 1, x0 + Lo + ga), (x1 - Lo - ga, x1 + 1)):
         ch_cut = ch_cut + box(xa, xb, min(y, y - parent_dir * band), max(y, y - parent_dir * band), zr0, zr1)
     # bodies thicker than the 2R joint slab: clear what lies outside the slab next to the axis, in the fold directions
-    for sgn, active in ((-1, hi > 0), (1, lo < 0)):
+    for sgn, active in ((-1, hi > 45), (1, lo < -45)):
         if not active:
             continue
         zp = (z - 80, z - R) if sgn < 0 else (z + R, z + 80)
@@ -121,9 +123,9 @@ def build(c=C):
         la, lb = sorted((s_ * LEG_X[0], s_ * LEG_X[1]))
         parts[f"thigh_{n}"] = box(la, lb, KNEE[0], HIP[0], 0, D)
         shin = box(la, lb, 12.0, KNEE[0], 0, D)
-        foot = box(la, lb, 2.0, 12.5, 0, 26)
+        foot = box(la, lb, 2.0, 12.5, 0, 20.5)          # tailgate height = bed wall height
         parts[f"shin_{n}"] = shin + foot
-        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-85, 30), 9.0, 1))
+        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-40, 30), 9.0, 1))
         joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, (0, 90), 9.0, 1))
     for name, pa, ch, y, z, x0, x1, rng, R, pdir in joints:
         a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng)

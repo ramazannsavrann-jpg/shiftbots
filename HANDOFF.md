@@ -218,3 +218,8 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   remove), armour over hip/shoulder forks, bevels (do in Blender export with keep-out mask), proportions of the cab.
 - Hunyuan: hoodie_skeleton concept REJECTED by Hunyuan ("Detection failed", skull). old_fisherman generated OK (1 free
   generation left today); GLB download started via JS anchor at 11:38 - waiting for owner to attach it.
+- 2026-11-24 12:35 T-01 pass 3: pickup bed (leg tops hollowed to floor z=11 with 2.4 mm outer walls + rails, ribs),
+  tailgate = feet lowered to 20.5, single shallow windshield glass recess. BUG FIXED: fold sense must flip when the
+  child lies at +Y of the axis (head) - it was notching the hood. Hips limited to -40..30 so the cab rear stays solid
+  (thick-body clearance only applied for folds > 45 deg). Full STEP=5 validation: 0 overlap, gaps 0.295, 1 body each.
+  Renders t01_shell2_vehicle/robot.png updated (internal). Reads more like a pickup now; robot mode still blocky.

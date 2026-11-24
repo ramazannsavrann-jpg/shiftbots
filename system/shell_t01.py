@@ -74,8 +74,8 @@ def dress(parts, joints, c=S.C):
                    + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, 40, 41))
     t = t - wedge
     # windshield glass recess + A-pillars (glass recessed 0.8 mm, pillars 2.5 mm stay proud)
-    glass = M.hull(box(-TW / 2 + 2.5, TW / 2 - 2.5, ws0 + 0.6, ws0 + 0.61, roof_z - 0.8 - 1.0, roof_z - 0.79) +
-                   box(-TW / 2 + 2.5, TW / 2 - 2.5, ws1 - 1.2, ws1 - 1.19, hood_z + 0.2, hood_z + 1.0))
+    glass = M.hull(box(-TW / 2 + 2.8, TW / 2 - 2.8, ws0 + 1.0, ws0 + 1.01, roof_z - 1.6, roof_z - 1.0) +
+                   box(-TW / 2 + 2.8, TW / 2 - 2.8, ws1 - 1.0, ws1 - 0.99, hood_z + 0.6, hood_z + 1.2)).translate([0, 0, -0.5])
     t = t - (glass - box(-hw - 1.0, hw + 1.0, 0, 1e3, -1, 1e3) * 0 if False else glass)
     # roof drip-rail grooves + rear cab window line
     for x in (-TW / 2 + 1.6, TW / 2 - 2.2):
@@ -128,10 +128,20 @@ def dress(parts, joints, c=S.C):
         th = P[f"thigh_{n}"]
         bb = th.bounding_box()
         th = th + box(la if s < 0 else lb - 1.6, la + 1.6 if s < 0 else lb, S.KNEE[0] + 9.0 + 2.5, S.HIP[0] - 9.0 - 2.5, 18.0, 19.4)   # bed rail (clear of both joint bands)
+        # bed: inner part of the leg top lowered to a floor at z=11, 2.4 mm outer wall stays (bed side)
+        wx0, wx1 = (la + 2.4, lb - 0.0) if s < 0 else (la, lb - 2.4)
+        th = th - box(wx0 + (0.0 if s < 0 else 0.0), wx1, S.KNEE[0] + 9.0 + 1.2, S.HIP[0] - 9.0 - 1.2, 11.0, 40)
+        # floor ribs
+        for k in range(3):
+            yy = S.KNEE[0] + 12.0 + k * 4.5
+            th = th + box(wx0 + 0.6, wx1 - 0.6, yy, yy + 1.2, 10.9, 11.8)
         # knee cover: the shin only folds toward -Z, so a plate above the 2R slab (z >= 18 + c) over the knee is safe
         th = th + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + S.C + 0.05, 19.8)
         P[f"thigh_{n}"] = th
         sh = P[f"shin_{n}"]
+        wx0, wx1 = (la + 2.4, lb) if s < 0 else (la, lb - 2.4)
+        sh = sh - box(wx0, wx1, 12.5 + 1.5, S.KNEE[0] - 9.0 - 1.2, 11.0, 40)      # bed floor continues over the shins
+        sh = sh + box(la if s < 0 else lb - 2.4, la + 2.4 if s < 0 else lb, 12.5, S.KNEE[0] - 9.0 - 1.2, 18.0, 19.4)   # rail
         # tailgate panel lines + tail light on the foot's rear face (y = 2)
         sh = sh - (box(la + 1.5, lb - 1.5, 1.4, 2.5, 3.0, 23.0) - box(la + 2.1, lb - 2.1, 1.0, 3.0, 3.6, 22.4))   # tailgate panel line
         tlx = lb - 4.0 if s > 0 else la + 1.0
