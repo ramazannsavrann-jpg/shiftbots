@@ -176,3 +176,18 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   * render: renders/joints_hinge_card.png (internal, not for owner).
   Next: ball joint (shoulders/hips), then system/skeleton.py (head->chest, arms->sides, legs->rear), then shell.
   Design rule: chest/head must NOT read as a red truck-leader robot (no windows-on-chest, no face-plate/antenna look).
+- 2026-11-24 10:05 system/joints.py ball_joint(c): support-free (ball clipped by 45 deg cone below, cavity roof = 45 deg cone),
+  swing slot in YZ plane. Validated c=0.25/0.30/0.35: 1 body each, printed gap = c, captured (lift c+0.6 collides),
+  swing -15..90 deg no collision, side tilt free to 15 deg (collides at 20), twist free 360.
+- T-01 TRANSFORMATION SCHEME (decided 2026-11-24, simple + robust, all hinge axes along X = parallel to the bed):
+  * Vehicle mode = robot lying FACE UP, straight. Car front/hood/windshield/cab = robot chest+abdomen; pickup bed = robot
+    thighs/legs (side by side); robot back = flat chassis (prints on the bed). Wheels: front pair on the torso back/sides at
+    shoulder level, rear pair on the outer calves; wheels recessed so the chassis is flat (wheels flush).
+  * PRINT POSE = vehicle mode (chassis flat on bed).
+  * Head: click hinge at the torso top edge, low (near the chassis), folded 180 deg into a pocket open to the bed and to
+    the top edge -> head prints lying in the pocket; flips up 180 deg for robot mode.
+  * Feet: click hinges at the ankles, folded 90 deg up = tailgate / rear bumper in vehicle mode; unfold to stand.
+  * Shoulders: ball_joint (swing slot forward), arms lie along the torso sides = car sides in vehicle mode.
+  * Elbows, knees: click hinges 0/90; hips: click hinges (sit / pose). Robot stands by tipping the body upright.
+  * Look rules: original pickup-truck cues (not a famous robot): no chest windows, no face-plate+antennae; crimson/gold.
+  Next step: system/skeleton.py block-out of these parts with the joints, full-sweep validation, then shell detail.

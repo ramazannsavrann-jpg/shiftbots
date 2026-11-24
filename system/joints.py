@@ -92,6 +92,58 @@ def validate(pa, ch, axis, angles):
     return out
 
 
+def _revolve(profile, seg=SEG):
+    """Solid of revolution about Z from a (r, z) polygon (r >= 0)."""
+    return M.revolve(CS([profile]), seg)
+
+
+def ball_joint(c=0.30, R=5.0, rn=2.4, wall=None, floor=1.2, allow=1.0, swing=(-15, 90)):
+    """Print-in-place ball joint, socket axis +Z, prints upright with no supports.
+    Ball: sphere R clipped below 45 deg latitude by a cone (no overhang > 45 deg), so it always stays inside the
+    sphere R -> free rotation. Cavity: sphere R+c plus a 45 deg conical roof tangent to it (no overhang), open at
+    the top with radius r_o = rn + c + allow (< R, so the ball is captured). Returns (parent, child, centre)."""
+    zc = floor + R + c
+    Rc = R + c
+    if wall is None:
+        wall = (math.sqrt(2) - 1) * Rc + 1.4          # the 45 deg roof reaches sqrt2*Rc at the equator - keep 1.4 mm outside it
+    r_o = rn + c + allow
+    assert r_o < R - 0.8, "opening too wide - ball would pop out"
+    Hs = math.sqrt(2) * Rc - r_o                    # socket top height above centre
+    body = M.cylinder(zc + Hs, Rc + wall, Rc + wall, SEG)
+    cone_roof = _revolve([(0, 0), (math.sqrt(2) * Rc, 0), (0, math.sqrt(2) * Rc)]).translate([0, 0, zc])
+    cavity = M.sphere(Rc, 64).translate([0, 0, zc]) + cone_roof
+    cavity = cavity + M.cylinder(5, r_o, r_o, SEG).translate([0, 0, zc + Hs - 0.01])
+    # swing slot: the neck's swept volume (+c) for tilts swing[0]..swing[1] about X (neck moves in the YZ plane).
+    # Slot width 2*(rn+c) < 2*R, so the ball stays captured; elsewhere the ball can tilt ~15 deg and twist freely.
+    sweep = None
+    for t in range(swing[0], swing[1] + 1, 3):
+        cyl = M.cylinder(Hs + 12, rn + c, rn + c, 32).rotate([t, 0, 0]).translate([0, 0, zc])
+        sweep = cyl if sweep is None else sweep + cyl
+    cavity = cavity + sweep
+    parent = body - cavity
+    ball = M.sphere(R, 64).translate([0, 0, zc])
+    keel = _revolve([(0, -R), (math.sqrt(2) * R, 0), (0, 0)])                      # r <= sqrt2*R + h for h in [-R,0]
+    keel = keel.translate([0, 0, zc]) + M.cylinder(R + 1, R + 1, R + 1, SEG).translate([0, 0, zc])
+    ball = ball ^ keel
+    neck = M.cylinder(Hs + 6, rn, rn, SEG).translate([0, 0, zc])
+    cap = M.cube([10, 10, 3], center=True).translate([0, 0, zc + Hs + 6 + 1.5])
+    child = ball + neck + cap
+    return parent, child, (0.0, 0.0, zc)
+
+
+def validate_ball(pa, ch, centre, tilts=range(0, 61, 5), azimuths=range(0, 360, 45), twist=(0, 45)):
+    """tilt t about X then turned to azimuth az (az=0 is the swing plane)."""
+    out = []
+    cx, cy, cz = centre
+    for t in tilts:
+        for az in azimuths:
+            for tw in twist:
+                cc = ch.translate([-cx, -cy, -cz]).rotate([0, 0, tw]).rotate([t, 0, 0]).rotate([0, 0, az]).translate([cx, cy, cz])
+                ov = (pa ^ cc).volume()
+                out.append((t, az, tw, round(ov, 4)))
+    return out
+
+
 def test_card(cs=(0.20, 0.25, 0.30, 0.35, 0.40)):
     """Free hinge test card: one hinge per clearance side by side, dots on the leaf = clearance index (1..5)."""
     card = None
