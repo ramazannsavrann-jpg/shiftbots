@@ -239,3 +239,9 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   /en/3d-model/art/old-fisherman-with-fish-120-mm-bearded-sailor-character-figure-angler-gift
   Pipeline: Hunyuan GLB (82 MB, owner attached) -> figure_post.py (6 min, 1 body, watertight) -> decimate 140k +
   pymeshfix -> 99.3% of surface >= 1.0 mm -> fig_views.py (5 grey views) + figure_post colour render.
+
+## 2026-11-24 — Hoodie Skeleton yayında
+- TRELLIS.2 GLB (ince kapalı yüzey, kapak açık) → figure_post.py 28 parça / 6.7 cm³ veriyordu (renderda siyah delikler).
+- Yeni: `system/solid_shell.py` (R=10, pitch 0.3): voxel kabuk + çekirdek = erode(fill(dilate(kabuk,R)),R+2) → tek gövde, su geçirmez, 65.7 cm³. Sonra 120k üçgen + pymeshfix.
+- Yayın: https://cults3d.com/en/3d-model/art/hoodie-skeleton-figure-120-mm-spooky-cute-streetwear-skull-statue — 4.99 €, AI işaretli, Art > Sculptures & Busts + People.
+- TRELLIS çıktıları için önce solid_shell.py kullan.
