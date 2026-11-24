@@ -161,3 +161,8 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   https://cults3d.com/en/3d-model/art/rock-perch-dragon-statue-120-mm-winged-dragon-on-rock-collectible-figure
   Flexi Gecko v3 upload started (form filled, files NOT attached) when Chrome extension disconnected. Redo from /creations/new.
   Note: on this account the "made with AI" checkbox comes pre-ticked - untick it for code-made models. Listing data: /home/claude/listings.json (session) / models/vent/LISTINGS.md.
+- 2026-11-24 09:45 PUBLISHED on aisaasavran: Flexi Gecko v3 (2.99), Vent Buddy Gecko/Cat/Dragon (1.99 each, Home>Home Decor 30/61, AI box unticked).
+  URLs: /en/3d-model/game/flexi-gecko-v3-detailed-print-in-place-articulated-lizard-no-supports,
+  /en/3d-model/home/vent-buddy-gecko-peeking-car-air-vent-clip-figure-no-supports-2-clip-sizes,
+  /en/3d-model/home/vent-buddy-cat-cute-peeking-kitty-car-air-vent-clip-no-supports-2-clip-size,
+  /en/3d-model/home/vent-buddy-dragon-baby-dragon-car-air-vent-clip-figure-no-supports-2-clip-s
