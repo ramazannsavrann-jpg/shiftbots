@@ -209,3 +209,12 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   top: hood/windshield must read as an original chest), face detail, robot-mode silhouette (shoulders/feet), bevels,
   click detents on hips/knees so it stands, combined-pose check, MuJoCo/centre-of-mass stability, OrcaSlicer test,
   then design-critic + mech-qa before showing the owner.
+- 2026-11-24 11:50 T-01 pass 2: legs wider (LEG_X 3.5..22.8), rear wheels 7 mm wide, front wheels 3 mm (track closer),
+  knee cover plates on thighs. HEAD MOVED to a back-half pocket (axis z=6.6, head 12.4 deep): chest/hood are now
+  continuous (no hole in robot chest); head swings out through the robot's back. Bands are now direction-aware
+  (one-way joints only clear their fold side). Full STEP=5 validation again 0 overlap / 0.295 gaps / 1 body each,
+  non-jointed neighbours all >= 0.6 mm apart. Renders: renders/t01_shell2_vehicle.png, t01_shell2_robot.png (internal).
+  Still blocky; next: chest design (windshield recesses read as two "eyes" - decide: embrace as an original chest face or
+  remove), armour over hip/shoulder forks, bevels (do in Blender export with keep-out mask), proportions of the cab.
+- Hunyuan: hoodie_skeleton concept REJECTED by Hunyuan ("Detection failed", skull). old_fisherman generated OK (1 free
+  generation left today); GLB download started via JS anchor at 11:38 - waiting for owner to attach it.

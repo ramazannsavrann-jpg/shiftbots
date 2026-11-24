@@ -65,9 +65,12 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
     band = R + c + 0.6
     # parent's middle range is fully cleared in the band next to the axis (the child's tongue folds through it);
     # the child's outer ranges likewise (the parent's prongs fold through them, relatively).
-    pa_cut = pa_cut + box(x0 + Lo - 0.01, x0 + Lo + Lm + 2 * ga + 0.01, min(y, y + parent_dir * band), max(y, y + parent_dir * band), z - 80, z + 80)
+    lo_, hi_ = fold
+    zr0 = z - 80 if hi_ > 0 else z - R - c - 0.3       # child only folds toward -Z for positive angles
+    zr1 = z + 80 if lo_ < 0 else z + R + c + 0.3
+    pa_cut = pa_cut + box(x0 + Lo - 0.01, x0 + Lo + Lm + 2 * ga + 0.01, min(y, y + parent_dir * band), max(y, y + parent_dir * band), zr0, zr1)
     for xa, xb in ((x0 - 1, x0 + Lo + ga), (x1 - Lo - ga, x1 + 1)):
-        ch_cut = ch_cut + box(xa, xb, min(y, y - parent_dir * band), max(y, y - parent_dir * band), z - 80, z + 80)
+        ch_cut = ch_cut + box(xa, xb, min(y, y - parent_dir * band), max(y, y - parent_dir * band), zr0, zr1)
     # bodies thicker than the 2R joint slab: clear what lies outside the slab next to the axis, in the fold directions
     for sgn, active in ((-1, hi > 0), (1, lo < 0)):
         if not active:
@@ -85,8 +88,8 @@ TW = 46.0                 # torso width
 T_Y0, T_Y1 = 78.0, 132.0  # torso along robot height
 T_Z = 26.0                # torso depth (vehicle body height)
 HEAD_W = 16.0
-AXIS_HEAD = (T_Y1 - 4.0, 13.0)
-LEG_X = (3.0, 21.0)       # each leg spans |x| in this range
+AXIS_HEAD = (T_Y1 - 4.0, 6.6)      # head folds into a back-half pocket; it swings out through the robot's back
+LEG_X = (3.5, 22.8)       # each leg spans |x| in this range
 HIP = (T_Y0, 9.0)
 KNEE = (44.0, 9.0)
 ARM_X = (TW / 2 + 0.8, TW / 2 + 9.8)
@@ -100,9 +103,9 @@ def build(c=C):
     joints = []      # (name, parent, child, y, z, x0, x1, range, R, parent_dir)
     D = 18.0
     torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
-    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 33, T_Y1 + 1, -1, T_Z + 1)   # pocket longer than the head corner sweep radius
+    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 33, T_Y1 + 1, -1, 12.6 + 2 * c + 0.4)   # back-half pocket, longer than the head-corner sweep radius
     # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
-    head = box(-HEAD_W / 2, HEAD_W / 2, AXIS_HEAD[0], AXIS_HEAD[0] + 26.0, AXIS_HEAD[1] - 11.0, AXIS_HEAD[1] + 11.0)
+    head = box(-HEAD_W / 2, HEAD_W / 2, AXIS_HEAD[0], AXIS_HEAD[0] + 26.0, AXIS_HEAD[1] - 6.2, AXIS_HEAD[1] + 6.2)
     parts["torso"], parts["head"] = torso, head
     hw = HEAD_W / 2 + c + 0.6
     joints.append(("head", "torso", "head", AXIS_HEAD[0], AXIS_HEAD[1], -19.0, 19.0, (-180, 0), 6.0, -1))

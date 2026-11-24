@@ -65,7 +65,10 @@ def dress(parts, joints, c=S.C):
     hood_z, roof_z = 19.0, 26.0
     ws0, ws1 = 98.0, 108.0                                  # windshield foot/top along Y
     # hood region (y > ws1): cut down to hood height, leave a 1.2 mm raised centre rim around the head bulge gap
-    t = t - (box(-TW / 2 - 1, TW / 2 + 1, ws1, T1 + 5, hood_z, 40) - box(-hw - 1.6, hw + 1.6, ws1, T1 - 6, hood_z, hood_z + 1.2))
+    t = t - box(-TW / 2 - 1, TW / 2 + 1, ws1, T1 + 5, hood_z, 40)
+    # hood power-bulge + panel line (head is hidden underneath now)
+    t = t + box(-7, 7, ws1 + 2, T1 - 3, hood_z - 0.01, hood_z + 1.2)
+    t = t - box(-TW / 2 + 3, TW / 2 - 3, T1 - 2.0, T1 - 1.4, hood_z - 0.6, hood_z + 2)
     # raked windshield: wedge from roof (y=ws0) down to hood (y=ws1)
     wedge = M.hull(box(-TW / 2 - 1, TW / 2 + 1, ws0, ws0 + 0.01, roof_z, 40) + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, hood_z, 40)
                    + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, 40, 41))
@@ -80,7 +83,7 @@ def dress(parts, joints, c=S.C):
     t = t - box(-TW / 2 + 4, TW / 2 - 4, T0 + 3.0, T0 + 3.6, roof_z - 0.6, roof_z + 1)
     # grille + headlights on the front face (y = T1), only outside the head pocket
     front = T1
-    for x0_, x1_ in ((-TW / 2 + 2, -hw - 1.2), (hw + 1.2, TW / 2 - 2)):
+    for x0_, x1_ in ((-TW / 2 + 2, TW / 2 - 2),):
         # grille bars (recessed slots)
         for k in range(4):
             zz = 5.0 + k * 2.6
@@ -90,7 +93,7 @@ def dress(parts, joints, c=S.C):
         t = t - box(lx - 4.5, lx + 4.5, front - 1.0, front + 1, 14.0, 17.0)          # headlight recess
         t = t + box(lx - 4.0, lx + 4.0, front - 1.3, front - 0.4, 14.4, 16.6)        # lens (overlaps the recess floor)
     # bumper lip under the grille
-    t = t + box(-TW / 2 + 1, TW / 2 - 1, front - 0.2, front + 1.4, 1.0, 4.0) - box(-hw, hw, front - 2, front + 3, -1, 30)
+    t = t + (box(-TW / 2 + 1, TW / 2 - 1, front - 0.2, front + 1.4, 1.0, 4.0) - box(-hw, hw, front - 2, front + 3, -1, 13.8))
     P["torso"] = t
     # ---------------- front wheels on the shoulder blocks (outer faces), wheel arch cut first
     for s, n in ((1, "R"), (-1, "L")):
@@ -101,10 +104,6 @@ def dress(parts, joints, c=S.C):
     h = P["head"]
     hb = h.bounding_box()
     hx0, hy0, hz0, hx1, hy1, hz1 = hb
-    scoop = M.hull(box(-4.5, 4.5, hy0 + 4, hy0 + 4.01, hz1 - 0.01, hz1) + box(-4.5, 4.5, hy0 + 14, hy0 + 14.01, hz1, hz1 + 1.6)) + \
-        box(-4.5, 4.5, hy0 + 14, hy0 + 18, hz1 - 0.01, hz1 + 1.6)
-    scoop = scoop - box(-3.5, 3.5, hy0 + 16.6, hy0 + 18.1, hz1 + 0.2, hz1 + 1.4)          # scoop mouth
-    h = h + scoop
     # face (bed side, z = hz0): visor groove + two jaw vents, 0.6 mm deep engravings
     h = h - box(-6.0, 6.0, hy0 + 5.0, hy0 + 7.0, hz0 - 1, hz0 + 0.6)
     for x in (-3.0, 0.0, 3.0):
@@ -129,6 +128,8 @@ def dress(parts, joints, c=S.C):
         th = P[f"thigh_{n}"]
         bb = th.bounding_box()
         th = th + box(la if s < 0 else lb - 1.6, la + 1.6 if s < 0 else lb, S.KNEE[0] + 9.0 + 2.5, S.HIP[0] - 9.0 - 2.5, 18.0, 19.4)   # bed rail (clear of both joint bands)
+        # knee cover: the shin only folds toward -Z, so a plate above the 2R slab (z >= 18 + c) over the knee is safe
+        th = th + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + S.C + 0.05, 19.8)
         P[f"thigh_{n}"] = th
         sh = P[f"shin_{n}"]
         # tailgate panel lines + tail light on the foot's rear face (y = 2)
@@ -143,11 +144,11 @@ def dress(parts, joints, c=S.C):
         xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
         # front wheel: on the outer side of the shoulder block at its front end, radius 8.5, axis at z = 8.5
         xo = xb if s > 0 else xa
-        fw = wheel(min(xo, xo + s * 5.0), max(xo, xo + s * 5.0), S.T_Y1 - 1.5, 8.5, 8.5)
+        fw = wheel(min(xo, xo + s * 3.0), max(xo, xo + s * 3.0), S.T_Y1 - 1.5, 8.5, 8.5)
         wheels[f"torso"] = wheels.get("torso", M()) + fw
         la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
         xo = lb if s > 0 else la
-        rw = wheel(min(xo, xo + s * 4.5), max(xo, xo + s * 4.5), 24.0, 8.5, 8.5)
+        rw = wheel(min(xo, xo + s * 7.0), max(xo, xo + s * 7.0), 24.0, 8.5, 8.5)
         wheels[f"shin_{n}"] = rw
     for k, wv in wheels.items():
         P[k] = P[k] + (wv - ko)
@@ -157,6 +158,10 @@ def dress(parts, joints, c=S.C):
         add = P[k] - orig
         keep = P[k] ^ orig
         P[k] = (keep + (add - ko)) ^ box(-200, 200, -200, 400, 0, 200)
+        if k.startswith("thigh"):
+            s_ = 1 if k.endswith("R") else -1
+            la, lb = sorted((s_ * S.LEG_X[0], s_ * S.LEG_X[1]))
+            P[k] = P[k] + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + S.C + 0.05, 19.8)
         pcs = [p for p in P[k].decompose() if p.volume() > 0.5]
         out = pcs[0]
         for p in pcs[1:]:
