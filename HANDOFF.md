@@ -157,3 +157,7 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   Owner approved uploading all of them (2026-11-24 02:11, "price as you like"). Morning upload task set for 10:00.
 - Headrest post sizes found: 10, 11, 12, 12.7, 13.8/14, 16 mm (Ford 10/12/12.7, Toyota 12/13.88, Honda 10/12.7, GM 10-14).
   Headrest hook design needs care: print orientation vs load (hook bending across layers) - design two-part or flat hook.
+- 2026-11-24 09:35 Dragon statue PUBLISHED on Cults3D account aisaasavran (5.99 EUR):
+  https://cults3d.com/en/3d-model/art/rock-perch-dragon-statue-120-mm-winged-dragon-on-rock-collectible-figure
+  Flexi Gecko v3 upload started (form filled, files NOT attached) when Chrome extension disconnected. Redo from /creations/new.
+  Note: on this account the "made with AI" checkbox comes pre-ticked - untick it for code-made models. Listing data: /home/claude/listings.json (session) / models/vent/LISTINGS.md.
