@@ -166,3 +166,13 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   /en/3d-model/home/vent-buddy-gecko-peeking-car-air-vent-clip-figure-no-supports-2-clip-sizes,
   /en/3d-model/home/vent-buddy-cat-cute-peeking-kitty-car-air-vent-clip-no-supports-2-clip-size,
   /en/3d-model/home/vent-buddy-dragon-baby-dragon-car-air-vent-clip-figure-no-supports-2-clip-s
+- 2026-11-24 09:45 ShiftBot T-01 restart (owner: "finish it, publish at a high price"; T-01/T-02 so far = Blender concept renders only,
+  NO printable files). Step 1 done: system/joints.py
+  * hinge(c): knuckle hinge, axis X, teardrop holes, child pin through outer knuckles. Validated c=0.20..0.40:
+    0-180 deg sweep in 5 deg steps -> overlap 0, min gap = c (0.196/0.246/0.296/0.346/0.396), child never below bed.
+  * hinge(c, detent=True): ridge on child face, notches at 0/90/180 (clearance c), groove 0.12 mm shallower than the
+    ridge -> designed 0.11 mm3 interference between poses (click/friction), 0 at poses; printed-pose gap = c.
+  * test_card(): 5 hinges 0.20-0.40 with dot index -> system/out/hinge_test_card.stl (free product later).
+  * render: renders/joints_hinge_card.png (internal, not for owner).
+  Next: ball joint (shoulders/hips), then system/skeleton.py (head->chest, arms->sides, legs->rear), then shell.
+  Design rule: chest/head must NOT read as a red truck-leader robot (no windows-on-chest, no face-plate/antenna look).
