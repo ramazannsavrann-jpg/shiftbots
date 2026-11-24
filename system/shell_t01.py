@@ -1,0 +1,178 @@
+"""ShiftBot T-01 shell pass 1: pickup-truck skin on the validated skeleton (system/skeleton.py).
+Rules: details are only added outside the joint keep-out zones (cylinder R+c+0.8 around every axis over the joint's
+x-span, plus the cleared bands), parts stay inside the print envelope (z >= 0), and the whole thing is re-validated.
+Vehicle mode = robot lying face up; +Y = car front. Detail map:
+  torso : hood (bonnet) with a centre power-bulge gap for the head, raked windshield + cab roof, grille + headlights on
+          the front face (y max), A-pillars; front wheel housings on the shoulder blocks with front wheels
+  head  : its robot-back (vehicle top when folded) is styled as a hood scoop; robot face (prints on the bed side):
+          visor groove + jaw vents (shallow, bed-side engravings only 0.6 mm deep)
+  arms  : door panels on the outside faces (panel lines + door handle) - they are the cab sides
+  thighs: bed side walls with a rail on top; shins: rear wheels on the outer faces; feet: tailgate + tail lights
+"""
+import json, math, os, sys
+import numpy as np
+from manifold3d import Manifold as M
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skeleton as S
+from skeleton import box, rotx
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEG = 48
+
+
+def cylx(x0, x1, y, z, r, seg=SEG):
+    return M.cylinder(x1 - x0, r, r, seg).rotate([0, 90, 0]).translate([x0, y, z])
+
+
+def keepout(joints, R_of, c=S.C):
+    """Union of the zones no added detail may enter."""
+    ko = None
+    for jn, pa, ch, y, z, x0, x1, rng in joints:
+        R = R_of[jn]
+        k = cylx(x0 - 0.6, x1 + 0.6, y, z, R + c + 0.8)
+        ko = k if ko is None else ko + k
+    return ko
+
+
+def wheel(xa, xb, y, z, r, rim=0.62):
+    """Wheel on the X axis spanning xa..xb (outer face at xb if xb>xa side). Tyre + recessed rim + 5 spokes + hub."""
+    w = xb - xa
+    t = cylx(xa, xb, y, z, r, 64)
+    t = t - cylx(xb - 0.8, xb + 0.1, y, z, r * rim, 48) if xb > 0 else t - cylx(xa - 0.1, xa + 0.8, y, z, r * rim, 48)
+    face = xb - 0.8 if xb > 0 else xa + 0.8
+    hub = cylx(min(face, face + (0.6 if xb > 0 else -0.6)), max(face, face + (0.6 if xb > 0 else -0.6)), y, z, r * 0.18, 24)
+    t = t + hub
+    for k in range(5):
+        a = math.radians(72 * k + 18)
+        sp = box(min(face, face + (0.5 if xb > 0 else -0.5)), max(face, face + (0.5 if xb > 0 else -0.5)), -0.7, 0.7, 0, r * rim - 0.2)
+        sp = sp.rotate([math.degrees(a), 0, 0]).translate([0, y, z])
+        t = t + sp
+    # tread grooves
+    for k in range(18):
+        g = box(xa - 0.1, xb + 0.1, -0.35, 0.35, r - 0.5, r + 0.5).rotate([20 * k, 0, 0]).translate([0, y, z])
+        t = t - g
+    return t
+
+
+def dress(parts, joints, c=S.C):
+    R_of = {j[0]: (6.0 if j[0] == "head" else 9.0) for j in joints}
+    ko = keepout(joints, R_of, c)
+    P = dict(parts)
+    TW, T0, T1, TZ = S.TW, S.T_Y0, S.T_Y1, S.T_Z
+    hw = S.HEAD_W / 2 + c + 0.6
+    # ---------------- torso: lower the cab front into hood + windshield, grille + lights on the front face
+    t = P["torso"]
+    hood_z, roof_z = 19.0, 26.0
+    ws0, ws1 = 98.0, 108.0                                  # windshield foot/top along Y
+    # hood region (y > ws1): cut down to hood height, leave a 1.2 mm raised centre rim around the head bulge gap
+    t = t - (box(-TW / 2 - 1, TW / 2 + 1, ws1, T1 + 5, hood_z, 40) - box(-hw - 1.6, hw + 1.6, ws1, T1 - 6, hood_z, hood_z + 1.2))
+    # raked windshield: wedge from roof (y=ws0) down to hood (y=ws1)
+    wedge = M.hull(box(-TW / 2 - 1, TW / 2 + 1, ws0, ws0 + 0.01, roof_z, 40) + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, hood_z, 40)
+                   + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, 40, 41))
+    t = t - wedge
+    # windshield glass recess + A-pillars (glass recessed 0.8 mm, pillars 2.5 mm stay proud)
+    glass = M.hull(box(-TW / 2 + 2.5, TW / 2 - 2.5, ws0 + 0.6, ws0 + 0.61, roof_z - 0.8 - 1.0, roof_z - 0.79) +
+                   box(-TW / 2 + 2.5, TW / 2 - 2.5, ws1 - 1.2, ws1 - 1.19, hood_z + 0.2, hood_z + 1.0))
+    t = t - (glass - box(-hw - 1.0, hw + 1.0, 0, 1e3, -1, 1e3) * 0 if False else glass)
+    # roof drip-rail grooves + rear cab window line
+    for x in (-TW / 2 + 1.6, TW / 2 - 2.2):
+        t = t - box(x, x + 0.6, T0 + 2, ws0, roof_z - 0.6, roof_z + 1)
+    t = t - box(-TW / 2 + 4, TW / 2 - 4, T0 + 3.0, T0 + 3.6, roof_z - 0.6, roof_z + 1)
+    # grille + headlights on the front face (y = T1), only outside the head pocket
+    front = T1
+    for x0_, x1_ in ((-TW / 2 + 2, -hw - 1.2), (hw + 1.2, TW / 2 - 2)):
+        # grille bars (recessed slots)
+        for k in range(4):
+            zz = 5.0 + k * 2.6
+            t = t - box(x0_ + 0.5, x1_ - 0.5, front - 0.8, front + 1, zz, zz + 1.2)
+    for s in (-1, 1):
+        lx = s * (TW / 2 - 6.5)
+        t = t - box(lx - 4.5, lx + 4.5, front - 1.0, front + 1, 14.0, 17.0)          # headlight recess
+        t = t + box(lx - 4.0, lx + 4.0, front - 1.3, front - 0.4, 14.4, 16.6)        # lens (overlaps the recess floor)
+    # bumper lip under the grille
+    t = t + box(-TW / 2 + 1, TW / 2 - 1, front - 0.2, front + 1.4, 1.0, 4.0) - box(-hw, hw, front - 2, front + 3, -1, 30)
+    P["torso"] = t
+    # ---------------- front wheels on the shoulder blocks (outer faces), wheel arch cut first
+    for s, n in ((1, "R"), (-1, "L")):
+        xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
+        # the shoulder block spans the arm x range for y in [SH, T1]; put the wheel at y=T1-6 (outside the shoulder keep-out?)
+    # (wheels added below with keep-out subtraction)
+    # ---------------- head: hood scoop on its vehicle-top (z max when folded), face on the bed side
+    h = P["head"]
+    hb = h.bounding_box()
+    hx0, hy0, hz0, hx1, hy1, hz1 = hb
+    scoop = M.hull(box(-4.5, 4.5, hy0 + 4, hy0 + 4.01, hz1 - 0.01, hz1) + box(-4.5, 4.5, hy0 + 14, hy0 + 14.01, hz1, hz1 + 1.6)) + \
+        box(-4.5, 4.5, hy0 + 14, hy0 + 18, hz1 - 0.01, hz1 + 1.6)
+    scoop = scoop - box(-3.5, 3.5, hy0 + 16.6, hy0 + 18.1, hz1 + 0.2, hz1 + 1.4)          # scoop mouth
+    h = h + scoop
+    # face (bed side, z = hz0): visor groove + two jaw vents, 0.6 mm deep engravings
+    h = h - box(-6.0, 6.0, hy0 + 5.0, hy0 + 7.0, hz0 - 1, hz0 + 0.6)
+    for x in (-3.0, 0.0, 3.0):
+        h = h - box(x - 0.5, x + 0.5, hy0 + 1.5, hy0 + 3.5, hz0 - 1, hz0 + 0.6)
+    P["head"] = h
+    # ---------------- arms: door panels on the outer faces (cab sides)
+    for s, n in ((1, "R"), (-1, "L")):
+        for part in (f"upper_{n}", f"fore_{n}"):
+            m = P[part]
+            bb = m.bounding_box()
+            xo = bb[3] if s > 0 else bb[0]
+            # panel line groove rectangle + handle
+            y0, y1 = bb[1] + 2.5, bb[4] - 2.5
+            ring = box(min(xo, xo - s * 0.6), max(xo, xo - s * 0.6), y0, y1, 2.0, 16.0) - box(min(xo, xo - s * 0.7), max(xo, xo - s * 0.7), y0 + 0.6, y1 - 0.6, 2.6, 15.4)
+            m = m - ring
+            if part.startswith("upper"):
+                m = m + box(min(xo, xo + s * 0.6), max(xo, xo + s * 0.6), y0 + 4, y0 + 8, 11.0, 12.2)
+            P[part] = m
+    # ---------------- legs: bed rail on top of the thighs (vehicle top), rear wheels on the shins, tailgate on feet
+    for s, n in ((1, "R"), (-1, "L")):
+        la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
+        th = P[f"thigh_{n}"]
+        bb = th.bounding_box()
+        th = th + box(la if s < 0 else lb - 1.6, la + 1.6 if s < 0 else lb, S.KNEE[0] + 9.0 + 2.5, S.HIP[0] - 9.0 - 2.5, 18.0, 19.4)   # bed rail (clear of both joint bands)
+        P[f"thigh_{n}"] = th
+        sh = P[f"shin_{n}"]
+        # tailgate panel lines + tail light on the foot's rear face (y = 2)
+        sh = sh - (box(la + 1.5, lb - 1.5, 1.4, 2.5, 3.0, 23.0) - box(la + 2.1, lb - 2.1, 1.0, 3.0, 3.6, 22.4))   # tailgate panel line
+        tlx = lb - 4.0 if s > 0 else la + 1.0
+        sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, 17.0, 23.0)
+        sh = sh + box(tlx + 0.3, tlx + 2.7, 1.7, 2.8, 17.3, 22.7)
+        P[f"shin_{n}"] = sh
+    # ---------------- wheels: front on the shoulder blocks, rear on the shins (outer faces), keep-out subtracted
+    wheels = {}
+    for s, n in ((1, "R"), (-1, "L")):
+        xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
+        # front wheel: on the outer side of the shoulder block at its front end, radius 8.5, axis at z = 8.5
+        xo = xb if s > 0 else xa
+        fw = wheel(min(xo, xo + s * 5.0), max(xo, xo + s * 5.0), S.T_Y1 - 1.5, 8.5, 8.5)
+        wheels[f"torso"] = wheels.get("torso", M()) + fw
+        la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
+        xo = lb if s > 0 else la
+        rw = wheel(min(xo, xo + s * 4.5), max(xo, xo + s * 4.5), 24.0, 8.5, 8.5)
+        wheels[f"shin_{n}"] = rw
+    for k, wv in wheels.items():
+        P[k] = P[k] + (wv - ko)
+    # additions may never enter a joint keep-out zone; nothing below the bed; drop zero-volume slivers
+    for k in P:
+        orig = parts[k]
+        add = P[k] - orig
+        keep = P[k] ^ orig
+        P[k] = (keep + (add - ko)) ^ box(-200, 200, -200, 400, 0, 200)
+        pcs = [p for p in P[k].decompose() if p.volume() > 0.5]
+        out = pcs[0]
+        for p in pcs[1:]:
+            out = out + p
+        P[k] = out
+    return P
+
+
+if __name__ == "__main__":
+    parts, joints = S.build()
+    P = dress(parts, joints)
+    rep = S.validate(P, joints, step=int(os.environ.get("STEP", 10)))
+    print(json.dumps(rep, indent=1))
+    os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
+    for pn, ang in (("vehicle", {}), ("robot", {"head": 180})):
+        Q = S.pose(P, joints, ang)
+        for n, p in Q.items():
+            S.save(p, os.path.join(HERE, "out", f"sh_{pn}_{n}.stl"))
+    json.dump(rep, open(os.path.join(HERE, "out", "shell_report.json"), "w"), indent=1)

@@ -199,3 +199,13 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
   every part 1 body. Ranges: head 0..180, shoulders -90..90, elbows -90..0, hips -90..30, knees 0..90.
   NOT yet: combined poses (e.g. bent knee + hip), click detents on these joints, shell detail, wheels, stability check,
   slicer test. Render (internal): renders/t01_skeleton_blockout.png. Pitfall found: Python `a + b ^ c` = `(a + b) ^ c`.
+- 2026-11-24 11:05 system/shell_t01.py shell pass 1 (hood+raked windshield+A-pillars, grille/headlights, head = hood scoop +
+  bed-side face engraving, door panels+handles on arms, bed rails on thighs, tailgate+tail lights on feet, 4 wheels).
+  Additions are clipped by joint keep-out cylinders (R+c+0.8). Hip range now -85..30 (rail). Full STEP=5 validation:
+  all 9 joints 0 overlap, printed gaps 0.295, every part 1 body. renders/t01_shell1.png (internal).
+  HONEST STATUS: mechanically sound but still looks like a block toy. Needed for a premium (12-15 EUR) listing:
+  real truck proportions (rear narrower than the front now: arms+front wheels +-37.8 vs legs+rear wheels +-25.5),
+  cover the open fork slots with armour plates that sit outside the keep-outs, a designed chest (robot front = vehicle
+  top: hood/windshield must read as an original chest), face detail, robot-mode silhouette (shoulders/feet), bevels,
+  click detents on hips/knees so it stands, combined-pose check, MuJoCo/centre-of-mass stability, OrcaSlicer test,
+  then design-critic + mech-qa before showing the owner.

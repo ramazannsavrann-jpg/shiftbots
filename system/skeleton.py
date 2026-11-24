@@ -120,7 +120,7 @@ def build(c=C):
         shin = box(la, lb, 12.0, KNEE[0], 0, D)
         foot = box(la, lb, 2.0, 12.5, 0, 26)
         parts[f"shin_{n}"] = shin + foot
-        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-90, 30), 9.0, 1))
+        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-85, 30), 9.0, 1))
         joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, (0, 90), 9.0, 1))
     for name, pa, ch, y, z, x0, x1, rng, R, pdir in joints:
         a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng)
