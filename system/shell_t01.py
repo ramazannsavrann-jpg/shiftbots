@@ -18,6 +18,8 @@ from skeleton import box, rotx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEG = 48
+ZONES = []    # (part, material, x0, x1, y0, y1, z0, z1) print pose; triangles whose centroid is inside get that paint
+WHEELS = []   # (part, x0, x1, y, z, r) in the print pose, filled by dress(); used by the renderer for tyre paint
 
 
 def cylx(x0, x1, y, z, r, seg=SEG):
@@ -75,6 +77,24 @@ def dress(parts, joints, c=None):
     wedge = M.hull(box(-TW / 2 - 1, TW / 2 + 1, ws0, ws0 + 0.01, roof_z, 40) + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, hood_z, 40)
                    + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, 40, 41))
     t = t - wedge
+    ZONES.clear()
+    ZONES.append(("torso", "GLASS", -TW / 2 + 2.7, TW / 2 - 2.7, ws0 + 0.7, ws1 - 0.7, hood_z - 0.6, roof_z))
+    for sx in (-1, 1):
+        ZONES.append(("torso", "GLASS", min(sx * TW / 2, sx * (TW / 2 - 0.75)), max(sx * TW / 2, sx * (TW / 2 - 0.75)),
+                      T0 + 3.9, ws0 - 0.9, 19.5, 24.5))
+        lx = sx * (TW / 2 - 6.5)
+        ZONES.append(("torso", "LED", lx - 4.6, lx + 4.6, T1 - 1.45, T1 + 0.05, 13.9, 17.1))
+    ZONES.append(("torso", "FRAME", -TW / 2 + 2.4, TW / 2 - 2.4, T1 - 0.95, T1 + 0.05, 4.9, 15.0))
+    ay, az = S.AXIS_HEAD
+    ZONES.append(("head", "EYE", -6.0, 6.0, 2 * ay - (ay + 15.1), 2 * ay - (ay + 13.5), az - 7.1, az - 3.5))
+    # pass 6: raised gold hood stripes (chest stripes in robot mode) + side hood vents
+    for sx in (-1, 1):
+        xa_, xb_ = sorted((sx * 9.0, sx * 11.5))
+        t = t + box(xa_, xb_, ws1 + 2, T1 - 3, hood_z - 0.01, hood_z + 0.5)
+        ZONES.append(("torso", "ACCENT", xa_ - 0.05, xb_ + 0.05, ws1 + 1.9, T1 - 2.9, hood_z + 0.05, hood_z + 0.6))
+        for k in range(4):
+            vx = sx * (14.8 + k * 1.6)
+            t = t - box(vx - 0.4, vx + 0.4, ws1 + 5, ws1 + 14, hood_z - 0.6, hood_z + 1)
     # windshield glass recess + A-pillars (glass recessed 0.8 mm, pillars 2.5 mm stay proud)
     glass = M.hull(box(-TW / 2 + 2.8, TW / 2 - 2.8, ws0 + 1.0, ws0 + 1.01, roof_z - 1.6, roof_z - 1.0) +
                    box(-TW / 2 + 2.8, TW / 2 - 2.8, ws1 - 1.0, ws1 - 0.99, hood_z + 0.6, hood_z + 1.2)).translate([0, 0, -0.5])
@@ -155,10 +175,12 @@ def dress(parts, joints, c=None):
         sh = sh - toe
         tlx = lb - 4.0 if s > 0 else la + 1.0
         sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, 17.0, 23.0)
+        ZONES.append((f"shin_{n}", "TAIL", tlx + 0.2, tlx + 2.8, 1.9, 2.9, 17.2, 22.8))
         sh = sh + box(tlx + 0.3, tlx + 2.7, 2.0, 2.8, 17.3, 22.7)   # lens flush with the sole (robot stands on it)
         P[f"shin_{n}"] = sh
     # ---------------- wheels: front on the shoulder blocks, rear on the shins (outer faces), keep-out subtracted
     wheels = {}
+    WHEELS.clear()
     for s, n in ((1, "R"), (-1, "L")):
         xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
         # front wheel: on the outer side of the shoulder block at its front end, radius 8.5, axis at z = 8.5
@@ -168,12 +190,14 @@ def dress(parts, joints, c=None):
         fw = wheel(min(xo, xo + s * 4.0), max(xo, xo + s * 4.0), WY, 12.0, 12.0)
         arch = (cylx(min(xo, xo + s * 4.6), max(xo, xo + s * 4.6), WY, 12.0, 14.6, 64) - cylx(min(xo, xo + s * 4.6) - 1, max(xo, xo + s * 4.6) + 1, WY, 12.0, 11.4, 64))
         wheels[f"upper_{n}"] = fw
+        WHEELS.append((f"upper_{n}", min(xo, xo + s * 4.0), max(xo, xo + s * 4.0), WY, 12.0, 12.0))
         la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
         xo = lb if s > 0 else la
         rw = wheel(min(xo, xo + s * 6.0), max(xo, xo + s * 6.0), 24.0, 12.0, 12.0)
         rarch = (cylx(min(xo, xo + s * 6.4), max(xo, xo + s * 6.4), 24.0, 12.0, 14.6, 64) - cylx(min(xo, xo + s * 6.4) - 1, max(xo, xo + s * 6.4) + 1, 24.0, 12.0, 11.4, 64))
 
         wheels[f"shin_{n}"] = rw
+        WHEELS.append((f"shin_{n}", min(xo, xo + s * 6.0), max(xo, xo + s * 6.0), 24.0, 12.0, 12.0))
     for k, wv in wheels.items():
         P[k] = P[k] + (wv - ko)
     # additions may never enter a joint keep-out zone; nothing below the bed; drop zero-volume slivers
