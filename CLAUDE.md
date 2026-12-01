@@ -7,6 +7,7 @@ Owner: Ramazan (Turkish, Android phone only, beginner). Talk to him in short Tur
 - Sell only what really works: every file must print and transform. Images must show the real model.
 - Show the owner **only polished results** (no rough drafts). Produce printable files only after he approves the design images.
 - Main colour of T-01: crimson red / gold. Other schemes (blue/orange, olive/tan, white/teal, black/lime) are "colour idea" images.
+- Merging: the owner allows Claude to merge its own PRs into `main` (squash) after its checks pass, without asking (owner decision, 2026-12-01). Force push / history rewrite is not covered. Publishing on Cults3D still needs the owner's OK on the images.
 - When the usage limit runs out, schedule a continuation (send_later) and keep going after the reset.
 
 ## Pipeline (target: 30–60 min per new model once the system exists)
