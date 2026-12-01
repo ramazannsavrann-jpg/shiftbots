@@ -87,6 +87,14 @@ def dress(parts, joints, c=None):
     ZONES.append(("torso", "FRAME", -TW / 2 + 2.4, TW / 2 - 2.4, T1 - 0.95, T1 + 0.05, 4.9, 15.0))
     ay, az = S.AXIS_HEAD
     ZONES.append(("head", "EYE", -6.0, 6.0, 2 * ay - (ay + 15.1), 2 * ay - (ay + 13.5), az - 7.1, az - 3.5))
+    # pass 6: raised gold hood stripes (chest stripes in robot mode) + side hood vents
+    for sx in (-1, 1):
+        xa_, xb_ = sorted((sx * 9.0, sx * 11.5))
+        t = t + box(xa_, xb_, ws1 + 2, T1 - 3, hood_z - 0.01, hood_z + 0.5)
+        ZONES.append(("torso", "ACCENT", xa_ - 0.05, xb_ + 0.05, ws1 + 1.9, T1 - 2.9, hood_z + 0.05, hood_z + 0.6))
+        for k in range(4):
+            vx = sx * (14.8 + k * 1.6)
+            t = t - box(vx - 0.4, vx + 0.4, ws1 + 5, ws1 + 14, hood_z - 0.6, hood_z + 1)
     # windshield glass recess + A-pillars (glass recessed 0.8 mm, pillars 2.5 mm stay proud)
     glass = M.hull(box(-TW / 2 + 2.8, TW / 2 - 2.8, ws0 + 1.0, ws0 + 1.01, roof_z - 1.6, roof_z - 1.0) +
                    box(-TW / 2 + 2.8, TW / 2 - 2.8, ws1 - 1.0, ws1 - 0.99, hood_z + 0.6, hood_z + 1.2)).translate([0, 0, -0.5])

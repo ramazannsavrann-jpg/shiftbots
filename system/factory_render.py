@@ -13,7 +13,7 @@ PART_MAT = {"torso": "PAINT", "head": "ACCENT", "upper": "PAINT", "fore": "FRAME
 U = 0.01          # mm -> Blender units
 
 
-MATS = ["BASE", "RUBBER", "CHROME", "GLASS", "LED", "FRAME", "TAIL", "EYE"]
+MATS = ["BASE", "RUBBER", "CHROME", "GLASS", "LED", "FRAME", "TAIL", "EYE", "ACCENT"]
 
 
 def tri_classes(mesh, part, wheels, zones=()):
@@ -66,7 +66,7 @@ def build_scene(P, classes, standing, scheme, res, spp):
         zmin = min(zmin, min((o.matrix_world @ vv.co).z for vv in me.vertices))
         objs.append(o)
     bpy.context.view_layer.update()
-    W = [o.matrix_world @ vv.co for o in objs for vv in o.data.vertices[::7]]
+    W = [o.matrix_world @ vv.co for o in objs for vv in list(o.data.vertices)[::7]]
     cx = (min(w.x for w in W) + max(w.x for w in W)) / 2; cy = (min(w.y for w in W) + max(w.y for w in W)) / 2
     span = max(max(w.x for w in W) - min(w.x for w in W), max(w.y for w in W) - min(w.y for w in W))
     for o in objs:

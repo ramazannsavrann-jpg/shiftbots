@@ -274,3 +274,11 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
   shell_t01: WHEELS + ZONES (cam, far, ızgara, stop, vizör) eklendi — ZONES renderı HENÜZ DENENMEDİ.
   Sıradaki: `python3 system/factory_render.py pickup --name t01` ile bak; robot modu hâlâ kutu gibi → kalça plakası,
   diz pistonu, göğüs detayı, büyük kafa; design-critic; sahibe yalnız cilalı sonuç.
+- 2026-12-01 16:20: ZONES renderı ÇALIŞIYOR (cam, kızıl stop/far, camgöbeği vizör ışığı, altın şerit). Pass 6: kaputta yükseltilmiş
+  altın şeritler + yan havalandırma yarıkları. Tam fabrika (yuvarlamalı) iki aralık GEÇTİ, pay 9.87 mm.
+  design-critic: 4/10, FAIL. Doğru tespitler: kafa çok küçük (~12 mm, hedef 18–20 mm, kanat/sırt yüzgeci), robot
+  "kırmızı tuğla", gri = astar gibi (daha koyu gunmetal saten), araç görseli çok uzak (kadraj %25 → %60–70; factory_render
+  araç kamerası: L*1.25,-2.3,1.15 çok uzak), robot göğsü: köşe pahları 3–4 mm, bel 6 mm/yan daralt, omuz pedleri 22x18 15° V,
+  diz zırhı 14x10, ayak 30 mm + topuk. Ön cam bandı tek başına düşük risk; paket bütünü 80'ler kırmızı mini-araba robotuna
+  benziyor → camı V yap veya 3 mm orta omurga, füme-amber renk. (Kritik "kasa/stop yok" dedi: yanlış, var ama görünmüyor.)
+  Sıradaki: kafa büyütme (skeleton build içinde, cep boyu da büyür) en büyük etki; sonra omuz pedi + göğüs pahı.
