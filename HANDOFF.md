@@ -249,3 +249,23 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
 ## 2026-12-01 — Flexi Axolotl yayında
 - aisaasavran, 2.99 EUR, Game > Toys, AI kutusu işaretsiz: https://cults3d.com/en/3d-model/game/flexi-axolotl-cute-print-in-place-articulated-toy-no-supports-no-assembly
 - Bekleyen: Flexi Shark (görünüş zayıf, iyileştirilmeden yüklenmeyecek). T-01 sahibin isteğiyle beklemede.
+
+## 2026-12-01 — SHIFTBOTS FABRİKASI (sahibin kararı: premium + "nesne seç → dönüşen robot" sistemi)
+Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş makinesi. Sipariş sohbetten
+("tank, yeşil, 15 cm"). Cults3D'ye yüklemeden önce görseller sahibe gösterilir. Fiziksel baskı yok → her şey kanıt C.
+- `system/factory.py` YENİ: `python3 system/factory.py pickup --name t01 [--scale 1.0] [--clear 0.25 0.30]`
+  → system/out/factory/<ad>/<ad>_c025.stl, _c030.stl, report.json. Kontroller: tek tek eklem taraması, birleşik pozlar
+  (robot_stand, action_arms, action_legs, all_min, all_max), baskı aralığı = c (±0.02), tek gövde, yatağın altına inmeme,
+  robot modunda ayakta durma (kütle merkezi ayak tabanı içinde, pay > 1 mm). Hata → exit 1, STL yazılmaz.
+- Ölçek hilesi: c/s aralıkla kurulur, s ile büyütülür → basılan aralık her boyda c. 0.8–1.6 arası geçti (gap 0.293–0.295).
+- `skeleton.configure(**oranlar)` (TW, T_Y0, T_Y1, T_Z, HEAD_W, LEG_X, KNEE_Y, ARM_IN, ARM_W, SH_DROP, ELB_DROP):
+  aile oranları. configure() = T-01. Spor/tank/uzun bacak oranları çıplak iskelette geçti (dress yok).
+- BULUNAN HATA (düzeltildi): T-01 arka stop lambası camı tabandan 0.3 mm taşıyordu → robot modunda lambaların
+  üstünde durup devriliyordu (pay -7.2 mm). Cam taban hizasına alındı → pay +10.1 mm. T-01 STL'si henüz satılmadı.
+- Hız (ölçüldü): tam T-01 kontrolü STEP=5 iki aralık ≈ 4.5 s (4 çekirdek).
+### Sıradaki adımlar (sırayla)
+1. T-01 premium görünüm: kalça plakaları, diz pistonları, göğüs detayı, pahlar; render (Blender) fabrikaya bağlanacak
+   (`--render`): araç kahraman, robot kahraman, dönüşüm adımları, renk sayfası. design-critic → sahibe göster.
+2. Klik kilit (joints.py detent) iskelet eklemlerine; robot modunda çökmemesi için.
+3. Fabrikaya dilimleyici (OrcaSlicer CLI: süre + gram) ve ilan metni (listing-writer) adımı.
+4. Aile: spor araba (en kolay) → tank → iş makinesi → jet (kanat menteşesi gerekir).

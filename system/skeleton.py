@@ -99,6 +99,30 @@ SH = (T_Y1 - 10.0, 9.0)
 ELB = (T_Y1 - 34.0, 9.0)
 
 
+BASE = dict(TW=TW, T_Y0=T_Y0, T_Y1=T_Y1, T_Z=T_Z, HEAD_W=HEAD_W, LEG_X=LEG_X, KNEE_Y=KNEE[0], ARM_IN=2.4, ARM_W=9.0,
+            SH_DROP=10.0, ELB_DROP=34.0)
+
+
+def configure(**kw):
+    """Set the family proportions (mm, before scaling). Unknown keys raise. Derived axes are recomputed.
+    configure() with no arguments restores T-01."""
+    g = globals()
+    spec = dict(BASE)
+    for k, v in kw.items():
+        if k not in spec:
+            raise KeyError(f"unknown proportion {k}; allowed: {sorted(spec)}")
+        spec[k] = v
+    for k in ("TW", "T_Y0", "T_Y1", "T_Z", "HEAD_W", "LEG_X"):
+        g[k] = spec[k]
+    g["AXIS_HEAD"] = (spec["T_Y1"] - 4.0, 6.6)
+    g["HIP"] = (spec["T_Y0"], 9.0)
+    g["KNEE"] = (spec["KNEE_Y"], 9.0)
+    g["ARM_X"] = (spec["TW"] / 2 + spec["ARM_IN"], spec["TW"] / 2 + spec["ARM_IN"] + spec["ARM_W"])
+    g["SH"] = (spec["T_Y1"] - spec["SH_DROP"], 9.0)
+    g["ELB"] = (spec["T_Y1"] - spec["ELB_DROP"], 9.0)
+    return spec
+
+
 def build(c=C):
     """Bodies are 18 mm deep (2*9) at every limb joint; joint axes at z = 9."""
     parts = {}
