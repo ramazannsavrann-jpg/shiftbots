@@ -245,3 +245,7 @@ show only polished images, never type his passwords/keys, tokens only via GitHub
 - Yeni: `system/solid_shell.py` (R=10, pitch 0.3): voxel kabuk + çekirdek = erode(fill(dilate(kabuk,R)),R+2) → tek gövde, su geçirmez, 65.7 cm³. Sonra 120k üçgen + pymeshfix.
 - Yayın: https://cults3d.com/en/3d-model/art/hoodie-skeleton-figure-120-mm-spooky-cute-streetwear-skull-statue — 4.99 €, AI işaretli, Art > Sculptures & Busts + People.
 - TRELLIS çıktıları için önce solid_shell.py kullan.
+
+## 2026-12-01 — Flexi Axolotl yayında
+- aisaasavran, 2.99 EUR, Game > Toys, AI kutusu işaretsiz: https://cults3d.com/en/3d-model/game/flexi-axolotl-cute-print-in-place-articulated-toy-no-supports-no-assembly
+- Bekleyen: Flexi Shark (görünüş zayıf, iyileştirilmeden yüklenmeyecek). T-01 sahibin isteğiyle beklemede.
