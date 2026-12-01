@@ -24,7 +24,8 @@ def cylx(x0, x1, y, z, r, seg=SEG):
     return M.cylinder(x1 - x0, r, r, seg).rotate([0, 90, 0]).translate([x0, y, z])
 
 
-def keepout(joints, R_of, c=S.C):
+def keepout(joints, R_of, c=None):
+    c = S.C if c is None else c
     """Union of the zones no added detail may enter."""
     ko = None
     for jn, pa, ch, y, z, x0, x1, rng in joints:
@@ -54,7 +55,8 @@ def wheel(xa, xb, y, z, r, rim=0.62):
     return t
 
 
-def dress(parts, joints, c=S.C):
+def dress(parts, joints, c=None):
+    c = S.C if c is None else c
     R_of = {j[0]: (6.0 if j[0] == "head" else 9.0) for j in joints}
     ko = keepout(joints, R_of, c)
     P = dict(parts)
@@ -141,7 +143,7 @@ def dress(parts, joints, c=S.C):
             yy = S.KNEE[0] + 12.0 + k * 4.5
             th = th + box(wx0 + 0.6, wx1 - 0.6, yy, yy + 1.2, 10.9, 11.8)
         # knee cover: the shin only folds toward -Z, so a plate above the 2R slab (z >= 18 + c) over the knee is safe
-        th = th + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + S.C + 0.05, 19.8)
+        th = th + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + c + 0.05, 19.8)
         P[f"thigh_{n}"] = th
         sh = P[f"shin_{n}"]
         wx0, wx1 = (la + 2.4, lb) if s < 0 else (la, lb - 2.4)
@@ -153,7 +155,7 @@ def dress(parts, joints, c=S.C):
         sh = sh - toe
         tlx = lb - 4.0 if s > 0 else la + 1.0
         sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, 17.0, 23.0)
-        sh = sh + box(tlx + 0.3, tlx + 2.7, 1.7, 2.8, 17.3, 22.7)
+        sh = sh + box(tlx + 0.3, tlx + 2.7, 2.0, 2.8, 17.3, 22.7)   # lens flush with the sole (robot stands on it)
         P[f"shin_{n}"] = sh
     # ---------------- wheels: front on the shoulder blocks, rear on the shins (outer faces), keep-out subtracted
     wheels = {}
@@ -183,7 +185,7 @@ def dress(parts, joints, c=S.C):
         if k.startswith("thigh"):
             s_ = 1 if k.endswith("R") else -1
             la, lb = sorted((s_ * S.LEG_X[0], s_ * S.LEG_X[1]))
-            P[k] = P[k] + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + S.C + 0.05, 19.8)
+            P[k] = P[k] + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + c + 0.05, 19.8)
         pcs = [p for p in P[k].decompose() if p.volume() > 0.5]
         out = pcs[0]
         for p in pcs[1:]:

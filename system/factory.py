@@ -1,0 +1,172 @@
+"""ShiftBots factory: one command -> a validated print-in-place transforming robot.
+
+    python3 system/factory.py pickup --name t01 [--scale 1.0] [--clear 0.25 0.30]
+
+Steps: family proportions -> skeleton (system/skeleton.py) -> family shell (dress) -> scale -> checks -> STL per clearance
++ report.json in system/out/factory/<name>/. Exit code 1 if any check fails (nothing is shown or sold then).
+
+Scaling keeps the joint clearance exact: geometry is built with clearance c/s and then scaled by s, so the printed gap is c.
+Checks (all simulated geometry, evidence class C - no physical print):
+  1. every joint swept alone through its range against every other part: overlap 0
+  2. combined poses (robot stand, action poses): overlap 0 between all parts
+  3. printed-pose gap at each joint = clearance (+-0.02), every part one body, nothing below the bed
+  4. robot-mode standing stability: centre of mass inside the foot contact hull, with margin
+Families: add an entry to FAMILIES with proportions (skeleton.configure keys) and a dress(parts, joints, c) function.
+"""
+import argparse, json, math, os, sys, time
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skeleton as S
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MIN_SCALE, MAX_SCALE = 0.8, 1.6        # below 0.8 the pins/walls get thinner than FDM likes
+
+
+def _pickup_dress(parts, joints, c):
+    import shell_t01
+    return shell_t01.dress(parts, joints, c)
+
+
+FAMILIES = {
+    "pickup": {"proportions": {}, "dress": _pickup_dress, "status": "ready (T-01)"},
+    "sports": {"proportions": None, "dress": None, "status": "todo: low wide body, long hood"},
+    "tank": {"proportions": None, "dress": None, "status": "todo: tracks on legs, turret = head/backpack"},
+    "jet": {"proportions": None, "dress": None, "status": "todo: needs a wing hinge on the arms"},
+    "digger": {"proportions": None, "dress": None, "status": "todo: dumper/loader, bucket arm"},
+}
+
+POSES = {
+    "robot_stand": {"head": 180},
+    "action_arms": {"head": 180, "sh_L": -90, "sh_R": 90, "el_L": -90, "el_R": -90},
+    "action_legs": {"head": 180, "hip_L": -40, "kn_L": 90, "hip_R": 30, "kn_R": 45},
+    "all_min": None,      # filled per joint ranges
+    "all_max": None,
+}
+
+
+def make(family, scale=1.0, clear=0.30):
+    fam = FAMILIES[family]
+    if fam["dress"] is None:
+        raise SystemExit(f"family '{family}' not built yet ({fam['status']})")
+    if not MIN_SCALE <= scale <= MAX_SCALE:
+        raise SystemExit(f"scale {scale} outside {MIN_SCALE}..{MAX_SCALE}")
+    S.configure(**fam["proportions"])
+    cs = clear / scale
+    parts, joints = S.build(cs)
+    parts = fam["dress"](parts, joints, cs)
+    if scale != 1.0:
+        parts = {k: v.scale([scale] * 3) for k, v in parts.items()}
+        joints = [(n, pa, ch, y * scale, z * scale, x0 * scale, x1 * scale, rng) for n, pa, ch, y, z, x0, x1, rng in joints]
+    return parts, joints
+
+
+def pose_overlap(parts, joints, angles):
+    P = S.pose(parts, joints, angles)
+    names = list(P)
+    worst, where = 0.0, None
+    for i in range(len(names)):
+        for k in range(i + 1, len(names)):
+            v = (P[names[i]] ^ P[names[k]]).volume()
+            if v > worst:
+                worst, where = v, (names[i], names[k])
+    return round(worst, 3), where
+
+
+def stability(parts, joints):
+    """Robot mode upright: robot 'down' is -Y (feet end). Contact = all vertices within 0.3 mm of the lowest Y.
+    Returns margin (mm) of the centre of mass inside the contact hull (XZ plane); negative = falls over."""
+    from scipy.spatial import ConvexHull
+    P = S.pose(parts, joints, POSES["robot_stand"])
+    vol, mom, pts = 0.0, np.zeros(3), []
+    for m in P.values():
+        mesh = m.to_mesh()
+        v = np.asarray(mesh.vert_properties)[:, :3]
+        t = np.asarray(mesh.tri_verts)
+        a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+        dv = np.einsum("ij,ij->i", a, np.cross(b, c)) / 6.0           # signed tetra volumes from the origin
+        vol += dv.sum(); mom += ((a + b + c) / 4.0 * dv[:, None]).sum(0)
+        pts.append(v)
+    com = mom / vol
+    V = np.vstack(pts)
+    ymin = V[:, 1].min()
+    foot = V[V[:, 1] < ymin + 0.3][:, [0, 2]]
+    hull = ConvexHull(foot)
+    q = com[[0, 2]]
+    margin = -max(float(np.dot(e[:2], q) + e[2]) for e in hull.equations)   # equations: n.x + d <= 0 inside
+    return {"com_xz": [round(float(q[0]), 2), round(float(q[1]), 2)], "foot_area_mm2": round(float(hull.volume), 1),
+            "margin_mm": round(margin, 2), "stands": margin > 1.0}
+
+
+def check(parts, joints, clear, step):
+    rep = {"joint_sweeps": {}, "poses": {}}
+    base = S.validate(parts, joints, step=step)
+    ok = True
+    for j in joints:
+        r = base[j[0]]
+        rep["joint_sweeps"][j[0]] = r
+        ok &= r["max_overlap_mm3"] == 0.0
+    gaps = base["printed_pose_gaps"]
+    rep["printed_gaps"] = gaps
+    ok &= all(abs(g - clear) <= 0.02 for g in gaps.values())
+    rep["bodies"] = base["bodies"]
+    ok &= all(n == 1 for n in base["bodies"].values())
+    zmin = min(p.bounding_box()[2] for p in parts.values())
+    rep["z_min"] = round(zmin, 3)
+    ok &= zmin >= -1e-6
+    rng = {j[0]: j[7] for j in joints}
+    poses = dict(POSES)
+    poses["all_min"] = {k: (180 if k == "head" else lo) for k, (lo, hi) in rng.items()}
+    poses["all_max"] = {k: (180 if k == "head" else hi) for k, (lo, hi) in rng.items()}
+    for pn, ang in poses.items():
+        w, where = pose_overlap(parts, joints, ang)
+        rep["poses"][pn] = {"overlap_mm3": w, "at": where}
+        ok &= w == 0.0
+    st = stability(parts, joints)
+    rep["stability"] = st
+    ok &= st["stands"]
+    rep["pass"] = bool(ok)
+    return rep
+
+
+def export(parts, path):
+    import trimesh
+    ms = []
+    for m in parts.values():
+        mm = m.to_mesh()
+        ms.append(trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts)))
+    trimesh.util.concatenate(ms).export(path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("family", choices=sorted(FAMILIES))
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--clear", type=float, nargs="+", default=[0.25, 0.30])
+    ap.add_argument("--step", type=int, default=5)
+    a = ap.parse_args()
+    out = os.path.join(HERE, "out", "factory", a.name)
+    os.makedirs(out, exist_ok=True)
+    report = {"family": a.family, "scale": a.scale, "evidence": "C (simulated geometry, not printed)", "builds": {}}
+    allok = True
+    for c in a.clear:
+        t0 = time.time()
+        parts, joints = make(a.family, a.scale, c)
+        rep = check(parts, joints, c, a.step)
+        rep["seconds"] = round(time.time() - t0, 1)
+        bb = [p.bounding_box() for p in parts.values()]
+        rep["print_size_mm"] = [round(max(b[3 + i] for b in bb) - min(b[i] for b in bb), 1) for i in range(3)]
+        tag = f"c{int(round(c * 100)):03d}"
+        if rep["pass"]:
+            export(parts, os.path.join(out, f"{a.name}_{tag}.stl"))
+        report["builds"][tag] = rep
+        allok &= rep["pass"]
+        print(f"{a.name} {tag}: {'PASS' if rep['pass'] else 'FAIL'}  {rep['seconds']} s  size {rep['print_size_mm']} mm  "
+              f"stability margin {rep['stability']['margin_mm']} mm")
+    report["pass"] = bool(allok)
+    json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=1)
+    sys.exit(0 if allok else 1)
+
+
+if __name__ == "__main__":
+    main()
