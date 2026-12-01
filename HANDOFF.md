@@ -269,3 +269,8 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
 2. Klik kilit (joints.py detent) iskelet eklemlerine; robot modunda çökmemesi için.
 3. Fabrikaya dilimleyici (OrcaSlicer CLI: süre + gram) ve ilan metni (listing-writer) adımı.
 4. Aile: spor araba (en kolay) → tank → iş makinesi → jet (kanat menteşesi gerekir).
+- 2026-12-01 öğle (limit doldu, yarım): factory.py'ye kenar yuvarlama eklendi (round_edges, ROUND=0.6; ROUND=0 hızlı deneme),
+  iki aralık GEÇTİ (pay 9.87 mm, ~5.5 dk). Yeni system/factory_render.py (gerçek baskı geometrisi, siyah lastik/krom jant).
+  shell_t01: WHEELS + ZONES (cam, far, ızgara, stop, vizör) eklendi — ZONES renderı HENÜZ DENENMEDİ.
+  Sıradaki: `python3 system/factory_render.py pickup --name t01` ile bak; robot modu hâlâ kutu gibi → kalça plakası,
+  diz pistonu, göğüs detayı, büyük kafa; design-critic; sahibe yalnız cilalı sonuç.

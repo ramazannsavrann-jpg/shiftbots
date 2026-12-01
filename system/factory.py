@@ -44,7 +44,26 @@ POSES = {
 }
 
 
-def make(family, scale=1.0, clear=0.30):
+def round_edges(parts, joints, r, c):
+    """Morphological opening (erode then dilate by a sphere of radius r) outside the joint keep-out zones.
+    The result is a subset of the input (opening is anti-extensive), so it can never add a collision;
+    the checks are re-run anyway. Zero-volume boolean slivers are dropped."""
+    from manifold3d import Manifold as M
+    import shell_t01
+    ko = shell_t01.keepout(joints, {j[0]: (6.0 if j[0] == "head" else 9.0) for j in joints}, c)
+    s = M.sphere(r, 10)
+    out = {}
+    for n, x in parts.items():
+        o = x.minkowski_difference(s).minkowski_sum(s)
+        comp = [q for q in ((o - ko) + (x ^ ko)).decompose() if q.volume() > 0.5]
+        m = comp[0]
+        for q in comp[1:]:
+            m = m + q
+        out[n] = m
+    return out
+
+
+def make(family, scale=1.0, clear=0.30, round_r=None):
     fam = FAMILIES[family]
     if fam["dress"] is None:
         raise SystemExit(f"family '{family}' not built yet ({fam['status']})")
@@ -54,6 +73,10 @@ def make(family, scale=1.0, clear=0.30):
     cs = clear / scale
     parts, joints = S.build(cs)
     parts = fam["dress"](parts, joints, cs)
+    if round_r is None:
+        round_r = float(os.environ.get("ROUND", 0.6))
+    if round_r > 0:
+        parts = round_edges(parts, joints, round_r / scale, cs)
     if scale != 1.0:
         parts = {k: v.scale([scale] * 3) for k, v in parts.items()}
         joints = [(n, pa, ch, y * scale, z * scale, x0 * scale, x1 * scale, rng) for n, pa, ch, y, z, x0, x1, rng in joints]
