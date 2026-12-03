@@ -282,3 +282,13 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
   diz zırhı 14x10, ayak 30 mm + topuk. Ön cam bandı tek başına düşük risk; paket bütünü 80'ler kırmızı mini-araba robotuna
   benziyor → camı V yap veya 3 mm orta omurga, füme-amber renk. (Kritik "kasa/stop yok" dedi: yanlış, var ama görünmüyor.)
   Sıradaki: kafa büyütme (skeleton build içinde, cep boyu da büyür) en büyük etki; sonra omuz pedi + göğüs pahı.
+
+## >>> YENİ HESAP BURADAN BAŞLAR (2026-12-03) <<<
+- Durum: T-01 premium işi sahibin isteğiyle DURAKLATILDI ("uzun sürecekse durdur"). Sahip "T-01'e devam" derse başla.
+- Kurulum: `pip install --break-system-packages manifold3d trimesh scipy bpy`
+- Hızlı kontrol (~3 s): `ROUND=0 python3 system/factory.py pickup --name t01q --step 15 --clear 0.30`
+- Tam kontrol + STL (~5 dk): `python3 system/factory.py pickup --name t01`
+- Görsel (~1 dk hızlı / ~4 dk tam): `ROUND=0 python3 system/factory_render.py pickup --name t01 --res 700 --spp 32`
+- İlk iş: kafayı büyüt (skeleton.build içindeki helmet + torso cebi), araç kamerasını yaklaştır, sonra design-critic listesi (yukarıda).
+- Kurallar: sahibe yalnız cilalı görsel; Cults3D'ye yükleme sahibin onayıyla; PR kontroller geçince kendin birleştir (CLAUDE.md).
+- Tahmin: satılabilir seviye için 2–3 tasarım turu.
