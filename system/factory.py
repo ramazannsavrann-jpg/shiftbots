@@ -50,7 +50,7 @@ def round_edges(parts, joints, r, c):
     the checks are re-run anyway. Zero-volume boolean slivers are dropped."""
     from manifold3d import Manifold as M
     import shell_t01
-    ko = shell_t01.keepout(joints, {j[0]: (6.0 if j[0] == "head" else 9.0) for j in joints}, c)
+    ko = shell_t01.keepout(joints, {j[0]: (S.HEAD_Z if j[0] == "head" else 9.0) for j in joints}, c)
     s = M.sphere(r, 10)
     out = {}
     for n, x in parts.items():

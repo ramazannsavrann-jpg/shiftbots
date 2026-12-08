@@ -76,7 +76,7 @@ def build_scene(P, classes, standing, scheme, res, spp):
         cam = kit.studio((0, 0, h * 0.5), (h * 0.95, -h * 2.6, h * 0.85), lens=70, res=res, samples=spp)
     else:
         L = span
-        cam = kit.studio((0, 0, 0.1 * L), (L * 1.25, -L * 2.3, L * 1.15), lens=70, res=res, samples=spp)
+        cam = kit.studio((0, 0, 0.1 * L), (L * 0.78, -L * 1.4, L * 0.62), lens=70, res=res, samples=spp)
     return cam
 
 
