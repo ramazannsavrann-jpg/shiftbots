@@ -292,3 +292,9 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
 - İlk iş: kafayı büyüt (skeleton.build içindeki helmet + torso cebi), araç kamerasını yaklaştır, sonra design-critic listesi (yukarıda).
 - Kurallar: sahibe yalnız cilalı görsel; Cults3D'ye yükleme sahibin onayıyla; PR kontroller geçince kendin birleştir (CLAUDE.md).
 - Tahmin: satılabilir seviye için 2–3 tasarım turu.
+- 2026-12-08 ADIM 1 BİTTİ (pass 7): kafa büyütüldü (HEAD_W 16→20, HEAD_Z 6.2→7.2, boy ×1.2, eksen z 7.6, cep T_Y1-38).
+  Kafa menteşesi kafa kalınlığına göre (R=HEAD_Z), açıklık -21..21, orta dil = kafa genişliği (mid_frac=HEAD_W/42).
+  Hata dersleri: (1) R=6 kalınca 40°'de gövdeye çarptı; (2) orta dil kafadan geniş olunca cep duvarına girdi.
+  Vizör boya bölgesi artık S.VISOR'dan hesaplanıyor. Araç kamerası yaklaştırıldı (L*0.78,-1.4,0.62).
+  Tam kontrol iki aralık GEÇTİ, pay 9.85 mm. Sıradaki ADIM 2: omuz pedleri (V gövde) + göğüs köşe pahları + bel daraltma.
+  Sahip kuralı (12-08): her adım bitince sahipten "devam" onayı al.

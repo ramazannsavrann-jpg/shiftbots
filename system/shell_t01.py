@@ -59,7 +59,7 @@ def wheel(xa, xb, y, z, r, rim=0.62):
 
 def dress(parts, joints, c=None):
     c = S.C if c is None else c
-    R_of = {j[0]: (6.0 if j[0] == "head" else 9.0) for j in joints}
+    R_of = {j[0]: (S.HEAD_Z if j[0] == "head" else 9.0) for j in joints}
     ko = keepout(joints, R_of, c)
     P = dict(parts)
     TW, T0, T1, TZ = S.TW, S.T_Y0, S.T_Y1, S.T_Z
@@ -86,7 +86,8 @@ def dress(parts, joints, c=None):
         ZONES.append(("torso", "LED", lx - 4.6, lx + 4.6, T1 - 1.45, T1 + 0.05, 13.9, 17.1))
     ZONES.append(("torso", "FRAME", -TW / 2 + 2.4, TW / 2 - 2.4, T1 - 0.95, T1 + 0.05, 4.9, 15.0))
     ay, az = S.AXIS_HEAD
-    ZONES.append(("head", "EYE", -6.0, 6.0, 2 * ay - (ay + 15.1), 2 * ay - (ay + 13.5), az - 7.1, az - 3.5))
+    vx0, vx1, vy0, vy1, vz0, vz1 = S.VISOR                  # robot pose -> folded 180 about the head axis
+    ZONES.append(("head", "EYE", vx0 - 0.2, vx1 + 0.2, 2 * ay - vy1 - 0.1, 2 * ay - vy0 + 0.1, 2 * az - vz1 - 0.1, 2 * az - vz0 + 0.1))
     # pass 6: raised gold hood stripes (chest stripes in robot mode) + side hood vents
     for sx in (-1, 1):
         xa_, xb_ = sorted((sx * 9.0, sx * 11.5))

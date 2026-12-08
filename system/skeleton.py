@@ -89,8 +89,9 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
 TW = 46.0                 # torso width
 T_Y0, T_Y1 = 78.0, 132.0  # torso along robot height
 T_Z = 26.0                # torso depth (vehicle body height)
-HEAD_W = 16.0
-AXIS_HEAD = (T_Y1 - 4.0, 6.6)      # head folds into a back-half pocket; it swings out through the robot's back
+HEAD_W = 20.0             # pass 7: was 16 (critic: head too small)
+HEAD_Z = 7.2              # head half-depth (was 6.2)
+AXIS_HEAD = (T_Y1 - 4.0, 7.6)      # head folds into a back-half pocket; it swings out through the robot's back
 LEG_X = (3.5, 22.8)       # each leg spans |x| in this range
 HIP = (T_Y0, 9.0)
 KNEE = (44.0, 9.0)
@@ -114,7 +115,7 @@ def configure(**kw):
         spec[k] = v
     for k in ("TW", "T_Y0", "T_Y1", "T_Z", "HEAD_W", "LEG_X"):
         g[k] = spec[k]
-    g["AXIS_HEAD"] = (spec["T_Y1"] - 4.0, 6.6)
+    g["AXIS_HEAD"] = (spec["T_Y1"] - 4.0, 7.6)
     g["HIP"] = (spec["T_Y0"], 9.0)
     g["KNEE"] = (spec["KNEE_Y"], 9.0)
     g["ARM_X"] = (spec["TW"] / 2 + spec["ARM_IN"], spec["TW"] / 2 + spec["ARM_IN"] + spec["ARM_W"])
@@ -129,25 +130,25 @@ def build(c=C):
     joints = []      # (name, parent, child, y, z, x0, x1, range, R, parent_dir)
     D = 18.0
     torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
-    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 33, T_Y1 + 1, -1, 12.6 + 2 * c + 0.4)   # back-half pocket, longer than the head-corner sweep radius
-    # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
     ay, az = AXIS_HEAD
-    neck = box(-5.0, 5.0, ay, ay + 7.0, az - 5.0, az + 5.0)
+    kx, ky, kz = HEAD_W / 16.0, 1.2, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
+    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 38, T_Y1 + 1, -1, az + HEAD_Z + 2 * c + 0.4)   # back-half pocket, longer than the head-corner sweep radius
+    # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
+    neck = box(-5.0 * kx, 5.0 * kx, ay, ay + 7.0, az - 5.0, az + 5.0)
     hy0 = ay + 6.0
-    helmet = M.batch_hull([M.sphere(1.0, 32).scale([7.8, 3.0, 6.0]).translate([0, hy0 + 3.0, az]),
-                           M.sphere(1.0, 32).scale([7.4, 5.0, 6.0]).translate([0, hy0 + 9.0, az]),
-                           M.sphere(1.0, 32).scale([5.6, 3.0, 5.2]).translate([0, hy0 + 14.0, az - 0.4])])
+    E = lambda sx_, sy_, sz_, y, x=0.0, z=0.0, seg=32: M.sphere(1.0, seg).scale([sx_ * kx, sy_ * ky, sz_ * kz]).translate([x * kx, hy0 + y * ky, az + z * kz])
+    helmet = M.batch_hull([E(7.8, 3.0, 6.0, 3.0), E(7.4, 5.0, 6.0, 9.0), E(5.6, 3.0, 5.2, 14.0, z=-0.4)])
     # visor slot (robot front = +Z), centre crest, cheek guards
-    helmet = helmet - box(-5.8, 5.8, hy0 + 7.6, hy0 + 9.0, az + 3.6, az + 7.0)
-    helmet = helmet + M.batch_hull([M.sphere(1.0, 16).scale([0.9, 2.0, 1.0]).translate([0, hy0 + 15.5, az + 1.5]),
-                                    M.sphere(1.0, 16).scale([0.9, 1.0, 1.0]).translate([0, hy0 + 10.0, az + 5.6])])
+    global VISOR
+    VISOR = (-5.8 * kx, 5.8 * kx, hy0 + 7.6 * ky, hy0 + 9.0 * ky, az + 3.6 * kz, az + 7.0 * kz)
+    helmet = helmet - box(*VISOR)
+    helmet = helmet + M.batch_hull([E(0.9, 2.0, 1.0, 15.5, z=1.5, seg=16), E(0.9, 1.0, 1.0, 10.0, z=5.6, seg=16)])
     for sx in (1, -1):
-        helmet = helmet + M.batch_hull([M.sphere(1.0, 16).scale([1.0, 2.0, 2.0]).translate([sx * 6.8, hy0 + 4.0, az + 2.4]),
-                                        M.sphere(1.0, 16).scale([0.8, 1.0, 1.4]).translate([sx * 5.6, hy0 + 1.0, az + 4.6])])
-    head = (neck + helmet) ^ box(-HEAD_W / 2, HEAD_W / 2, ay - 10, ay + 40, az - 6.2, az + 6.2)
+        helmet = helmet + M.batch_hull([E(1.0, 2.0, 2.0, 4.0, x=sx * 6.8, z=2.4, seg=16), E(0.8, 1.0, 1.4, 1.0, x=sx * 5.6, z=4.6, seg=16)])
+    head = (neck + helmet) ^ box(-HEAD_W / 2, HEAD_W / 2, ay - 10, ay + 40, az - HEAD_Z, az + HEAD_Z)
     parts["torso"], parts["head"] = torso, head
     hw = HEAD_W / 2 + c + 0.6
-    joints.append(("head", "torso", "head", AXIS_HEAD[0], AXIS_HEAD[1], -19.0, 19.0, (-180, 0), 6.0, -1))
+    joints.append(("head", "torso", "head", AXIS_HEAD[0], AXIS_HEAD[1], -21.0, 21.0, (-180, 0), HEAD_Z, -1))
     for s_, n in ((1, "R"), (-1, "L")):
         xa, xb = sorted((s_ * ARM_X[0], s_ * ARM_X[1]))
         parts[f"upper_{n}"] = box(xa, xb, ELB[0], SH[0], 0, D)
@@ -168,7 +169,7 @@ def build(c=C):
         joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-40, 30), 9.0, 1))
         joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, (0, 90), 9.0, 1))
     for name, pa, ch, y, z, x0, x1, rng, R, pdir in joints:
-        a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng)
+        a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng, mid_frac=(HEAD_W / 42.0 if name == "head" else 0.42))
         parts[pa] = (parts[pa] + a_add) - a_cut
         parts[ch] = (parts[ch] + c_add) - c_cut
     # fold the head into its pocket (print pose); in print-pose terms the head joint runs 0..180
