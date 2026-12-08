@@ -298,3 +298,8 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
   Vizör boya bölgesi artık S.VISOR'dan hesaplanıyor. Araç kamerası yaklaştırıldı (L*0.78,-1.4,0.62).
   Tam kontrol iki aralık GEÇTİ, pay 9.85 mm. Sıradaki ADIM 2: omuz pedleri (V gövde) + göğüs köşe pahları + bel daraltma.
   Sahip kuralı (12-08): her adım bitince sahipten "devam" onayı al.
+- 2026-12-08 ADIM 2 BİTTİ (pass 8): omuz pedleri (gövdeye bağlı, y >= SH+9+c+0.7, dış ucu ARM_X[1]-0.3'te biter: omuz
+  tekerleği -90°'de pedin üstünden geçiyor — pedi tekerleğe uzatma, 51 mm³ çarpışma çıktı) + tavan/kaput yan kenar pahları 2.6 mm.
+  Bel daraltma YAPILAMADI: kalça menteşeleri gövde kenarına kadar (x 3.5..22.8) uzanıyor; ancak bacak oranı değişirse.
+  Etki: araçta ön çamurluk köşeleri iyi; robotta pedler küçük görünüyor (tekerlek kısıtı). Tam kontrol GEÇTİ.
+  Sıradaki ADIM 3: robot alt gövde (bacak çentikli etek) + gri uyluk/ön kol: diz zırhı 14x10, koyu gunmetal saten, ayak/topuk.

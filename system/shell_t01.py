@@ -179,6 +179,22 @@ def dress(parts, joints, c=None):
         ZONES.append((f"shin_{n}", "TAIL", tlx + 0.2, tlx + 2.8, 1.9, 2.9, 17.2, 22.8))
         sh = sh + box(tlx + 0.3, tlx + 2.7, 2.0, 2.8, 17.3, 22.7)   # lens flush with the sole (robot stands on it)
         P[f"shin_{n}"] = sh
+    # ---------------- pass 8: shoulder pads (robot V-taper / vehicle front fender flares) + chest edge chamfers
+    t = P["torso"]
+    pad_y0 = S.SH[0] + 9.0 + c + 0.7            # above the arm's +-90 deg swing slab
+    for sx in (-1, 1):
+        xin, xmid, xout = sx * 22.6, sx * 29.0, sx * (S.ARM_X[1] - 0.3)   # stops before the shoulder wheel (it sweeps above at -90)
+        pad = M.hull(box(min(xin, xmid), max(xin, xmid), pad_y0, pad_y0 + 4.2, 0.8, 19.5) +
+                     box(min(xin, xout), max(xin, xout), pad_y0, pad_y0 + 1.6, 1.6, 18.7))
+        pad = pad - box(min(xin, xout) - 1, max(xin, xout) + 1, pad_y0 + 2.4, pad_y0 + 2.9, 17.4, 30)   # panel line
+        t = t + pad
+        # chest / roof edge chamfers along Y (vehicle: rounded body sides)
+        xe = sx * TW / 2
+        for (y0_, y1_, ztop) in ((T0 - 1, ws0, roof_z), (ws1, T1 + 1, hood_z)):
+            wedge = M.hull(box(min(xe, xe + sx), max(xe, xe + sx), y0_, y1_, ztop - 2.6, ztop + 1) +
+                           box(min(xe - sx * 2.6, xe + sx), max(xe - sx * 2.6, xe + sx), y0_, y1_, ztop, ztop + 1))
+            t = t - wedge
+    P["torso"] = t
     # ---------------- wheels: front on the shoulder blocks, rear on the shins (outer faces), keep-out subtracted
     wheels = {}
     WHEELS.clear()
