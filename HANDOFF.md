@@ -303,3 +303,7 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
   Bel daraltma YAPILAMADI: kalça menteşeleri gövde kenarına kadar (x 3.5..22.8) uzanıyor; ancak bacak oranı değişirse.
   Etki: araçta ön çamurluk köşeleri iyi; robotta pedler küçük görünüyor (tekerlek kısıtı). Tam kontrol GEÇTİ.
   Sıradaki ADIM 3: robot alt gövde (bacak çentikli etek) + gri uyluk/ön kol: diz zırhı 14x10, koyu gunmetal saten, ayak/topuk.
+
+- 2026-12-08 ARAŞTIRMA (kod yok): research/2026-12-08_transforming_robots_market_and_engineering.md — pazar + mühendislik.
+  İki kritik risk bulundu (test edilmedi): uzuv menteşeleri tablaya değiyor (fil ayağı kaynatabilir, kılavuz ≥2 mm),
+  kafa cebi tavanı ~22 mm köprü (sarkma). Önerilen sıra o dosyanın sonunda. Sahip onayı beklenir.
