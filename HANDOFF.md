@@ -307,3 +307,27 @@ Sahip kararları: araç tipleri = pickup (T-01), spor araba, tank, jet, iş maki
 - 2026-12-08 ARAŞTIRMA (kod yok): research/2026-12-08_transforming_robots_market_and_engineering.md — pazar + mühendislik.
   İki kritik risk bulundu (test edilmedi): uzuv menteşeleri tablaya değiyor (fil ayağı kaynatabilir, kılavuz ≥2 mm),
   kafa cebi tavanı ~22 mm köprü (sarkma). Önerilen sıra o dosyanın sonunda. Sahip onayı beklenir.
+
+## 2026-12-12 — T-01 TAMAMLANDI + FABRİKA TAMAMLANDI (bu hesap, sahibin isteği: "t01'i tamamla, fabrikayı geliştir tamamla")
+Tek komut: `python3 system/factory.py pickup --name t01 --render` (≈10 dk kontrol + ≈15–25 dk render).
+Çıktılar `models/t01/` içine kopyalandı (STL + 3MF, 0.25/0.30/0.35 mm), görseller `renders/t01_*`.
+Yeni (hepsi kanıt C = simülasyon; fiziksel baskı yok):
+- Dönen tekerlekler: 4 tekerlek ayrı gövde, ana parçadaki aks + krom göbek kapağı ile tutsak (aralık c her yerde,
+  delikler damla/teardrop, tekerlek iç alt kenarı fil ayağı payıyla pahlı). Araç masada gövdesiyle durur; tekerlekler
+  elle/itmeyle döner (tam serbest yuvarlanma için gövdenin tabladan kalkması gerekir — baskıda imkânsız, not edildi).
+- Klik eklemler (skeleton.detents): dilin -X yüzünde U-yarıkla serbest kalan 1 mm esnek dil + küre tümsek (0.20 mm
+  giriş), çatalda çentikler (tümsek + c) — kafa 0/180, omuz -90/0/90, dirsek -90/-45/0, kalça -30/0/30, diz 0/45/90.
+  Kontrol: çentiklerde çakışma 0 ve boşluk ≥ c, aralarda yalnız tasarlanan ≈0.08 mm³. Kuvvet tahmini D sınıfı.
+- Baskı riski kontrolleri (system/printcheck.py): ilk katman (fil ayağı 0.15 mm) ve "başka parçanın 1.2 mm üstünde
+  geniş tavan" (sarkıp kaynama). Bulunan ve düzeltilen: kafa cebi tavanı (20 mm köprü → 45° sırt + çatı, açıklık
+  hesaplı), uyluk diz plakası (8 mm sarkma → kaldırıldı, diz zırhı kaval üstüne alındı).
+- Görünüş turu 9: kabin 30 mm (T_Z), bölünmüş ön cam, tavan ışık barı (4 LED), ızgara + far bandı kafa menteşesinin
+  üstünde, krom tampon çubukları, kasık plakası, kasa duvarları 23 mm, ayak 23 mm, kafa 23 mm geniş, altın diz zırhı,
+  koyu yumruk/burun. Kalça aralığı -30..30 (kasa duvarı -40'ta gövdeye değiyordu).
+- Fabrika: 3MF yazıcı (bağımlılıksız), PrusaSlicer CLI dilimleme (`apt-get install prusa-slicer`, system/slice.py),
+  ilan metni (system/listing.py → LISTING.md), render seti (factory_render.render_set: robot, araç ön/arka, 4 dönüşüm
+  adımı, 5 renk), hızlı önizleme (system/preview.py), GitHub Actions kontrolü (.github/workflows/factory.yml).
+- Ders: CrossSection çokgeni saat yönündeyse alanı 0 olur (sessizce boş kesim) → alan > 0 kontrol et.
+- Ders: düz yüzlerde köşe noktası seyrek → yükseklik profili için silüeti (project) sıkça örnekle.
+Açık kalanlar: aile modelleri (spor araba, tank, jet, iş makinesi) iskelet oranlarıyla hazır ama kabukları yok;
+fiziksel test baskısı (menteşe kartı + T-01) sahipte; Cults3D yüklemesi sahibin görsel onayıyla.

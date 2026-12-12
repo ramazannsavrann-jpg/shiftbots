@@ -92,7 +92,8 @@ def dress(parts, joints, c=None):
     hw = S.HEAD_W / 2 + c + 0.6
     # ---------------- torso: lower the cab front into hood + windshield, grille + lights on the front face
     t = P["torso"]
-    hood_z, roof_z = 19.0, 26.0
+    roof_z = TZ
+    hood_z = TZ - 7.0
     ws0, ws1 = 98.0, 108.0                                  # windshield foot/top along Y
     # hood region (y > ws1): cut down to hood height, leave a 1.2 mm raised centre rim around the head bulge gap
     t = t - box(-TW / 2 - 1, TW / 2 + 1, ws1, T1 + 5, hood_z, 40)
@@ -107,12 +108,10 @@ def dress(parts, joints, c=None):
     ZONES.append(("torso", "GLASS", -TW / 2 + 2.7, TW / 2 - 2.7, ws0 + 0.7, ws1 - 0.7, hood_z - 0.6, roof_z))
     for sx in (-1, 1):
         ZONES.append(("torso", "GLASS", min(sx * TW / 2, sx * (TW / 2 - 0.75)), max(sx * TW / 2, sx * (TW / 2 - 0.75)),
-                      T0 + 3.9, ws0 - 0.9, 19.5, 24.5))
-        lx = sx * (TW / 2 - 6.5)
-        ZONES.append(("torso", "LED", lx - 4.6, lx + 4.6, T1 - 1.45, T1 + 0.05, 13.9, 17.1))
-    ZONES.append(("torso", "FRAME", -TW / 2 + 2.4, TW / 2 - 2.4, T1 - 0.95, T1 + 0.05, 4.9, 15.0))
+                      T0 + 3.9, ws0 - 0.9, hood_z + 0.5, roof_z - 1.5))
     ay, az = S.AXIS_HEAD
     vx0, vx1, vy0, vy1, vz0, vz1 = S.VISOR                  # robot pose -> folded 180 about the head axis
+    ZONES.append(("head", "FRAME", -S.HEAD_W / 2 - 0.5, S.HEAD_W / 2 + 0.5, ay - 5.9, ay + S.HEAD_Z + 0.3, -1, 2 * S.HEAD_Z + 2))   # neck / hinge knuckle: dark
     ZONES.append(("head", "EYE", vx0 - 0.2, vx1 + 0.2, 2 * ay - vy1 - 0.1, 2 * ay - vy0 + 0.1, 2 * az - vz1 - 0.1, 2 * az - vz0 + 0.1))
     # pass 6: raised gold hood stripes (chest stripes in robot mode) + side hood vents
     for sx in (-1, 1):
@@ -126,26 +125,43 @@ def dress(parts, joints, c=None):
     glass = M.hull(box(-TW / 2 + 2.8, TW / 2 - 2.8, ws0 + 1.0, ws0 + 1.01, roof_z - 1.6, roof_z - 1.0) +
                    box(-TW / 2 + 2.8, TW / 2 - 2.8, ws1 - 1.0, ws1 - 0.99, hood_z + 0.6, hood_z + 1.2)).translate([0, 0, -0.5])
     t = t - (glass - box(-hw - 1.0, hw + 1.0, 0, 1e3, -1, 1e3) * 0 if False else glass)
+    # pass 9: split windshield (centre pillar) and an off-road light bar on the roof front edge (robot: upper belly)
+    t = t + M.hull(box(-0.8, 0.8, ws0 + 0.5, ws0 + 0.51, roof_z - 2.0, roof_z) + box(-0.8, 0.8, ws1 - 0.5, ws1 - 0.49, hood_z, hood_z + 1.2))
+    t = t + box(-16.0, 16.0, ws0 - 4.2, ws0 - 0.8, roof_z - 0.01, roof_z + 1.8)
+    for k in range(4):
+        lx = -12.0 + k * 8.0
+        t = t - box(lx - 3.0, lx + 3.0, ws0 - 0.9, ws0 - 0.4, roof_z + 0.3, roof_z + 1.5)
+        ZONES.append(("torso", "LED", lx - 3.05, lx + 3.05, ws0 - 1.2, ws0 - 0.3, roof_z + 0.25, roof_z + 1.55))
     # roof drip-rail grooves + rear cab window line
     for x in (-TW / 2 + 1.6, TW / 2 - 2.2):
         t = t - box(x, x + 0.6, T0 + 2, ws0, roof_z - 0.6, roof_z + 1)
     t = t - box(-TW / 2 + 4, TW / 2 - 4, T0 + 3.0, T0 + 3.6, roof_z - 0.6, roof_z + 1)
     for sx in (-1, 1):
         xw = sx * TW / 2
-        t = t - box(min(xw, xw - sx * 0.6), max(xw, xw - sx * 0.6), T0 + 4.0, ws0 - 1.0, 19.6, 24.4)
-    # grille + headlights on the front face (y = T1), only outside the head pocket
+        t = t - box(min(xw, xw - sx * 0.6), max(xw, xw - sx * 0.6), T0 + 4.0, ws0 - 1.0, hood_z + 0.6, roof_z - 1.6)
+    # pass 9 front: the head hinge knuckle sits low in the middle of the front face (robot mode: the neck), so the
+    # grille is a band ABOVE it (z 15.6 .. hood - 1.4, clear of the head's swing) with the headlights at its ends,
+    # chrome bumper bars flank the knuckle, the dark knuckle reads as the lower air intake.
     front = T1
-    for x0_, x1_ in ((-TW / 2 + 2, TW / 2 - 2),):
-        # grille bars (recessed slots)
-        for k in range(4):
-            zz = 5.0 + k * 2.6
-            t = t - box(x0_ + 0.5, x1_ - 0.5, front - 0.8, front + 1, zz, zz + 1.2)
+    g0, g1 = 15.6, hood_z - 1.4
+    gx = TW / 2 - 2.0
+    t = t - box(-gx, gx, front - 1.2, front + 1, g0, g1)                                   # grille opening
+    for k in range(int((g1 - g0 - 0.8) / 1.5)):                                            # horizontal grille bars
+        zz = g0 + 0.8 + k * 1.5
+        t = t + box(-gx + 0.6, gx - 0.6, front - 1.21, front - 0.5, zz, zz + 0.7)
+    t = t + box(-0.6, 0.6, front - 1.21, front - 0.3, g0, g1)                             # centre bar
+    ZONES.append(("torso", "FRAME", -gx + 0.05, gx - 0.05, front - 1.25, front - 0.25, g0 + 0.05, g1 - 0.05))
+    ZONES.append(("torso", "CHROME", -0.65, 0.65, front - 1.3, front + 0.05, g0, g1))
     for s in (-1, 1):
-        lx = s * (TW / 2 - 6.5)
-        t = t - box(lx - 4.5, lx + 4.5, front - 1.0, front + 1, 14.0, 17.0)          # headlight recess
-        t = t + box(lx - 4.0, lx + 4.0, front - 1.3, front - 0.4, 14.4, 16.6)        # lens (overlaps the recess floor)
-    # bumper lip under the grille
-    t = t + (box(-TW / 2 + 1, TW / 2 - 1, front - 0.2, front + 1.4, 1.0, 4.0) - box(-hw, hw, front - 2, front + 3, -1, 13.8))
+        lx = s * (gx - 4.6)
+        t = t - box(lx - 4.0, lx + 4.0, front - 1.6, front + 1, g0 + 0.4, g1 - 0.4)       # headlight pod recess
+        t = t + box(lx - 3.6, lx + 3.6, front - 1.61, front - 0.6, g0 + 0.8, g1 - 0.8)    # lens
+        ZONES.append(("torso", "LED", lx - 3.7, lx + 3.7, front - 0.7, front - 0.5, g0 + 0.7, g1 - 0.7))
+        # chrome bumper bar beside the knuckle (outside the head's swing: |x| > head half-width + 1)
+        bx0, bx1 = sorted((s * (S.HEAD_W / 2 + 1.4), s * (TW / 2 - 0.8)))
+        bar = M.hull(box(bx0, bx1, front - 0.2, front + 1.2, 1.2, 6.8) + box(bx0 + 0.3, bx1 - 0.3, front - 0.2, front + 1.8, 2.0, 6.0))
+        t = t + bar
+        ZONES.append(("torso", "CHROME", bx0 - 0.05, bx1 + 0.05, front + 0.05, front + 1.85, 1.1, 6.9))
     P["torso"] = t
     # ---------------- front wheels on the shoulder blocks (outer faces), wheel arch cut first
     for s, n in ((1, "R"), (-1, "L")):
@@ -171,6 +187,8 @@ def dress(parts, joints, c=None):
             y0, y1 = bb[1] + 2.5, bb[4] - 2.5
             ring = box(min(xo, xo - s * 0.6), max(xo, xo - s * 0.6), y0, y1, 2.0, 16.0) - box(min(xo, xo - s * 0.7), max(xo, xo - s * 0.7), y0 + 0.6, y1 - 0.6, 2.6, 15.4)
             m = m - ring
+            if part.startswith("fore"):
+                ZONES.append((part, "FRAME", bb[0] - 0.1, bb[3] + 0.1, S.T_Y0 - 19.5, S.T_Y0 - 9.6, 2.5, 14.5))   # dark fists
             if part.startswith("upper"):
                 m = m + box(min(xo, xo + s * 0.6), max(xo, xo + s * 0.6), y0 + 4, y0 + 8, 11.0, 12.2)
             P[part] = m
@@ -179,9 +197,9 @@ def dress(parts, joints, c=None):
         la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
         th = P[f"thigh_{n}"]
         bb = th.bounding_box()
-        th = th + box(la if s < 0 else lb - 1.6, la + 1.6 if s < 0 else lb, S.KNEE[0] + 9.0 + 2.5, S.HIP[0] - 9.0 - 2.5, 18.0, 19.4)   # bed rail (clear of both joint bands)
+        th = th + box(la if s < 0 else lb - 1.6, la + 1.6 if s < 0 else lb, S.KNEE[0] + 9.0 + 2.5, S.HIP[0] - 9.0 - 2.5, 18.0, S.FOOT_Z)   # bed wall + rail (clear of both joint bands)
         xo_ = lb if s > 0 else la
-        th = th + box(min(xo_, xo_ + s * 1.6), max(xo_, xo_ + s * 1.6), S.KNEE[0] + 9.0 + 1.5, S.HIP[0] - 9.0 - 1.5, 1.0, 18.0)
+        th = th + box(min(xo_, xo_ + s * 1.6), max(xo_, xo_ + s * 1.6), S.KNEE[0] + 9.0 + 1.5, S.HIP[0] - 9.0 - 1.5, 1.0, S.FOOT_Z - 0.6)
         # bed: inner part of the leg top lowered to a floor at z=11, 2.4 mm outer wall stays (bed side)
         wx0, wx1 = (la + 2.4, lb - 0.0) if s < 0 else (la, lb - 2.4)
         th = th - box(wx0 + (0.0 if s < 0 else 0.0), wx1, S.KNEE[0] + 9.0 + 1.2, S.HIP[0] - 9.0 - 1.2, 11.0, 40)
@@ -195,20 +213,21 @@ def dress(parts, joints, c=None):
         sh = P[f"shin_{n}"]
         wx0, wx1 = (la + 2.4, lb) if s < 0 else (la, lb - 2.4)
         sh = sh - box(wx0 + 1.0, wx1 - 1.0, 16.0, S.KNEE[0] - 9.0 - 2.5, 17.4, 40)   # shallow tonneau-cover panel line
-        sh = sh + box(la if s < 0 else lb - 2.4, la + 2.4 if s < 0 else lb, 12.5, S.KNEE[0] - 9.0 - 1.2, 18.0, 19.4)   # rail
+        sh = sh + box(la if s < 0 else lb - 2.4, la + 2.4 if s < 0 else lb, 12.5, S.KNEE[0] - 9.0 - 1.2, 18.0, S.FOOT_Z)   # bed wall + rail
         # tailgate panel lines + tail light on the foot's rear face (y = 2)
-        sh = sh - (box(la + 1.5, lb - 1.5, 1.4, 2.5, 3.0, 23.0) - box(la + 2.1, lb - 2.1, 1.0, 3.0, 3.6, 22.4))   # tailgate panel line
-        toe = M.hull(box(la - 1, lb + 1, 12.6, 12.7, 14.0, 21.0) + box(la - 1, lb + 1, 7.5, 12.7, 20.6, 21.0))
+        sh = sh - (box(la + 1.5, lb - 1.5, 1.4, 2.5, 3.0, S.FOOT_Z - 1.5) - box(la + 2.1, lb - 2.1, 1.0, 3.0, 3.6, S.FOOT_Z - 2.1))   # tailgate panel line
+        toe = M.hull(box(la - 1, lb + 1, 12.6, 12.7, S.FOOT_Z - 6.5, S.FOOT_Z + 0.5) + box(la - 1, lb + 1, 7.5, 12.7, S.FOOT_Z + 0.1, S.FOOT_Z + 0.5))
         sh = sh - toe
         tlx = lb - 4.0 if s > 0 else la + 1.0
-        sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, 17.0, 23.0)
-        ZONES.append((f"shin_{n}", "TAIL", tlx + 0.2, tlx + 2.8, 1.9, 2.9, 17.2, 22.8))
-        sh = sh + box(tlx + 0.3, tlx + 2.7, 2.0, 2.8, 17.3, 22.7)   # lens flush with the sole (robot stands on it)
+        sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, S.FOOT_Z - 7.5, S.FOOT_Z - 1.5)
+        ZONES.append((f"shin_{n}", "TAIL", tlx + 0.2, tlx + 2.8, 1.9, 2.9, S.FOOT_Z - 7.3, S.FOOT_Z - 1.7))
+        sh = sh + box(tlx + 0.3, tlx + 2.7, 2.0, 2.8, S.FOOT_Z - 7.2, S.FOOT_Z - 1.8)   # lens flush with the sole (robot stands on it)
         # knee armour on the shin top just below the knee (prints on the shin, no overhang); keep-out trims it
         ky = S.KNEE[0]
         cap = M.hull(box(la + 1.0, lb - 1.0, ky - 15.0, ky - 7.0, 17.9, 19.4) + box(la + 2.2, lb - 2.2, ky - 14.0, ky - 8.0, 17.9, 20.6))
         cap = cap - box(la, lb, ky - 11.3, ky - 10.8, 20.0, 21)
         sh = sh + cap
+        ZONES.append((f"shin_{n}", "ACCENT", la + 0.9, lb - 0.9, ky - 15.1, ky - 6.9, 19.3, 21.0))      # gold knee armour top
         P[f"shin_{n}"] = sh
     # ---------------- pass 8: shoulder pads (robot V-taper / vehicle front fender flares) + chest edge chamfers
     t = P["torso"]
@@ -225,6 +244,11 @@ def dress(parts, joints, c=None):
             wedge = M.hull(box(min(xe, xe + sx), max(xe, xe + sx), y0_, y1_, ztop - 2.6, ztop + 1) +
                            box(min(xe - sx * 2.6, xe + sx), max(xe - sx * 2.6, xe + sx), y0_, y1_, ztop, ztop + 1))
             t = t - wedge
+    # pass 9: crotch armour between the thighs (vehicle: centre tunnel between the two bed halves); |x| <= 2.6 keeps
+    # 0.9 mm from the thighs' inner faces, which only move in their own planes
+    crotch = M.hull(box(-2.6, 2.6, T0 - 12.0, T0 + 0.5, 3.0, 15.0) + box(-1.8, 1.8, T0 - 13.0, T0 + 0.5, 4.0, 14.0))
+    t = t + crotch
+    ZONES.append(("torso", "FRAME", -2.7, 2.7, T0 - 13.1, T0 - 0.2, 2.9, 15.1))
     P["torso"] = t
     # ---------------- spinning wheels: front on the upper arms (shoulder wheels in robot mode), rear on the shins
     WHEELS.clear()
@@ -240,6 +264,8 @@ def dress(parts, joints, c=None):
             x0w, x1w = sorted((xo_ + s * c, xo_ + s * (c + W)))
             WHEELS.append((wn, x0w, x1w, WY, 12.0, 12.0))
             new_joints.append((wn, part, wn, WY, 12.0, x0w, x1w, (0, 60)))
+            xc0, xc1 = sorted((xo_ + s * (W + c - 0.35 - WHEEL_TC - 0.05), xo_ + s * (W + c - 0.3)))
+            ZONES.append((part, "CHROME", xc0, xc1, WY - WHEEL_RC - 0.1, WY + WHEEL_RC + 0.1, 12.0 - WHEEL_RC - 0.1, 12.0 + WHEEL_RC + 0.1))
     WHEEL_JOINTS[:] = new_joints
     # additions may never enter a joint keep-out zone; nothing below the bed; drop zero-volume slivers
     for k in P:

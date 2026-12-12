@@ -1,9 +1,10 @@
 """ShiftBots factory: one command -> a validated print-in-place transforming robot.
 
-    python3 system/factory.py pickup --name t01 [--scale 1.0] [--clear 0.25 0.30]
+    python3 system/factory.py pickup --name t01 [--scale 1.0] [--clear 0.25 0.30 0.35] [--render]
 
-Steps: family proportions -> skeleton (system/skeleton.py) -> family shell (dress) -> scale -> checks -> STL per clearance
-+ report.json in system/out/factory/<name>/. Exit code 1 if any check fails (nothing is shown or sold then).
+Steps: family proportions -> skeleton (system/skeleton.py) -> family shell (dress) -> edge rounding -> click detents
+-> scale -> checks -> STL + 3MF per clearance -> slicer estimate (PrusaSlicer CLI, if installed) -> LISTING.md
+(+ --render: image set) + report.json in system/out/factory/<name>/. Exit code 1 if any check fails (nothing is shown or sold then).
 
 Scaling keeps the joint clearance exact: geometry is built with clearance c/s and then scaled by s, so the printed gap is c.
 Checks (all simulated geometry, evidence class C - no physical print):
@@ -32,7 +33,7 @@ def _pickup_dress(parts, joints, c):
 
 
 FAMILIES = {
-    "pickup": {"proportions": {}, "dress": _pickup_dress, "status": "ready (T-01)"},
+    "pickup": {"proportions": {"T_Z": 30.0}, "dress": _pickup_dress, "status": "ready (T-01)"},
     "sports": {"proportions": None, "dress": None, "status": "todo: low wide body, long hood"},
     "tank": {"proportions": None, "dress": None, "status": "todo: tracks on legs, turret = head/backpack"},
     "jet": {"proportions": None, "dress": None, "status": "todo: needs a wing hinge on the arms"},
@@ -42,7 +43,7 @@ FAMILIES = {
 POSES = {
     "robot_stand": {"head": 180},
     "action_arms": {"head": 180, "sh_L": -90, "sh_R": 90, "el_L": -90, "el_R": -90},
-    "action_legs": {"head": 180, "hip_L": -40, "kn_L": 90, "hip_R": 30, "kn_R": 45},
+    "action_legs": {"head": 180, "hip_L": -30, "kn_L": 90, "hip_R": 30, "kn_R": 45},
     "all_min": None,      # filled per joint ranges
     "all_max": None,
 }
@@ -186,13 +187,41 @@ def export(parts, path):
     trimesh.util.concatenate(ms).export(path)
 
 
+def export_3mf(parts, path, name):
+    """Minimal 3MF core file (no extra dependencies): ONE object holding every part, in print position, mm units.
+    One object keeps slicers from re-arranging the interlocked parts."""
+    import zipfile
+    vs, ts, off = [], [], 0
+    for m in parts.values():
+        mm = m.to_mesh()
+        v = np.asarray(mm.vert_properties)[:, :3]; t = np.asarray(mm.tri_verts) + off
+        vs.append(v); ts.append(t); off += len(v)
+    V, T = np.vstack(vs), np.vstack(ts)
+    verts = "".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in V)
+    tris = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in T)
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<metadata name="Title">{name}</metadata><metadata name="Designer">ShiftBots / Savranne Studio</metadata>'
+             f'<resources><object id="1" type="model" name="{name}"><mesh><vertices>{verts}</vertices>'
+             f'<triangles>{tris}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>')
+    ct = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+          '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", ct); z.writestr("_rels/.rels", rels); z.writestr("3D/3dmodel.model", model)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("family", choices=sorted(FAMILIES))
     ap.add_argument("--name", required=True)
     ap.add_argument("--scale", type=float, default=1.0)
-    ap.add_argument("--clear", type=float, nargs="+", default=[0.25, 0.30])
+    ap.add_argument("--clear", type=float, nargs="+", default=[0.25, 0.30, 0.35])
     ap.add_argument("--step", type=int, default=5)
+    ap.add_argument("--no-export", action="store_true", help="checks only (CI)")
+    ap.add_argument("--render", action="store_true", help="also render the owner/listing image set (Blender, slow)")
     a = ap.parse_args()
     out = os.path.join(HERE, "out", "factory", a.name)
     os.makedirs(out, exist_ok=True)
@@ -206,14 +235,27 @@ def main():
         bb = [p.bounding_box() for p in parts.values()]
         rep["print_size_mm"] = [round(max(b[3 + i] for b in bb) - min(b[i] for b in bb), 1) for i in range(3)]
         tag = f"c{int(round(c * 100)):03d}"
-        if rep["pass"]:
+        if rep["pass"] and not a.no_export:
             export(parts, os.path.join(out, f"{a.name}_{tag}.stl"))
+            export_3mf(parts, os.path.join(out, f"{a.name}_{tag}.3mf"), f"ShiftBot {a.name.upper()} ({c:.2f} mm)")
+            vol = sum(p.volume() for p in parts.values())
+            rep["solid_volume_cm3"] = round(vol / 1000, 1)
+            import shutil
+            if shutil.which("prusa-slicer") and abs(c - 0.30) < 1e-6:
+                import slice as SL
+                rep["slice"] = SL.slice_stl(os.path.join(out, f"{a.name}_{tag}.stl"))
         report["builds"][tag] = rep
         allok &= rep["pass"]
         print(f"{a.name} {tag}: {'PASS' if rep['pass'] else 'FAIL'}  {rep['seconds']} s  size {rep['print_size_mm']} mm  "
               f"stability margin {rep['stability']['margin_mm']} mm")
     report["pass"] = bool(allok)
     json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=1)
+    if allok and not a.no_export:
+        import listing
+        print("listing:", listing.write(a.name, a.family))
+        if a.render:
+            import factory_render
+            print("renders:", factory_render.render_set(a.family, a.name, a.scale))
     sys.exit(0 if allok else 1)
 
 

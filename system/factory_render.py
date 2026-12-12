@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import factory as F, skeleton as S
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PART_MAT = {"torso": "PAINT", "head": "ACCENT", "upper": "PAINT", "fore": "FRAME", "thigh": "FRAME", "shin": "PAINT"}
+PART_MAT = {"torso": "PAINT", "head": "ACCENT", "upper": "PAINT", "fore": "PAINT", "thigh": "FRAME", "shin": "PAINT", "wheel": "RUBBER"}
 U = 0.01          # mm -> Blender units
 
 
@@ -36,12 +36,16 @@ def tri_classes(mesh, part, wheels, zones=()):
     return cls
 
 
-def build_scene(P, classes, standing, scheme, res, spp):
+def build_scene(P, classes, standing, scheme, res, spp, yaw=None, cam_k=None, lens=70):
+    """cam_k = (dx, dy, dz, target_z) as multiples of the robot height (standing) or the vehicle span."""
     import bpy, kit
     from mathutils import Matrix
     kit.reset()
     pal = kit.palette(scheme)
-    rot = Matrix.Rotation(math.radians(90), 4, "X") if standing else Matrix.Rotation(math.radians(215), 4, "Z")
+    if standing:
+        rot = Matrix.Rotation(math.radians(yaw or 0), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "X")
+    else:
+        rot = Matrix.Rotation(math.radians(215 if yaw is None else yaw), 4, "Z")
     objs = []
     zmin = 1e9
     for n, m in P.items():
@@ -72,12 +76,67 @@ def build_scene(P, classes, standing, scheme, res, spp):
     for o in objs:
         o.location.z -= zmin; o.location.x -= cx; o.location.y -= cy
     if standing:
-        h = 1.32 * (P["torso"].bounding_box()[4] / 132.0)
-        cam = kit.studio((0, 0, h * 0.5), (h * 0.95, -h * 2.6, h * 0.85), lens=70, res=res, samples=spp)
+        h = max(w.z for w in W) - zmin
+        k = cam_k or (0.85, -2.5, 0.62, 0.52)
     else:
-        L = span
-        cam = kit.studio((0, 0, 0.1 * L), (L * 0.78, -L * 1.4, L * 0.62), lens=70, res=res, samples=spp)
+        h = span
+        k = cam_k or (0.78, -1.4, 0.62, 0.1)
+    cam = kit.studio((0, 0, h * k[3]), (h * k[0], h * k[1], h * k[2]), lens=lens, res=res, samples=spp)
     return cam
+
+
+STEP_POSES = [("1_vehicle", {}, False), ("2_head", {"head": 180}, False),
+              ("3_limbs", {"head": 180, "sh_L": -60, "sh_R": -60, "kn_L": 45, "kn_R": 45}, False),
+              ("4_robot", {"head": 180}, True)]
+
+
+def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("red", "blue", "olive", "white", "black")):
+    """Owner/listing image set from the REAL print geometry: robot hero, vehicle hero (front 3/4), vehicle rear 3/4,
+    4 transformation steps, colour-idea sheet and one contact sheet. Writes renders into system/out/factory/<name>/set/."""
+    import bpy
+    from PIL import Image
+    parts, joints, _ = F.make(family, scale, clear)
+    wheels, zones = [], []
+    if family == "pickup":
+        import shell_t01
+        wheels = [(p, x0 * scale, x1 * scale, y * scale, z * scale, r * scale) for p, x0, x1, y, z, r in shell_t01.WHEELS]
+        zones = [(p, m) + tuple(v * scale for v in b) for p, m, *b in shell_t01.ZONES]
+    classes = {n: tri_classes(m.to_mesh(), n, wheels, zones) for n, m in parts.items()}
+    out = os.path.join(HERE, "out", "factory", name, "set")
+    os.makedirs(out, exist_ok=True)
+    robot = S.pose(parts, joints, F.POSES["robot_stand"])
+    veh = S.pose(parts, joints, {})
+    files = {}
+
+    def shot(key, P, standing, scheme, r, sp, yaw=None, cam_k=None, lens=70):
+        build_scene(P, classes, standing, scheme, r, sp, yaw, cam_k, lens)
+        f = os.path.join(out, f"{name}_{key}.png")
+        bpy.context.scene.render.filepath = f
+        bpy.ops.render.render(write_still=True)
+        files[key] = f
+
+    shot("robot_hero", robot, True, schemes[0], (res, res), spp, yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
+    shot("vehicle_hero", veh, False, schemes[0], (res, int(res * 0.7)), spp, yaw=200, cam_k=(1.1, -1.3, 0.62, 0.06))
+    shot("vehicle_rear", veh, False, schemes[0], (res, int(res * 0.7)), spp, yaw=20, cam_k=(1.1, -1.3, 0.7, 0.06))
+    sr = max(600, res // 2)
+    for key, ang, standing in STEP_POSES:
+        P = S.pose(parts, joints, ang)
+        shot("step_" + key, P, standing, schemes[0], (sr, sr), max(32, spp // 3), yaw=(-18 if standing else 205),
+             cam_k=((0.55, -2.55, 0.42, 0.5) if standing else (0.85, -1.1, 0.75, 0.1)))
+    for sc in schemes:
+        shot("color_" + sc, robot, True, sc, (sr, sr), max(32, spp // 3), yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
+    # contact sheets
+    def sheet(keys, cols, fname, label_h=0):
+        ims = [Image.open(files[k]) for k in keys]
+        w, h = ims[0].size
+        rows = (len(ims) + cols - 1) // cols
+        S_ = Image.new("RGB", (w * cols, h * rows), (24, 26, 30))
+        for i, im in enumerate(ims):
+            S_.paste(im.resize((w, h)), ((i % cols) * w, (i // cols) * h))
+        p = os.path.join(out, fname); S_.save(p, quality=92); files[fname] = p
+    sheet(["step_" + k for k, _, _ in STEP_POSES], 4, f"{name}_steps.jpg")
+    sheet(["color_" + sc for sc in schemes], len(schemes), f"{name}_colors.jpg")
+    return files
 
 
 def render(family, name, scale=1.0, clear=0.30, res=900, spp=64, scheme="red"):
@@ -107,5 +166,9 @@ if __name__ == "__main__":
     ap.add_argument("family"); ap.add_argument("--name", required=True)
     ap.add_argument("--scale", type=float, default=1.0); ap.add_argument("--res", type=int, default=900)
     ap.add_argument("--spp", type=int, default=64); ap.add_argument("--scheme", default="red")
+    ap.add_argument("--set", action="store_true", help="full owner/listing image set")
     a = ap.parse_args()
-    print(render(a.family, a.name, a.scale, res=a.res, spp=a.spp, scheme=a.scheme))
+    if a.set:
+        print(render_set(a.family, a.name, a.scale, res=a.res, spp=a.spp))
+    else:
+        print(render(a.family, a.name, a.scale, res=a.res, spp=a.spp, scheme=a.scheme))

@@ -68,8 +68,9 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
     # parent's middle range is fully cleared in the band next to the axis (the child's tongue folds through it);
     # the child's outer ranges likewise (the parent's prongs fold through them, relatively).
     lo_, hi_ = fold
-    zr0 = z - 80 if hi_ > 0 else z - R - c - 0.3       # child only folds toward -Z for positive angles
-    zr1 = z + 80 if lo_ < 0 else z + R + c + 0.3
+    reach = 80 if max(abs(lo_), abs(hi_)) > 45 else R + c + 3.0   # small-range joints (hips): keep the band shallow
+    zr0 = z - reach if hi_ > 0 else z - R - c - 0.3       # child only folds toward -Z for positive angles
+    zr1 = z + reach if lo_ < 0 else z + R + c + 0.3       # (pass 9: shallow band closes the robot's hip notches)
     pa_cut = pa_cut + box(x0 + Lo - 0.01, x0 + Lo + Lm + 2 * ga + 0.01, min(y, y + parent_dir * band), max(y, y + parent_dir * band), zr0, zr1)
     for xa, xb in ((x0 - 1, x0 + Lo + ga), (x1 - Lo - ga, x1 + 1)):
         ch_cut = ch_cut + box(xa, xb, min(y, y - parent_dir * band), max(y, y - parent_dir * band), zr0, zr1)
@@ -89,7 +90,8 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
 TW = 46.0                 # torso width
 T_Y0, T_Y1 = 78.0, 132.0  # torso along robot height
 T_Z = 26.0                # torso depth (vehicle body height)
-HEAD_W = 20.0             # pass 7: was 16 (critic: head too small)
+FOOT_Z = 23.0             # foot length in robot mode = tailgate height in vehicle mode (pass 9: was 20.5)
+HEAD_W = 23.0             # pass 9: was 20 (pass 7: 16); critic: head too small
 HEAD_Z = 7.2              # head half-depth (was 6.2)
 AXIS_HEAD = (T_Y1 - 4.0, 7.6)      # head folds into a back-half pocket; it swings out through the robot's back
 LEG_X = (3.5, 22.8)       # each leg spans |x| in this range
@@ -131,7 +133,7 @@ def build(c=C):
     D = 18.0
     torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
     ay, az = AXIS_HEAD
-    kx, ky, kz = HEAD_W / 16.0, 1.2, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
+    kx, ky, kz = HEAD_W / 16.0, 1.32, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
     torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 38, T_Y1 + 1, -1, 8.0)   # back-half pocket (lower part), longer than the head-corner sweep radius; the roof is cut after the fold
     # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
     neck = box(-5.0 * kx, 5.0 * kx, ay, ay + 7.0, az - 5.0, az + 5.0)
@@ -164,9 +166,9 @@ def build(c=C):
         la, lb = sorted((s_ * LEG_X[0], s_ * LEG_X[1]))
         parts[f"thigh_{n}"] = box(la, lb, KNEE[0], HIP[0], 0, D)
         shin = box(la, lb, 12.0, KNEE[0], 0, D)
-        foot = box(la, lb, 2.0, 12.5, 0, 20.5)          # tailgate height = bed wall height
+        foot = box(la, lb, 2.0, 12.5, 0, FOOT_Z)        # tailgate height = bed wall height
         parts[f"shin_{n}"] = shin + foot
-        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-40, 30), 9.0, 1))
+        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-30, 30), 9.0, 1))
         joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, (0, 90), 9.0, 1))
     JMETA.clear()
     for name, pa, ch, y, z, x0, x1, rng, R, pdir in joints:
@@ -210,7 +212,8 @@ def _pocket_roof(head, torso, c):
     pts = np.vstack(pts)
     zsign = 1.0 if pts[:, 1].max() > 5 else -1.0
     v = np.c_[pts[:, 0], np.zeros(len(pts)), zsign * pts[:, 1]]
-    xs = np.arange(-10.35, 10.351, 0.05)
+    hx = HEAD_W / 2 + 0.35
+    xs = np.arange(-hx, hx + 0.001, 0.05)
     hmax = np.full(len(xs), -1.0)
     for i, x in enumerate(xs):
         sel = v[np.abs(v[:, 0] - x) < 0.03]
@@ -219,7 +222,7 @@ def _pocket_roof(head, torso, c):
     roof = np.array([max(8.0, (hmax + ROOF_GAP - np.abs(xs - x)).max()) for x in xs])
     prof = [(xs[0], -1.0)] + list(zip(xs.tolist(), roof.tolist())) + [(xs[-1], -1.0)]
     pocket = M.extrude(CS([prof]) if CS([prof]).area() > 0 else CS([prof[::-1]]), yb - (T_Y1 - 38)).rotate([90, 0, 0]).translate([0, yb, 0])
-    knuck = box(-10.35, 10.35, yb - 0.01, T_Y1 + 1, -1, az + HEAD_Z + KNUCKLE_GAP)
+    knuck = box(-hx, hx, yb - 0.01, T_Y1 + 1, -1, az + HEAD_Z + KNUCKLE_GAP)
     global ROOF_APEX
     ROOF_APEX = float(roof.max())
     return head, torso - pocket - knuck
