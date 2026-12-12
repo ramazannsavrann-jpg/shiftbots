@@ -10,6 +10,12 @@ Owner: Ramazan (Turkish, Android phone only, beginner). Talk to him in short Tur
 - Merging: the owner allows Claude to merge its own PRs into `main` (squash) after its checks pass, without asking (owner decision, 2026-12-01). Force push / history rewrite is not covered. Publishing on Cults3D still needs the owner's OK on the images.
 - When the usage limit runs out, schedule a continuation (send_later) and keep going after the reset.
 
+## Factory — BUILT (2026-12-12), one command
+`python3 system/factory.py pickup --name t01 --render` → checks (joint sweeps, poses, detents, print risks, stability)
+→ STL + 3MF (0.25/0.30/0.35 mm) → PrusaSlicer estimate → LISTING.md → image set. Exit 1 = nothing is shown or sold.
+Quick loop while designing: `ROUND=0 python3 system/factory.py pickup --name t01q --step 15 --clear 0.30 --no-export`
+(~5 s) and `ROUND=0 python3 system/preview.py /tmp/pv.png` (12 views). New family = proportions + dress() in FAMILIES.
+
 ## Pipeline (target: 30–60 min per new model once the system exists)
 1. **Skeleton** (`system/skeleton.py`, to build): one proven transformation scheme reused for every model — head folds into chest, arms fold to the body sides, legs rotate back to form the vehicle rear, feet fold. Joints: print-in-place hinge, click-lock (ratchet), ball joint.
 2. **Joint library** (`system/joints.py`): parametric, clearance 0.25 (tight) and 0.30 (loose) mm; ship both + free hinge test card (0.20–0.40 mm).
@@ -31,6 +37,11 @@ Owner: Ramazan (Turkish, Android phone only, beginner). Talk to him in short Tur
 - Flexi (print-in-place) joint that works: vertical barrel knuckle (45° bulge) inside a C-clamp disc centred on the pin, discs spaced 2·Rc+0.5 → constant clearance at any angle. Neck through the clamp only in the mid band near the knuckle. Validate by sweeping every joint ±35° against the whole rest of the model (models/flexi/gecko2.py, dragon.py validate_full).
 - Through-slab groove cutters can split walls into pieces that corner posts hide: use groove_ring (surface grooves) and check printexport split_parts.
 - The first cube↔4-leg walker (legacy/cubebot) was rejected as too simple/unprofessional.
+
+- Print-risk rules (2026-12-12, system/printcheck.py): no flat ceiling wider than 4 mm within 1.2 mm above ANOTHER part
+  (sags and fuses); first layers of different parts >= 0.3 mm apart after 0.15 mm elephant's foot; holes are teardrops.
+- Details on limbs beyond the 2R joint slab change the sweep: re-run the factory after every shell edit (hip -40 broke).
+- Rendering: ROUND=0.6 edge rounding is what makes renders look like a product; always render final images with it.
 
 ## Layout
 - `tools/` current Blender scripts (lib.py palette/studio/wheel helpers, robot.py, car.py; env SCHEME, RES, SPP)

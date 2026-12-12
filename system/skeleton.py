@@ -68,8 +68,9 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
     # parent's middle range is fully cleared in the band next to the axis (the child's tongue folds through it);
     # the child's outer ranges likewise (the parent's prongs fold through them, relatively).
     lo_, hi_ = fold
-    zr0 = z - 80 if hi_ > 0 else z - R - c - 0.3       # child only folds toward -Z for positive angles
-    zr1 = z + 80 if lo_ < 0 else z + R + c + 0.3
+    reach = 80 if max(abs(lo_), abs(hi_)) > 45 else R + c + 3.0   # small-range joints (hips): keep the band shallow
+    zr0 = z - reach if hi_ > 0 else z - R - c - 0.3       # child only folds toward -Z for positive angles
+    zr1 = z + reach if lo_ < 0 else z + R + c + 0.3       # (pass 9: shallow band closes the robot's hip notches)
     pa_cut = pa_cut + box(x0 + Lo - 0.01, x0 + Lo + Lm + 2 * ga + 0.01, min(y, y + parent_dir * band), max(y, y + parent_dir * band), zr0, zr1)
     for xa, xb in ((x0 - 1, x0 + Lo + ga), (x1 - Lo - ga, x1 + 1)):
         ch_cut = ch_cut + box(xa, xb, min(y, y - parent_dir * band), max(y, y - parent_dir * band), zr0, zr1)
@@ -89,7 +90,8 @@ def knuckles(x0, x1, y, z, R, c=C, r=R_P, mid_frac=0.42, parent_dir=1, fold=(0, 
 TW = 46.0                 # torso width
 T_Y0, T_Y1 = 78.0, 132.0  # torso along robot height
 T_Z = 26.0                # torso depth (vehicle body height)
-HEAD_W = 20.0             # pass 7: was 16 (critic: head too small)
+FOOT_Z = 23.0             # foot length in robot mode = tailgate height in vehicle mode (pass 9: was 20.5)
+HEAD_W = 23.0             # pass 9: was 20 (pass 7: 16); critic: head too small
 HEAD_Z = 7.2              # head half-depth (was 6.2)
 AXIS_HEAD = (T_Y1 - 4.0, 7.6)      # head folds into a back-half pocket; it swings out through the robot's back
 LEG_X = (3.5, 22.8)       # each leg spans |x| in this range
@@ -131,8 +133,8 @@ def build(c=C):
     D = 18.0
     torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
     ay, az = AXIS_HEAD
-    kx, ky, kz = HEAD_W / 16.0, 1.2, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
-    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 38, T_Y1 + 1, -1, az + HEAD_Z + 2 * c + 0.4)   # back-half pocket, longer than the head-corner sweep radius
+    kx, ky, kz = HEAD_W / 16.0, 1.32, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
+    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 38, T_Y1 + 1, -1, 8.0)   # back-half pocket (lower part), longer than the head-corner sweep radius; the roof is cut after the fold
     # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
     neck = box(-5.0 * kx, 5.0 * kx, ay, ay + 7.0, az - 5.0, az + 5.0)
     hy0 = ay + 6.0
@@ -164,21 +166,160 @@ def build(c=C):
         la, lb = sorted((s_ * LEG_X[0], s_ * LEG_X[1]))
         parts[f"thigh_{n}"] = box(la, lb, KNEE[0], HIP[0], 0, D)
         shin = box(la, lb, 12.0, KNEE[0], 0, D)
-        foot = box(la, lb, 2.0, 12.5, 0, 20.5)          # tailgate height = bed wall height
+        foot = box(la, lb, 2.0, 12.5, 0, FOOT_Z)        # tailgate height = bed wall height
         parts[f"shin_{n}"] = shin + foot
-        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-40, 30), 9.0, 1))
+        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-30, 30), 9.0, 1))
         joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, (0, 90), 9.0, 1))
+    JMETA.clear()
     for name, pa, ch, y, z, x0, x1, rng, R, pdir in joints:
+        JMETA[name] = dict(R=R, pdir=pdir, mid_frac=(HEAD_W / 42.0 if name == "head" else 0.42))
         a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng, mid_frac=(HEAD_W / 42.0 if name == "head" else 0.42))
         parts[pa] = (parts[pa] + a_add) - a_cut
         parts[ch] = (parts[ch] + c_add) - c_cut
     # fold the head into its pocket (print pose); in print-pose terms the head joint runs 0..180
     parts["head"] = rotx(parts["head"], AXIS_HEAD[0], AXIS_HEAD[1], -180)
+    parts["head"], parts["torso"] = _pocket_roof(parts["head"], parts["torso"], c)
     joints = [j[:8] if j[0] != "head" else j[:7] + ((0, 180),) for j in joints]
     return parts, joints
 
 
 TREE = None
+ROOF_GAP, KNUCKLE_GAP, GABLE_A = 1.0, 1.5, 16.8
+
+
+def _pocket_roof(head, torso, c):
+    """Bridge-free head pocket (print-risk fix, 2026-12-12). Behind the hinge knuckle the folded head's back gets a
+    45 deg ridge (z <= GABLE_A - |x|) and the pocket roof follows it at ROOF_GAP with 45 deg slopes (no flat bridge
+    over the head). Over the knuckle itself the roof is flat but KNUCKLE_GAP above the knuckle's top line."""
+    from manifold3d import CrossSection as CS
+    ay, az = AXIS_HEAD
+    yb = ay - HEAD_Z - 0.5
+    ridge = M.extrude(CS([[(-40, GABLE_A - 40), (0, GABLE_A), (40, GABLE_A - 40), (40, 60), (-40, 60)]]), yb - 60)
+    ridge = ridge.rotate([90, 0, 0]).translate([0, yb, 0])          # XZ profile extruded along -Y from y = yb
+    head = head - ridge
+    sw = None
+    for a in range(0, 95, 5):                 # the roof must clear the head while it swings out of the pocket
+        hv = rotx(head, ay, az, a) ^ box(-40, 40, 0, yb + 0.6, -40, 60)
+        sw = hv if sw is None else sw + hv
+    sil = sw.rotate([-90, 0, 0]).project()    # silhouette in the XZ plane (y of the section = z)
+    pts = []
+    for poly in sil.to_polygons():
+        q = np.asarray(poly)
+        for i in range(len(q)):
+            a_, b_ = q[i], q[(i + 1) % len(q)]
+            n = max(2, int(np.hypot(*(b_ - a_)) / 0.05))
+            pts.append(a_ + (b_ - a_) * np.linspace(0, 1, n)[:, None])
+    pts = np.vstack(pts)
+    zsign = 1.0 if pts[:, 1].max() > 5 else -1.0
+    v = np.c_[pts[:, 0], np.zeros(len(pts)), zsign * pts[:, 1]]
+    hx = HEAD_W / 2 + 0.35
+    xs = np.arange(-hx, hx + 0.001, 0.05)
+    hmax = np.full(len(xs), -1.0)
+    for i, x in enumerate(xs):
+        sel = v[np.abs(v[:, 0] - x) < 0.03]
+        if len(sel):
+            hmax[i] = sel[:, 2].max()
+    roof = np.array([max(8.0, (hmax + ROOF_GAP - np.abs(xs - x)).max()) for x in xs])
+    prof = [(xs[0], -1.0)] + list(zip(xs.tolist(), roof.tolist())) + [(xs[-1], -1.0)]
+    pocket = M.extrude(CS([prof]) if CS([prof]).area() > 0 else CS([prof[::-1]]), yb - (T_Y1 - 38)).rotate([90, 0, 0]).translate([0, yb, 0])
+    knuck = box(-hx, hx, yb - 0.01, T_Y1 + 1, -1, az + HEAD_Z + KNUCKLE_GAP)
+    global ROOF_APEX
+    ROOF_APEX = float(roof.max())
+    return head, torso - pocket - knuck
+
+
+ROOF_APEX = None
+JMETA = {}        # knuckle metadata per joint (R, parent_dir, mid_frac), filled by build()
+
+# Click detents (print-pose joint angles). A spherical bump on a flexure tab on the tongue's -X face rides on the
+# prong face with DELTA mm interference and drops into notches (bump + clearance) at these angles.
+DETENTS = {"head": (0, 180), "sh": (-90, 0, 90), "el": (-90, -45, 0), "hip": (-30, 0, 30), "kn": (0, 45, 90)}
+DELTA = 0.20      # bump interference on the flat prong face (mm); the tab flexes, see detents()
+RB = 0.8          # bump sphere radius
+
+
+def detents(parts, joints, c):
+    """Add click detents to every knuckle joint listed in DETENTS.
+    Tongue side (child): a U-slot frees a 1.0 mm flexure tab (root at its low-Z end, printable upright) carrying a
+    spherical bump that sticks DELTA mm past the gap into the prong; prong side (parent): notches = bump sphere grown by
+    c, placed at each detent angle. Printed pose = angle 0 (or 0 for the head) is a detent, so the printed gap stays c.
+    Physics estimate (class D, untested): PLA E~3.5 GPa, tab 3 x 1.0 mm, bump ~6 mm from the root, DELTA 0.2 ->
+    ~2.5 N normal force, ~10-15 N*mm click torque per joint vs ~8 N*mm gravity torque of the torso at the hips.
+    Returns (parts_full, parts_nobump, info). Sweeps use parts_nobump (the bump interference is designed);
+    check_detents() verifies the full geometry."""
+    nob, bumps, info = dict(parts), {}, {}
+    for name, pa, ch, y, z, x0, x1, rng in joints:
+        key = name.split("_")[0]
+        if key not in DETENTS or name not in JMETA:
+            continue
+        m = JMETA[name]
+        R = m["R"]
+        W = x1 - x0
+        ga = c + 0.1
+        Lm = W * m["mid_frac"]
+        Lo = (W - Lm - 2 * ga) / 2
+        xl = x0 + Lo + ga                  # tongue -X face; the prong face is at xl - ga
+        d, half, zr, zb = (4.4, 1.2, 3.0, 2.0) if name == "head" else (5.5, 1.5, 3.5, 2.5)
+        t, sl = 1.0, 0.5                   # tab thickness, slot width
+        yb = None
+        for sgn in (1, -1):                # bump on the side of the axis where the child's tongue is
+            cand = box(xl + 0.2, xl + 1.2, y + sgn * d - 0.5, y + sgn * d + 0.5, z - 0.5, z + 0.5)
+            if (cand ^ parts[ch]).volume() > 0.99 * cand.volume():
+                yb = y + sgn * d
+                break
+        if yb is None:
+            continue
+        slot = box(xl - 0.15, xl + t + sl, yb - half - sl, yb + half + sl, z - zr, z + zr + sl) - \
+            box(xl - 0.3, xl + t, yb - half, yb + half, z - zr - 1, z + zr)
+        bc = (xl + RB - (ga + DELTA), yb, z + zb)
+        bump = M.sphere(RB, 40).translate(list(bc)) ^ box(xl - 2, xl + 0.01, yb - half, yb + half, z - zr, z + zr)
+        notch_cut = None
+        for a in DETENTS[key]:
+            if not (rng[0] <= a <= rng[1]):
+                continue
+            nt = rotx(M.sphere(RB + c, 40).translate(list(bc)), y, z, a) ^ box(x0 - 1, xl - ga + 0.001, y - R - 1, y + R + 1, z - R - 1, z + R + 1)
+            notch_cut = nt if notch_cut is None else notch_cut + nt
+        nob[ch] = nob[ch] - slot
+        bumps[ch] = bump if ch not in bumps else bumps[ch] + bump
+        if notch_cut is not None:
+            nob[pa] = nob[pa] - notch_cut
+        info[name] = {"angles": [a for a in DETENTS[key] if rng[0] <= a <= rng[1]], "bump_xyz": [round(v, 2) for v in bc], "_bump": bump}
+    full = {k: (v + bumps[k] if k in bumps else v) for k, v in nob.items()}
+    return full, nob, info
+
+
+def check_detents(full, joints, info, c, step=5):
+    """For each detent joint: parent/child overlap must be 0 (and gap >= c - 0.02) at every detent angle, and only
+    the designed bump interference (<= 0.15 mm3) in between."""
+    rep, ok = {}, True
+    for name, pa, ch, y, z, x0, x1, rng in joints:
+        if name not in info:
+            continue
+        ang = sorted(set(list(range(rng[0], rng[1] + 1, step)) + info[name]["angles"]))
+        at_det, between = [], 0.0
+        for a in ang:
+            P = pose(full, joints, {name: a})
+            v = (P[pa] ^ P[ch]).volume()
+            if a in info[name]["angles"]:
+                bp = pose({**full, "_b": info[name]["_bump"]}, joints + [("_bj", ch, "_b", 0, 0, 0, 0, (0, 0))], {name: a})["_b"]
+                g = P[pa].min_gap(bp, 1.0)
+                at_det.append((a, round(v, 4), round(g, 3)))
+                ok &= v == 0.0 and g >= c - 0.02
+            else:
+                between = max(between, v)
+        ok &= between <= 0.15
+        rep[name] = {"at_detents": at_det, "max_click_interference_mm3": round(between, 4)}
+    return rep, bool(ok)
+
+
+def joint_radius(name):
+    """Knuckle radius of a joint (keep-out zones, rounding masks): head = HEAD_Z, wheels = tyre radius, limbs = 9."""
+    if name == "head":
+        return HEAD_Z
+    if name.startswith("wheel"):
+        import shell_t01
+        return shell_t01.WR
+    return 9.0
 
 
 def subtree(joints, root):
@@ -195,6 +336,7 @@ def pose(parts, joints, angles):
     axes = {j[0]: (j[3], j[4]) for j in joints}
     order = ["head", "sh_L", "sh_R", "el_L", "el_R", "hip_L", "hip_R", "kn_L", "kn_R"]
     jd = {j[0]: j for j in joints}
+    order = [o for o in order if o in jd] + [j[0] for j in joints if j[0] not in order]
     cur_axes = dict(axes)
     for jn in order:
         a = angles.get(jn, 0)
