@@ -317,7 +317,8 @@ def joint_radius(name):
     if name == "head":
         return HEAD_Z
     if name.startswith("wheel"):
-        return 12.0
+        import shell_t01
+        return shell_t01.WR
     return 9.0
 
 

@@ -42,7 +42,8 @@ def teardrop_x(r, x0, x1, y, z):
     return S.teardrop_x(r, x0, x1, y, z)
 
 
-WHEEL_RP, WHEEL_RC, WHEEL_TC = 1.8, 3.0, 1.0      # axle pin radius, hub-cap radius, hub-cap thickness
+WHEEL_RP, WHEEL_RC, WHEEL_TC = 1.8, 3.0, 1.0
+WR = 13.5          # tyre radius = axle height (bottom on the bed); pass 9: 12 -> 13.5 (critic: off-road wheels)      # axle pin radius, hub-cap radius, hub-cap thickness
 
 
 def spin_wheel(xo, side, W, y, z, r, c):
@@ -69,9 +70,14 @@ def spin_wheel(xo, side, W, y, z, r, c):
         sp = box(*X(xb - 0.8 - 0.01, xb - 0.35), -0.8, 0.8, hub_r - 0.5, rim_r + 0.2).rotate([a, 0, 0]).translate([0, y, z])
         tyre = tyre + sp
     tyre = tyre + cylx(*X(xb - 0.8 - 0.01, xb - 0.35), y, z, hub_r, 48)             # hub ring
-    for k in range(18):                                                              # tread grooves
-        g = box(*X(xa - 0.2, xb + 0.2), -0.35, 0.35, r - 0.45, r + 0.5).rotate([20 * k + 10, 0, 0]).translate([0, y, z])
-        tyre = tyre - g
+    n_lug = 16                                                                       # off-road lugs: staggered
+    for k in range(n_lug):                                                           # half-width grooves
+        a = 360.0 * k / n_lug + 360.0 / n_lug / 2
+        mid = (xa + xb) / 2
+        g1 = box(*X(xa - 0.2, mid + 0.4), -0.55, 0.55, r - 0.9, r + 0.5).rotate([a, 0, 0]).translate([0, y, z])
+        g2 = box(*X(mid - 0.4, xb + 0.2), -0.55, 0.55, r - 0.9, r + 0.5).rotate([a + 180.0 / n_lug, 0, 0]).translate([0, y, z])
+        tyre = tyre - g1 - g2
+    tyre = tyre - (cylx(*X((xa + xb) / 2 - 0.3, (xa + xb) / 2 + 0.3), y, z, r + 1, 72) - cylx(*X(xa, xb), y, z, r - 0.5, 72))   # centre rib groove
     # bore + hub-cap counterbore (teardrops point up: printable hole ceilings)
     tyre = tyre - teardrop_x(WHEEL_RP + c, *X(xa - 1, xb + 1), y, z)
     cb0 = xb - 0.35 - WHEEL_TC - c
@@ -111,7 +117,7 @@ def dress(parts, joints, c=None):
                       T0 + 3.9, ws0 - 0.9, hood_z + 0.5, roof_z - 1.5))
     ay, az = S.AXIS_HEAD
     vx0, vx1, vy0, vy1, vz0, vz1 = S.VISOR                  # robot pose -> folded 180 about the head axis
-    ZONES.append(("head", "FRAME", -S.HEAD_W / 2 - 0.5, S.HEAD_W / 2 + 0.5, ay - 5.9, ay + S.HEAD_Z + 0.3, -1, 2 * S.HEAD_Z + 2))   # neck / hinge knuckle: dark
+    ZONES.append(("head", "STEEL", -S.HEAD_W / 2 - 0.5, S.HEAD_W / 2 + 0.5, ay - 5.9, ay + S.HEAD_Z + 0.3, -1, 2 * S.HEAD_Z + 2))   # neck / hinge knuckle: dark
     ZONES.append(("head", "EYE", vx0 - 0.2, vx1 + 0.2, 2 * ay - vy1 - 0.1, 2 * ay - vy0 + 0.1, 2 * az - vz1 - 0.1, 2 * az - vz0 + 0.1))
     # pass 6: raised gold hood stripes (chest stripes in robot mode) + side hood vents
     for sx in (-1, 1):
@@ -176,6 +182,10 @@ def dress(parts, joints, c=None):
     h = h - box(-6.0, 6.0, hy0 + 5.0, hy0 + 7.0, hz0 - 1, hz0 + 0.6)
     for x in (-3.0, 0.0, 3.0):
         h = h - box(x - 0.5, x + 0.5, hy0 + 1.5, hy0 + 3.5, hz0 - 1, hz0 + 0.6)
+    # ribbed hinge drum (vehicle: winch/skid drum under the grille; robot: neck): three 0.5 mm circumferential grooves
+    ay_, az_ = S.AXIS_HEAD
+    for gxx in (-6.0, 0.0, 6.0):
+        h = h - (cylx(gxx - 0.45, gxx + 0.45, ay_, az_, S.HEAD_Z + 1.0, 64) - cylx(gxx - 1, gxx + 1, ay_, az_, S.HEAD_Z - 0.5, 64))
     P["head"] = h
     # ---------------- arms: door panels on the outer faces (cab sides)
     for s, n in ((1, "R"), (-1, "L")):
@@ -257,15 +267,15 @@ def dress(parts, joints, c=None):
         xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
         xo = xb if s > 0 else xa
         for part, xo_, W, WY in ((f"upper_{n}", xo, 4.0, 111.0), (f"shin_{n}", (S.LEG_X[1] if s > 0 else -S.LEG_X[1]), 6.0, 24.0)):
-            ax, wh = spin_wheel(xo_, s, W, WY, 12.0, 12.0, c)
+            ax, wh = spin_wheel(xo_, s, W, WY, WR, WR, c)
             wn = ("wheel_F" if part.startswith("upper") else "wheel_B") + n
             axles[part] = ax
             wheel_parts[wn] = wh
             x0w, x1w = sorted((xo_ + s * c, xo_ + s * (c + W)))
-            WHEELS.append((wn, x0w, x1w, WY, 12.0, 12.0))
-            new_joints.append((wn, part, wn, WY, 12.0, x0w, x1w, (0, 60)))
+            WHEELS.append((wn, x0w, x1w, WY, WR, WR))
+            new_joints.append((wn, part, wn, WY, WR, x0w, x1w, (0, 60)))
             xc0, xc1 = sorted((xo_ + s * (W + c - 0.35 - WHEEL_TC - 0.05), xo_ + s * (W + c - 0.3)))
-            ZONES.append((part, "CHROME", xc0, xc1, WY - WHEEL_RC - 0.1, WY + WHEEL_RC + 0.1, 12.0 - WHEEL_RC - 0.1, 12.0 + WHEEL_RC + 0.1))
+            ZONES.append((part, "CHROME", xc0, xc1, WY - WHEEL_RC - 0.1, WY + WHEEL_RC + 0.1, WR - WHEEL_RC - 0.1, WR + WHEEL_RC + 0.1))
     WHEEL_JOINTS[:] = new_joints
     # additions may never enter a joint keep-out zone; nothing below the bed; drop zero-volume slivers
     for k in P:

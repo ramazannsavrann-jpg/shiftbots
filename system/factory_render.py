@@ -13,7 +13,7 @@ PART_MAT = {"torso": "PAINT", "head": "ACCENT", "upper": "PAINT", "fore": "PAINT
 U = 0.01          # mm -> Blender units
 
 
-MATS = ["BASE", "RUBBER", "CHROME", "GLASS", "LED", "FRAME", "TAIL", "EYE", "ACCENT"]
+MATS = ["BASE", "RUBBER", "CHROME", "GLASS", "LED", "FRAME", "TAIL", "EYE", "ACCENT", "STEEL"]
 
 
 def tri_classes(mesh, part, wheels, zones=()):
@@ -86,8 +86,10 @@ def build_scene(P, classes, standing, scheme, res, spp, yaw=None, cam_k=None, le
 
 
 STEP_POSES = [("1_vehicle", {}, False), ("2_head", {"head": 180}, False),
-              ("3_limbs", {"head": 180, "sh_L": -60, "sh_R": -60, "kn_L": 45, "kn_R": 45}, False),
+              ("3_limbs", {"head": 180, "sh_L": -35, "sh_R": -35, "el_L": -30, "el_R": -30, "kn_L": 30, "kn_R": 30}, False),
               ("4_robot", {"head": 180}, True)]
+HERO_POSE = {"head": 180, "sh_L": -25, "el_L": -45, "sh_R": 15, "el_R": -20}   # arms out of the body line, fists visible
+STEP_CAM = (1.05, -1.25, 0.95, 0.12)
 
 
 def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("red", "blue", "olive", "white", "black")):
@@ -104,7 +106,8 @@ def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("
     classes = {n: tri_classes(m.to_mesh(), n, wheels, zones) for n, m in parts.items()}
     out = os.path.join(HERE, "out", "factory", name, "set")
     os.makedirs(out, exist_ok=True)
-    robot = S.pose(parts, joints, F.POSES["robot_stand"])
+    robot = S.pose(parts, joints, HERO_POSE)
+    stand = S.pose(parts, joints, F.POSES["robot_stand"])
     veh = S.pose(parts, joints, {})
     files = {}
 
@@ -116,25 +119,35 @@ def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("
         files[key] = f
 
     shot("robot_hero", robot, True, schemes[0], (res, res), spp, yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
-    shot("vehicle_hero", veh, False, schemes[0], (res, int(res * 0.7)), spp, yaw=200, cam_k=(1.1, -1.3, 0.62, 0.06))
-    shot("vehicle_rear", veh, False, schemes[0], (res, int(res * 0.7)), spp, yaw=20, cam_k=(1.1, -1.3, 0.7, 0.06))
+    shot("vehicle_hero", veh, False, schemes[0], (res, int(res * 0.7)), spp, yaw=200, cam_k=(1.25, -1.5, 0.45, 0.06))
     sr = max(600, res // 2)
     for key, ang, standing in STEP_POSES:
         P = S.pose(parts, joints, ang)
         shot("step_" + key, P, standing, schemes[0], (sr, sr), max(32, spp // 3), yaw=(-18 if standing else 205),
-             cam_k=((0.55, -2.55, 0.42, 0.5) if standing else (0.85, -1.1, 0.75, 0.1)))
+             cam_k=((0.6, -2.35, 0.42, 0.47) if standing else STEP_CAM))
     for sc in schemes:
-        shot("color_" + sc, robot, True, sc, (sr, sr), max(32, spp // 3), yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
+        shot("color_" + sc, stand, True, sc, (sr, sr), max(32, spp // 3), yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
     # contact sheets
-    def sheet(keys, cols, fname, label_h=0):
-        ims = [Image.open(files[k]) for k in keys]
+    def sheet(keys, cols, fname, numbers=False):
+        from PIL import ImageDraw, ImageFont
+        ims = [Image.open(files[k]).convert("RGB") for k in keys]
         w, h = ims[0].size
         rows = (len(ims) + cols - 1) // cols
         S_ = Image.new("RGB", (w * cols, h * rows), (24, 26, 30))
+        try:
+            font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", max(18, w // 12))
+        except OSError:
+            font = ImageFont.load_default()
         for i, im in enumerate(ims):
-            S_.paste(im.resize((w, h)), ((i % cols) * w, (i // cols) * h))
+            im = im.resize((w, h))
+            if numbers:
+                d = ImageDraw.Draw(im)
+                r = max(16, w // 14)
+                d.ellipse([w // 28, w // 28, w // 28 + 2 * r, w // 28 + 2 * r], fill=(150, 10, 20))
+                d.text((w // 28 + r, w // 28 + r), str(i + 1), fill=(255, 215, 120), font=font, anchor="mm")
+            S_.paste(im, ((i % cols) * w, (i // cols) * h))
         p = os.path.join(out, fname); S_.save(p, quality=92); files[fname] = p
-    sheet(["step_" + k for k, _, _ in STEP_POSES], 4, f"{name}_steps.jpg")
+    sheet(["step_" + k for k, _, _ in STEP_POSES], 4, f"{name}_steps.jpg", numbers=True)
     sheet(["color_" + sc for sc in schemes], len(schemes), f"{name}_colors.jpg")
     return files
 
