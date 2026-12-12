@@ -44,8 +44,8 @@ def palette(scheme="red"):
     return dict(
         PAINT=mat("paint", paint, 0.0, 0.32, coat=1.0, vary=0.05),
         ACCENT=mat("accent", accent, acc_metal, 0.28 if acc_metal else 0.35, coat=0.0 if acc_metal else 0.6),
-        FRAME=mat("frame", (0.035, 0.037, 0.042), 0.0, 0.45, vary=0.1),        # dark painted steel
-        STEEL=mat("steel", (0.30, 0.31, 0.33), 1.0, 0.35, vary=0.08),      # dark gunmetal
+        FRAME=mat("frame", (0.07, 0.075, 0.085), 0.55, 0.38, vary=0.1),        # dark gunmetal (pass 9c: was flat black)
+        STEEL=mat("steel", (0.55, 0.56, 0.6), 1.0, 0.3, vary=0.08),        # gunmetal
         CHROME=mat("chrome", (0.95, 0.95, 0.96), 1.0, 0.06, vary=0.02),
         RUBBER=mat("rubber", (0.022, 0.022, 0.022), 0.0, 0.82, vary=0.06),
         GLASS=mat("glass", (0.02, 0.035, 0.05), 0.0, 0.03, vary=0.0, coat=0.0),

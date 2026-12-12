@@ -105,6 +105,13 @@ def dress(parts, joints, c=None):
     t = t - box(-TW / 2 - 1, TW / 2 + 1, ws1, T1 + 5, hood_z, 40)
     # hood power-bulge + panel line (head is hidden underneath now)
     t = t + box(-7, 7, ws1 + 2, T1 - 3, hood_z - 0.01, hood_z + 1.2)
+    # pass 9c: ShiftBots chest emblem on the bulge - raised gold chevron badge (robot chest / vehicle hood badge)
+    from manifold3d import CrossSection as CS_
+    ey = (ws1 + 2 + T1 - 3) / 2 + 2.0
+    badge = CS_([[(-5.2, 3.2), (0.0, -3.6), (5.2, 3.2), (3.4, 3.2), (0.0, -1.2), (-3.4, 3.2)]])
+    badge = M.extrude(badge, 0.7).translate([0, ey, hood_z + 1.19])
+    t = t + badge
+    ZONES.append(("torso", "ACCENT", -5.4, 5.4, ey - 3.8, ey + 3.4, hood_z + 1.25, hood_z + 2.1))
     t = t - box(-TW / 2 + 3, TW / 2 - 3, T1 - 2.0, T1 - 1.4, hood_z - 0.6, hood_z + 2)
     # raked windshield: wedge from roof (y=ws0) down to hood (y=ws1)
     wedge = M.hull(box(-TW / 2 - 1, TW / 2 + 1, ws0, ws0 + 0.01, roof_z, 40) + box(-TW / 2 - 1, TW / 2 + 1, ws1, ws1 + 0.01, hood_z, 40)
@@ -198,7 +205,8 @@ def dress(parts, joints, c=None):
             ring = box(min(xo, xo - s * 0.6), max(xo, xo - s * 0.6), y0, y1, 2.0, 16.0) - box(min(xo, xo - s * 0.7), max(xo, xo - s * 0.7), y0 + 0.6, y1 - 0.6, 2.6, 15.4)
             m = m - ring
             if part.startswith("fore"):
-                ZONES.append((part, "FRAME", bb[0] - 0.1, bb[3] + 0.1, S.T_Y0 - 19.5, S.T_Y0 - 9.6, 2.5, 14.5))   # dark fists
+                ZONES.append((part, "STEEL", bb[0] - 0.1, bb[3] + 0.1, S.T_Y0 - 19.5, S.T_Y0 - 9.6, 2.5, 14.5))   # gunmetal fists
+                ZONES.append((part, "ACCENT", bb[0] - 0.1, bb[3] + 0.1, S.T_Y0 - 19.5, S.T_Y0 - 9.6, 13.2, 14.6))  # gold knuckle guard
             if part.startswith("upper"):
                 m = m + box(min(xo, xo + s * 0.6), max(xo, xo + s * 0.6), y0 + 4, y0 + 8, 11.0, 12.2)
             P[part] = m
@@ -248,6 +256,9 @@ def dress(parts, joints, c=None):
                      box(min(xin, xout), max(xin, xout), pad_y0, pad_y0 + 1.6, 1.6, 18.7))
         pad = pad - box(min(xin, xout) - 1, max(xin, xout) + 1, pad_y0 + 2.4, pad_y0 + 2.9, 17.4, 30)   # panel line
         t = t + pad
+        # tie the pad into the torso body (inside |x| <= TW/2, clear of the arm sweep): at c >= 0.35 the pad starts
+        # in front of the torso face and was a separate floating body (found by the factory 2026-12-12)
+        t = t + box(min(sx * (TW / 2 - 4.0), sx * TW / 2), max(sx * (TW / 2 - 4.0), sx * TW / 2), T1 - 1.0, pad_y0 + 1.0, 0.8, 19.5)
         # chest / roof edge chamfers along Y (vehicle: rounded body sides)
         xe = sx * TW / 2
         for (y0_, y1_, ztop) in ((T0 - 1, ws0, roof_z), (ws1, T1 + 1, hood_z)):

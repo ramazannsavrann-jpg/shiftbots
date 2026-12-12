@@ -85,11 +85,13 @@ def build_scene(P, classes, standing, scheme, res, spp, yaw=None, cam_k=None, le
     return cam
 
 
-STEP_POSES = [("1_vehicle", {}, False), ("2_head", {"head": 180}, False),
-              ("3_limbs", {"head": 180, "sh_L": -35, "sh_R": -35, "el_L": -30, "el_R": -30, "kn_L": 30, "kn_R": 30}, False),
-              ("4_robot", {"head": 180}, True)]
-HERO_POSE = {"head": 180, "sh_L": -25, "el_L": -45, "sh_R": 15, "el_R": -20}   # arms out of the body line, fists visible
-STEP_CAM = (1.05, -1.25, 0.95, 0.12)
+STEP_POSES = [("1_vehicle", {}, False, "Truck"), ("2_head", {"head": 180}, False, "Flip the head out"),
+              ("3_arms", {"head": 180, "sh_L": -35, "sh_R": -35, "el_L": -30, "el_R": -30}, False, "Swing the arms"),
+              ("4_legs", {"head": 180, "hip_L": -20, "hip_R": -20, "kn_L": 45, "kn_R": 45}, False, "Bend the legs"),
+              ("5_robot", {"head": 180}, True, "Stand it up")]
+HERO_POSE = {"head": 180, "sh_L": -25, "el_L": -45, "sh_R": 20, "el_R": -15}   # asymmetric arms, fists visible
+STEP_CAM = (1.0, -1.45, 0.5, 0.1)
+STAND_CAM = (0.75, -2.3, 0.55, 0.47)
 
 
 def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("red", "blue", "olive", "white", "black")):
@@ -118,17 +120,17 @@ def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("
         bpy.ops.render.render(write_still=True)
         files[key] = f
 
-    shot("robot_hero", robot, True, schemes[0], (res, res), spp, yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
+    shot("robot_hero", robot, True, schemes[0], (res, res), spp, yaw=-25, cam_k=(0.6, -2.35, 0.42, 0.47))
     shot("vehicle_hero", veh, False, schemes[0], (res, int(res * 0.7)), spp, yaw=200, cam_k=(1.25, -1.5, 0.45, 0.06))
     sr = max(600, res // 2)
-    for key, ang, standing in STEP_POSES:
+    for key, ang, standing, _ in STEP_POSES:
         P = S.pose(parts, joints, ang)
-        shot("step_" + key, P, standing, schemes[0], (sr, sr), max(32, spp // 3), yaw=(-18 if standing else 205),
-             cam_k=((0.6, -2.35, 0.42, 0.47) if standing else STEP_CAM))
+        shot("step_" + key, P, standing, schemes[0], (sr, sr), max(32, spp // 3), yaw=(-25 if standing else 205),
+             cam_k=(STAND_CAM if standing else STEP_CAM))
     for sc in schemes:
         shot("color_" + sc, stand, True, sc, (sr, sr), max(32, spp // 3), yaw=-18, cam_k=(0.6, -2.35, 0.42, 0.47))
     # contact sheets
-    def sheet(keys, cols, fname, numbers=False):
+    def sheet(keys, cols, fname, numbers=False, captions=None):
         from PIL import ImageDraw, ImageFont
         ims = [Image.open(files[k]).convert("RGB") for k in keys]
         w, h = ims[0].size
@@ -145,9 +147,14 @@ def render_set(family, name, scale=1.0, clear=0.30, res=1400, spp=96, schemes=("
                 r = max(16, w // 14)
                 d.ellipse([w // 28, w // 28, w // 28 + 2 * r, w // 28 + 2 * r], fill=(150, 10, 20))
                 d.text((w // 28 + r, w // 28 + r), str(i + 1), fill=(255, 215, 120), font=font, anchor="mm")
+                if captions:
+                    f2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", max(14, w // 18)) if hasattr(font, "path") else font
+                    d.rectangle([0, h - h // 9, w, h], fill=(20, 22, 26))
+                    d.text((w // 2, h - h // 18), captions[i], fill=(240, 240, 240), font=f2, anchor="mm")
             S_.paste(im, ((i % cols) * w, (i // cols) * h))
         p = os.path.join(out, fname); S_.save(p, quality=92); files[fname] = p
-    sheet(["step_" + k for k, _, _ in STEP_POSES], 4, f"{name}_steps.jpg", numbers=True)
+    sheet(["step_" + k for k, _, _, _ in STEP_POSES], len(STEP_POSES), f"{name}_steps.jpg", numbers=True,
+          captions=[c for _, _, _, c in STEP_POSES])
     sheet(["color_" + sc for sc in schemes], len(schemes), f"{name}_colors.jpg")
     return files
 

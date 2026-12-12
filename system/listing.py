@@ -13,7 +13,7 @@ FAMILY_TEXT = {
         "hook": "An original transforming robot that prints as ONE piece in pickup-truck mode - no supports, no assembly, "
                 "no glue. Flip the head out, swing the arms and legs, stand it up: a 15 cm robot with clicking joints.",
         "tags": ["transforming robot", "print in place", "pickup truck", "robot toy", "articulated", "no supports",
-                 "mech", "vehicle robot", "fidget toy", "transformer toy", "shiftbots", "one piece print"],
+                 "mech", "vehicle robot", "fidget toy", "car robot", "shiftbots", "one piece print"],
     },
 }
 
@@ -30,7 +30,7 @@ def write(name, family="pickup"):
     joints = [k for k in b["joint_sweeps"] if not k.startswith("wheel")]
     wheels = [k for k in b["joint_sweeps"] if k.startswith("wheel")]
     clear_list = ", ".join(f"{int(k[1:]) / 100:.2f} mm" for k in tags)
-    robot_h = round(sy + 30)        # head stands ~30 mm above the torso top in robot mode (T-01 geometry)
+    robot_h = round(b["stability"].get("robot_height_mm", sy + 30))
     lines = [
         f"# {t['title'].format(N=name.upper())}", "",
         t["hook"], "",

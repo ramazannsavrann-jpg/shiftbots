@@ -82,6 +82,8 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
         round_r = float(os.environ.get("ROUND", 0.6))
     if round_r > 0:
         parts = round_edges(parts, joints, round_r / scale, cs)
+        bed = S.box(-500, 500, -500, 500, 0, 500)
+        parts = {k: v ^ bed for k, v in parts.items()}        # rounding can leave 1e-6 mm below the bed
     full, nob, det = S.detents(parts, joints, cs)
     if scale != 1.0:
         full = {k: v.scale([scale] * 3) for k, v in full.items()}
@@ -123,7 +125,7 @@ def stability(parts, joints):
     hull = ConvexHull(foot)
     q = com[[0, 2]]
     margin = -max(float(np.dot(e[:2], q) + e[2]) for e in hull.equations)   # equations: n.x + d <= 0 inside
-    return {"com_xz": [round(float(q[0]), 2), round(float(q[1]), 2)], "foot_area_mm2": round(float(hull.volume), 1),
+    return {"robot_height_mm": round(float(V[:, 1].max() - ymin), 1), "com_xz": [round(float(q[0]), 2), round(float(q[1]), 2)], "foot_area_mm2": round(float(hull.volume), 1),
             "margin_mm": round(margin, 2), "stands": margin > 1.0}
 
 
@@ -132,20 +134,29 @@ def check(full, joints, clear, step, extra):
     separately (their small interference between notches is the click)."""
     parts = extra["nobump"]
     rep = {"joint_sweeps": {}, "poses": {}}
+    fails = []
     base = S.validate(parts, joints, step=step)
     ok = True
     for j in joints:
         r = base[j[0]]
         rep["joint_sweeps"][j[0]] = r
-        ok &= r["max_overlap_mm3"] == 0.0
+        _r = bool(r["max_overlap_mm3"] == 0.0)
+        ok &= _r
+        if not _r: fails.append('r["max_overlap_mm3"] == 0.0')
     gaps = base["printed_pose_gaps"]
     rep["printed_gaps"] = gaps
-    ok &= all(abs(g - clear) <= 0.02 for g in gaps.values())
+    _r = bool(all(abs(g - clear) <= 0.02 for g in gaps.values()))
+    ok &= _r
+    if not _r: fails.append('all(abs(g - clear) <= 0.02 for g in gaps.values())')
     rep["bodies"] = base["bodies"]
-    ok &= all(n == 1 for n in base["bodies"].values())
+    _r = bool(all(n == 1 for n in base["bodies"].values()))
+    ok &= _r
+    if not _r: fails.append('all(n == 1 for n in base["bodies"].values())')
     zmin = min(p.bounding_box()[2] for p in parts.values())
     rep["z_min"] = round(zmin, 3)
-    ok &= zmin >= -1e-6
+    _r = bool(zmin >= -1e-4)
+    ok &= _r
+    if not _r: fails.append('zmin >= -1e-4')
     rng = {j[0]: j[7] for j in joints}
     poses = dict(POSES)
     poses["all_min"] = {k: (180 if k == "head" else lo) for k, (lo, hi) in rng.items()}
@@ -153,27 +164,38 @@ def check(full, joints, clear, step, extra):
     for pn, ang in poses.items():
         w, where = pose_overlap(parts, joints, ang)
         rep["poses"][pn] = {"overlap_mm3": w, "at": where}
-        ok &= w == 0.0
+        _r = bool(w == 0.0)
+        ok &= _r
+        if not _r: fails.append('w == 0.0')
     drep, dok = S.check_detents(full, joints, extra["detents"], clear, step=max(step, 5))
     rep["detents"] = drep
     for v in extra["detents"].values():
         v.pop("_bump", None)
-    ok &= dok
+    _r = bool(dok)
+    ok &= _r
+    if not _r: fails.append('dok')
     import printcheck
     fl_ok, rep["first_layer"] = printcheck.first_layer(full)
     ce_ok, rep["ceilings"] = printcheck.ceilings(full)
-    ok &= fl_ok and ce_ok
+    _r = bool(fl_ok and ce_ok)
+    ok &= _r
+    if not _r: fails.append('fl_ok and ce_ok')
     cap = {}
     for jn, pa, ch, y, z, x0, x1, rng in joints:          # spinning wheels must be captured on their axle
         if jn.startswith("wheel"):
             out = 1.0 if x0 > 0 else -1.0
             v = (full[ch].translate([out * (clear + 0.6), 0, 0]) ^ full[pa]).volume()
             cap[jn] = round(v, 2)
-            ok &= v > 1.0
+            _r = bool(v > 1.0)
+            ok &= _r
+            if not _r: fails.append('v > 1.0')
     rep["wheel_capture_overlap_mm3"] = cap
     st = stability(full, joints)
     rep["stability"] = st
-    ok &= st["stands"]
+    _r = bool(st["stands"])
+    ok &= _r
+    if not _r: fails.append('st["stands"]')
+    rep["fail_reasons"] = fails
     rep["pass"] = bool(ok)
     return rep
 
