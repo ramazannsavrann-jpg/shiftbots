@@ -331,3 +331,12 @@ Yeni (hepsi kanıt C = simülasyon; fiziksel baskı yok):
 - Ders: düz yüzlerde köşe noktası seyrek → yükseklik profili için silüeti (project) sıkça örnekle.
 Açık kalanlar: aile modelleri (spor araba, tank, jet, iş makinesi) iskelet oranlarıyla hazır ama kabukları yok;
 fiziksel test baskısı (menteşe kartı + T-01) sahipte; Cults3D yüklemesi sahibin görsel onayıyla.
+- Eleştirmen turları (bağımsız ajan, design-critic ölçütü): 1. tur 5–6, 2. tur 6–7, 3. tur siluet 6, detay 6, malzeme 7,
+  okunurluk 6, özgünlük 5, kompozisyon 7 → FAIL (geçme şartı hepsi ≥ 8). Boya/kamera ile varılabilecek tavan bu.
+  Kalan sorunlar YAPISAL (iskelet düzeyi): (1) robot oranları — kabin gövde büyük, kollar kısa blok, kafa küçük ve
+  arkada; (2) araç — gövdeye gömülü çamurluk yok, kasa açık/iki yarım, kafa menteşesi ön tampon "silindiri" gibi;
+  (3) bel/diz menteşe yığınları robotta açıkta. ÖNERİ (T-01 v2 iskeleti): kafa göğüs içine dikey cebe (menteşe öne
+  değil yukarı), kollar 2 parça + omuz ekseni daha dışarı (ARM_IN↑), bacaklar araç genişliğinde (LEG_X 3.5..30) ve
+  kasa kapağı bacak üstünde tek plaka, çamurluk kemerleri gövdede (tekerlek gövde yanına gömülü). Bu yeni bir aile
+  oranı + yeni dress() demek; fabrika kontrolleri aynen kullanılır.
+- Bu yüzden Cults3D'ye yükleme ÖNERİLMEDİ (karar sahibin): mekanik dosyalar hazır ve doğrulanmış (kanıt C).
