@@ -82,7 +82,7 @@ def build_scene(P, classes, standing, scheme, res, spp):
 
 def render(family, name, scale=1.0, clear=0.30, res=900, spp=64, scheme="red"):
     import bpy
-    parts, joints = F.make(family, scale, clear)
+    parts, joints, _ = F.make(family, scale, clear)
     wheels, zones = [], []
     if family == "pickup":
         import shell_t01

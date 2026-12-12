@@ -19,6 +19,7 @@ from skeleton import box, rotx
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEG = 48
 ZONES = []    # (part, material, x0, x1, y0, y1, z0, z1) print pose; triangles whose centroid is inside get that paint
+WHEEL_JOINTS = []   # spin joints added by dress(): (name, parent, child, y, z, x0, x1, range)
 WHEELS = []   # (part, x0, x1, y, z, r) in the print pose, filled by dress(); used by the renderer for tyre paint
 
 
@@ -37,29 +38,54 @@ def keepout(joints, R_of, c=None):
     return ko
 
 
-def wheel(xa, xb, y, z, r, rim=0.62):
-    """Wheel on the X axis spanning xa..xb (outer face at xb if xb>xa side). Tyre + recessed rim + 5 spokes + hub."""
-    w = xb - xa
-    t = cylx(xa, xb, y, z, r, 64)
-    t = t - cylx(xb - 0.8, xb + 0.1, y, z, r * rim, 48) if xb > 0 else t - cylx(xa - 0.1, xa + 0.8, y, z, r * rim, 48)
-    face = xb - 0.8 if xb > 0 else xa + 0.8
-    hub = cylx(min(face, face + (0.6 if xb > 0 else -0.6)), max(face, face + (0.6 if xb > 0 else -0.6)), y, z, r * 0.18, 24)
-    t = t + hub
-    for k in range(5):
-        a = math.radians(72 * k + 18)
-        sp = box(min(face, face + (0.5 if xb > 0 else -0.5)), max(face, face + (0.5 if xb > 0 else -0.5)), -0.7, 0.7, 0, r * rim - 0.2)
-        sp = sp.rotate([math.degrees(a), 0, 0]).translate([0, y, z])
-        t = t + sp
-    # tread grooves
-    for k in range(18):
-        g = box(xa - 0.1, xb + 0.1, -0.35, 0.35, r - 0.5, r + 0.5).rotate([20 * k, 0, 0]).translate([0, y, z])
-        t = t - g
-    return t
+def teardrop_x(r, x0, x1, y, z):
+    return S.teardrop_x(r, x0, x1, y, z)
+
+
+WHEEL_RP, WHEEL_RC, WHEEL_TC = 1.8, 3.0, 1.0      # axle pin radius, hub-cap radius, hub-cap thickness
+
+
+def spin_wheel(xo, side, W, y, z, r, c):
+    """Print-in-place spinning wheel on the outer face x = xo of a part (side = +1 right / -1 left).
+    Returns (axle, wheel): axle (pin + hub cap) belongs to the parent part, the wheel is its own body that spins
+    on it with clearance c everywhere (bore and counterbore are teardrops, so no hole ceiling needs a bridge).
+    The tyre's inner bottom edge is chamfered so the first layers stay >= 1 mm from the parent (elephant's foot)."""
+    def X(a, b):                     # local x (0 = parent face, + = outward) -> world interval
+        return (xo + a, xo + b) if side > 0 else (xo - b, xo - a)
+    xa, xb = c, c + W                # wheel occupies local [c, c+W]
+    tyre = cylx(*X(xa, xb), y, z, r, 72)
+    ch = 0.7                         # tyre edge chamfers (outer edges, both sides)
+    for e in (xa, xb):
+        a0, a1 = (e - 0.01, e + ch) if e == xa else (e - ch, e + 0.01)
+        cone = M.cylinder(ch + 0.01, r - ch if e == xa else r, r if e == xa else r - ch, 72)
+        cone = cone.rotate([0, 90, 0]).translate([0, y, z])
+        cone = cone.translate([X(a0, a1)[0], 0, 0]) if side > 0 else cone.mirror([1, 0, 0]).translate([X(a0, a1)[1], 0, 0])
+        tyre = (tyre - cylx(*X(a0, a1), y, z, r + 1, 72)) + (cone ^ cylx(*X(a0, a1), y, z, r + 1, 72))
+    rim_r = r * 0.62
+    tyre = tyre - cylx(*X(xb - 0.8, xb + 0.2), y, z, rim_r, 64)                    # rim recess
+    hub_r = WHEEL_RC + c + 0.9
+    for k in range(5):                                                               # 5 spokes
+        a = 72 * k + 18
+        sp = box(*X(xb - 0.8 - 0.01, xb - 0.35), -0.8, 0.8, hub_r - 0.5, rim_r + 0.2).rotate([a, 0, 0]).translate([0, y, z])
+        tyre = tyre + sp
+    tyre = tyre + cylx(*X(xb - 0.8 - 0.01, xb - 0.35), y, z, hub_r, 48)             # hub ring
+    for k in range(18):                                                              # tread grooves
+        g = box(*X(xa - 0.2, xb + 0.2), -0.35, 0.35, r - 0.45, r + 0.5).rotate([20 * k + 10, 0, 0]).translate([0, y, z])
+        tyre = tyre - g
+    # bore + hub-cap counterbore (teardrops point up: printable hole ceilings)
+    tyre = tyre - teardrop_x(WHEEL_RP + c, *X(xa - 1, xb + 1), y, z)
+    cb0 = xb - 0.35 - WHEEL_TC - c
+    tyre = tyre - teardrop_x(WHEEL_RC + c, *X(cb0, xb + 1), y, z)
+    # elephant's-foot relief: chamfer the inner bottom edge of the tyre
+    relief = M.hull(box(*X(xa - 0.5, xa + 0.9), y - 8, y + 8, -1, -0.99) + box(*X(xa - 0.5, xa - 0.49), y - 8, y + 8, -1, 1.4))
+    tyre = tyre - relief
+    axle = cylx(*X(-0.6, cb0 + c + 0.01), y, z, WHEEL_RP, 40) + cylx(*X(cb0 + c, xb - 0.35), y, z, WHEEL_RC, 48)
+    return axle, tyre
 
 
 def dress(parts, joints, c=None):
     c = S.C if c is None else c
-    R_of = {j[0]: (S.HEAD_Z if j[0] == "head" else 9.0) for j in joints}
+    R_of = {j[0]: S.joint_radius(j[0]) for j in joints}
     ko = keepout(joints, R_of, c)
     P = dict(parts)
     TW, T0, T1, TZ = S.TW, S.T_Y0, S.T_Y1, S.T_Z
@@ -163,8 +189,8 @@ def dress(parts, joints, c=None):
         for k in range(3):
             yy = S.KNEE[0] + 12.0 + k * 4.5
             th = th + box(wx0 + 0.6, wx1 - 0.6, yy, yy + 1.2, 10.9, 11.8)
-        # knee cover: the shin only folds toward -Z, so a plate above the 2R slab (z >= 18 + c) over the knee is safe
-        th = th + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + c + 0.05, 19.8)
+        # (2026-12-12) the thigh knee-cover plate was removed: it bridged 8 mm over the shin at a 0.35 mm gap and
+        # would sag and fuse (printcheck.ceilings). Knee armour now sits on the shin (see below).
         P[f"thigh_{n}"] = th
         sh = P[f"shin_{n}"]
         wx0, wx1 = (la + 2.4, lb) if s < 0 else (la, lb - 2.4)
@@ -178,6 +204,11 @@ def dress(parts, joints, c=None):
         sh = sh - box(tlx, tlx + 3.0, 1.5, 2.6, 17.0, 23.0)
         ZONES.append((f"shin_{n}", "TAIL", tlx + 0.2, tlx + 2.8, 1.9, 2.9, 17.2, 22.8))
         sh = sh + box(tlx + 0.3, tlx + 2.7, 2.0, 2.8, 17.3, 22.7)   # lens flush with the sole (robot stands on it)
+        # knee armour on the shin top just below the knee (prints on the shin, no overhang); keep-out trims it
+        ky = S.KNEE[0]
+        cap = M.hull(box(la + 1.0, lb - 1.0, ky - 15.0, ky - 7.0, 17.9, 19.4) + box(la + 2.2, lb - 2.2, ky - 14.0, ky - 8.0, 17.9, 20.6))
+        cap = cap - box(la, lb, ky - 11.3, ky - 10.8, 20.0, 21)
+        sh = sh + cap
         P[f"shin_{n}"] = sh
     # ---------------- pass 8: shoulder pads (robot V-taper / vehicle front fender flares) + chest edge chamfers
     t = P["torso"]
@@ -195,49 +226,42 @@ def dress(parts, joints, c=None):
                            box(min(xe - sx * 2.6, xe + sx), max(xe - sx * 2.6, xe + sx), y0_, y1_, ztop, ztop + 1))
             t = t - wedge
     P["torso"] = t
-    # ---------------- wheels: front on the shoulder blocks, rear on the shins (outer faces), keep-out subtracted
-    wheels = {}
+    # ---------------- spinning wheels: front on the upper arms (shoulder wheels in robot mode), rear on the shins
     WHEELS.clear()
+    axles, wheel_parts, new_joints = {}, {}, []
     for s, n in ((1, "R"), (-1, "L")):
         xa, xb = sorted((s * S.ARM_X[0], s * S.ARM_X[1]))
-        # front wheel: on the outer side of the shoulder block at its front end, radius 8.5, axis at z = 8.5
-        # front wheels ride on the upper arms (shoulder wheels in robot mode, front axle in vehicle mode)
         xo = xb if s > 0 else xa
-        WY = 111.0
-        fw = wheel(min(xo, xo + s * 4.0), max(xo, xo + s * 4.0), WY, 12.0, 12.0)
-        arch = (cylx(min(xo, xo + s * 4.6), max(xo, xo + s * 4.6), WY, 12.0, 14.6, 64) - cylx(min(xo, xo + s * 4.6) - 1, max(xo, xo + s * 4.6) + 1, WY, 12.0, 11.4, 64))
-        wheels[f"upper_{n}"] = fw
-        WHEELS.append((f"upper_{n}", min(xo, xo + s * 4.0), max(xo, xo + s * 4.0), WY, 12.0, 12.0))
-        la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
-        xo = lb if s > 0 else la
-        rw = wheel(min(xo, xo + s * 6.0), max(xo, xo + s * 6.0), 24.0, 12.0, 12.0)
-        rarch = (cylx(min(xo, xo + s * 6.4), max(xo, xo + s * 6.4), 24.0, 12.0, 14.6, 64) - cylx(min(xo, xo + s * 6.4) - 1, max(xo, xo + s * 6.4) + 1, 24.0, 12.0, 11.4, 64))
-
-        wheels[f"shin_{n}"] = rw
-        WHEELS.append((f"shin_{n}", min(xo, xo + s * 6.0), max(xo, xo + s * 6.0), 24.0, 12.0, 12.0))
-    for k, wv in wheels.items():
-        P[k] = P[k] + (wv - ko)
+        for part, xo_, W, WY in ((f"upper_{n}", xo, 4.0, 111.0), (f"shin_{n}", (S.LEG_X[1] if s > 0 else -S.LEG_X[1]), 6.0, 24.0)):
+            ax, wh = spin_wheel(xo_, s, W, WY, 12.0, 12.0, c)
+            wn = ("wheel_F" if part.startswith("upper") else "wheel_B") + n
+            axles[part] = ax
+            wheel_parts[wn] = wh
+            x0w, x1w = sorted((xo_ + s * c, xo_ + s * (c + W)))
+            WHEELS.append((wn, x0w, x1w, WY, 12.0, 12.0))
+            new_joints.append((wn, part, wn, WY, 12.0, x0w, x1w, (0, 60)))
+    WHEEL_JOINTS[:] = new_joints
     # additions may never enter a joint keep-out zone; nothing below the bed; drop zero-volume slivers
     for k in P:
         orig = parts[k]
         add = P[k] - orig
         keep = P[k] ^ orig
         P[k] = (keep + (add - ko)) ^ box(-200, 200, -200, 400, 0, 200)
-        if k.startswith("thigh"):
-            s_ = 1 if k.endswith("R") else -1
-            la, lb = sorted((s_ * S.LEG_X[0], s_ * S.LEG_X[1]))
-            P[k] = P[k] + box(la + 0.8, lb - 0.8, S.KNEE[0] - 7.0, S.KNEE[0] + 12.0, 18.0 + c + 0.05, 19.8)
         pcs = [p for p in P[k].decompose() if p.volume() > 0.5]
         out = pcs[0]
         for p in pcs[1:]:
             out = out + p
         P[k] = out
+    for k, ax in axles.items():
+        P[k] = P[k] + ax
+    P.update(wheel_parts)
     return P
 
 
 if __name__ == "__main__":
     parts, joints = S.build()
     P = dress(parts, joints)
+    joints = joints + list(WHEEL_JOINTS)
     rep = S.validate(P, joints, step=int(os.environ.get("STEP", 10)))
     print(json.dumps(rep, indent=1))
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)

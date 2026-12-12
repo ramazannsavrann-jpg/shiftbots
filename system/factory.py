@@ -7,6 +7,9 @@ Steps: family proportions -> skeleton (system/skeleton.py) -> family shell (dres
 
 Scaling keeps the joint clearance exact: geometry is built with clearance c/s and then scaled by s, so the printed gap is c.
 Checks (all simulated geometry, evidence class C - no physical print):
+  0. print risks (system/printcheck.py): first layers of different parts stay apart with elephant's foot; no wide
+     ceiling over another part at < 1.2 mm (sag-fuse); click detents only interfere between their notches;
+     spinning wheels are captured on their axles
   1. every joint swept alone through its range against every other part: overlap 0
   2. combined poses (robot stand, action poses): overlap 0 between all parts
   3. printed-pose gap at each joint = clearance (+-0.02), every part one body, nothing below the bed
@@ -24,7 +27,8 @@ MIN_SCALE, MAX_SCALE = 0.8, 1.6        # below 0.8 the pins/walls get thinner th
 
 def _pickup_dress(parts, joints, c):
     import shell_t01
-    return shell_t01.dress(parts, joints, c)
+    P = shell_t01.dress(parts, joints, c)
+    return P, joints + list(shell_t01.WHEEL_JOINTS)
 
 
 FAMILIES = {
@@ -50,7 +54,7 @@ def round_edges(parts, joints, r, c):
     the checks are re-run anyway. Zero-volume boolean slivers are dropped."""
     from manifold3d import Manifold as M
     import shell_t01
-    ko = shell_t01.keepout(joints, {j[0]: (S.HEAD_Z if j[0] == "head" else 9.0) for j in joints}, c)
+    ko = shell_t01.keepout(joints, {j[0]: S.joint_radius(j[0]) for j in joints}, c)
     s = M.sphere(r, 10)
     out = {}
     for n, x in parts.items():
@@ -72,15 +76,17 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
     S.configure(**fam["proportions"])
     cs = clear / scale
     parts, joints = S.build(cs)
-    parts = fam["dress"](parts, joints, cs)
+    parts, joints = fam["dress"](parts, joints, cs)
     if round_r is None:
         round_r = float(os.environ.get("ROUND", 0.6))
     if round_r > 0:
         parts = round_edges(parts, joints, round_r / scale, cs)
+    full, nob, det = S.detents(parts, joints, cs)
     if scale != 1.0:
-        parts = {k: v.scale([scale] * 3) for k, v in parts.items()}
+        full = {k: v.scale([scale] * 3) for k, v in full.items()}
+        nob = {k: v.scale([scale] * 3) for k, v in nob.items()}
         joints = [(n, pa, ch, y * scale, z * scale, x0 * scale, x1 * scale, rng) for n, pa, ch, y, z, x0, x1, rng in joints]
-    return parts, joints
+    return full, joints, {"nobump": nob, "detents": det}
 
 
 def pose_overlap(parts, joints, angles):
@@ -120,7 +126,10 @@ def stability(parts, joints):
             "margin_mm": round(margin, 2), "stands": margin > 1.0}
 
 
-def check(parts, joints, clear, step):
+def check(full, joints, clear, step, extra):
+    """full = print geometry (with detent bumps); sweeps and poses use the bump-free copy, the detents are checked
+    separately (their small interference between notches is the click)."""
+    parts = extra["nobump"]
     rep = {"joint_sweeps": {}, "poses": {}}
     base = S.validate(parts, joints, step=step)
     ok = True
@@ -144,7 +153,24 @@ def check(parts, joints, clear, step):
         w, where = pose_overlap(parts, joints, ang)
         rep["poses"][pn] = {"overlap_mm3": w, "at": where}
         ok &= w == 0.0
-    st = stability(parts, joints)
+    drep, dok = S.check_detents(full, joints, extra["detents"], clear, step=max(step, 5))
+    rep["detents"] = drep
+    for v in extra["detents"].values():
+        v.pop("_bump", None)
+    ok &= dok
+    import printcheck
+    fl_ok, rep["first_layer"] = printcheck.first_layer(full)
+    ce_ok, rep["ceilings"] = printcheck.ceilings(full)
+    ok &= fl_ok and ce_ok
+    cap = {}
+    for jn, pa, ch, y, z, x0, x1, rng in joints:          # spinning wheels must be captured on their axle
+        if jn.startswith("wheel"):
+            out = 1.0 if x0 > 0 else -1.0
+            v = (full[ch].translate([out * (clear + 0.6), 0, 0]) ^ full[pa]).volume()
+            cap[jn] = round(v, 2)
+            ok &= v > 1.0
+    rep["wheel_capture_overlap_mm3"] = cap
+    st = stability(full, joints)
     rep["stability"] = st
     ok &= st["stands"]
     rep["pass"] = bool(ok)
@@ -174,8 +200,8 @@ def main():
     allok = True
     for c in a.clear:
         t0 = time.time()
-        parts, joints = make(a.family, a.scale, c)
-        rep = check(parts, joints, c, a.step)
+        parts, joints, extra = make(a.family, a.scale, c)
+        rep = check(parts, joints, c, a.step, extra)
         rep["seconds"] = round(time.time() - t0, 1)
         bb = [p.bounding_box() for p in parts.values()]
         rep["print_size_mm"] = [round(max(b[3 + i] for b in bb) - min(b[i] for b in bb), 1) for i in range(3)]
