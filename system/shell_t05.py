@@ -290,7 +290,10 @@ def auto_clear(P, A, joints, step=5, rounds=4):
         if not dirty:
             break
     for k in list(A):
-        comps = [q for q in A[k].decompose() if q.volume() > 3.0]
+        # pass C: carving leaves small orphan islands (critics: "floating fender shards"). A snap-on shell is one
+        # piece per mount; keep only islands >= 30 % of the largest one, drop the rest.
+        comps = sorted(A[k].decompose(), key=lambda q: -q.volume())
+        comps = [q for q in comps if q.volume() > 3.0 and q.volume() >= 0.30 * comps[0].volume()]
         if not comps:
             del A[k]
             continue
@@ -324,10 +327,7 @@ def _cage():
 
 def _zones():
     """Paint zones on the shells: sensor-deck slits (amber), headlights, fender lips (gunmetal), tail lights."""
-    for sx in (-1, 1):
-        zone("torso", "FRAME", *sorted((sx * 45.4, sx * 48.6)), 95.0, 136.0, 24.0, 40.0)           # front flare lips
-        for p in ("shin_R", "shin_L"):
-            zone(p, "FRAME", *sorted((sx * 36.8, sx * 40.0)), 0.0, 42.0, 20.0, 40.0)             # rear flare lips
+    # pass C: flare-lip paint zones removed (per-triangle paint on the SDF mesh gave ragged black smears)
     zone("torso", "FRAME", -6.2, 6.2, 135.4, 140.0, 29.8, 32.2)                                   # hood intake mouth
     for p in ("thigh_R", "thigh_L"):
         zone(p, "FRAME", -21.2, 21.2, 51.0, 67.8, 27.5, 31.0)                                     # louvre bays
