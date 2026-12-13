@@ -68,18 +68,19 @@ def face_normals(v, t):
 
 def decal_rules(family):
     """Planar decal rectangles in print-pose coordinates: (uv name, part prefix, axis normal, sign, rect, flip)."""
-    if family not in ("ridgeback", "sirocco"):
+    if family not in ("ridgeback", "sirocco", "sirocco2"):
         return []
     T0, ELB = S.T_Y0, S.ELB[0]
     ya, yb = T0 - 7.0, ELB - 11.5
     L = yb - ya
     rules = []
     for n, s in (("R", 1), ("L", -1)):
-        dv = 6.6 if family == "sirocco" else 5.2
+        dv = 6.6 if family.startswith("sirocco") else 5.2
         rules.append(("uv_door", f"fore_{n}", 0, s, dict(u=("y", ya, yb, s < 0), v=("z", dv, dv + L / 4.0))))
         ka, kb = S.KNEE[0] + 9.0 + 3.0, S.HIP[0] - 9.0 - 3.0
         rules.append(("uv_bed", f"thigh_{n}", 0, s, dict(u=("y", ka, kb, s < 0), v=("z", 7.5, 7.5 + (kb - ka) / 4.0))))
-        rules.append(("uv_tail", f"shin_{n}", 1, -1, dict(u=("x", -24.0, 24.0, False), v=("z", 11.0, 11.0 + 48.0 / 8.0))))
+        if family != "sirocco2":
+            rules.append(("uv_tail", f"shin_{n}", 1, -1, dict(u=("x", -24.0, 24.0, False), v=("z", 11.0, 11.0 + 48.0 / 8.0))))
     return rules
 
 
@@ -193,6 +194,8 @@ def _noise_bump(nt, bsdf, scale, strength, socket="Normal"):
 
 
 EYE_ON = [True]
+STYLE = {}          # per-family paint layout (set by Model): rally = off-centre orange band, lower = two-tone height
+FAMILY_STYLES = {"sirocco2": dict(rally=(-22.5, -14.0), lower=8.6)}
 
 
 def materials(scheme, decal_imgs):
@@ -213,15 +216,27 @@ def materials(scheme, decal_imgs):
     sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(rest.outputs["Vector"], sx.inputs[0])
     sn = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(rn.outputs["Vector"], sn.inputs[0])
     ax_ = _math(nt, "ABSOLUTE", sx.outputs["X"])
-    band = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", ax_, 3.0), _math(nt, "LESS_THAN", ax_, 6.4))
-    band2 = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", ax_, 7.4), _math(nt, "LESS_THAN", ax_, 8.2))
+    if STYLE.get("rally"):                       # off-centre rally block (signed x), no centre stripes
+        r0, r1 = STYLE["rally"]
+        band = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", sx.outputs["X"], r0), _math(nt, "LESS_THAN", sx.outputs["X"], r1))
+        band2 = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", sx.outputs["X"], r1 + 0.8), _math(nt, "LESS_THAN", sx.outputs["X"], r1 + 1.6))
+    else:
+        band = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", ax_, 3.0), _math(nt, "LESS_THAN", ax_, 6.4))
+        band2 = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", ax_, 7.4), _math(nt, "LESS_THAN", ax_, 8.2))
     up = _math(nt, "MULTIPLY", _math(nt, "GREATER_THAN", sn.outputs["Z"], 0.55), ok.outputs["Fac"])
     stripe = _math(nt, "MULTIPLY", band, up)
-    col = _mix_rgb(nt, stripe, sc["paint"], sc["stripe"])
-    col = _mix_rgb(nt, _math(nt, "MULTIPLY", band2, up), col, sc.get("pin", sc["stripe"]))
+    if STYLE.get("rally"):
+        col = _mix_rgb(nt, stripe, sc["paint"], sc.get("pin", sc["stripe"]))
+        col = _mix_rgb(nt, _math(nt, "MULTIPLY", band2, up), col, sc["stripe"])
+    else:
+        col = _mix_rgb(nt, stripe, sc["paint"], sc["stripe"])
+        col = _mix_rgb(nt, _math(nt, "MULTIPLY", band2, up), col, sc.get("pin", sc["stripe"]))
     # dark rocker / skid band along the lower 4.6 mm of every body side (vehicle: reads as ground clearance)
     bd = nt.nodes.new("ShaderNodeAttribute"); bd.attribute_name = "body"
-    rock = _math(nt, "MULTIPLY", _math(nt, "LESS_THAN", sx.outputs["Z"], 4.6), _math(nt, "LESS_THAN", sn.outputs["Z"], 0.3))
+    if STYLE.get("lower"):                       # two-tone: dark lower body (reads as ride height + skid armour)
+        rock = _math(nt, "LESS_THAN", sx.outputs["Z"], STYLE["lower"])
+    else:
+        rock = _math(nt, "MULTIPLY", _math(nt, "LESS_THAN", sx.outputs["Z"], 4.6), _math(nt, "LESS_THAN", sn.outputs["Z"], 0.3))
     col = _mix_rgb(nt, _math(nt, "MULTIPLY", rock, bd.outputs["Fac"]), col, (0.02, 0.02, 0.022))
     for uvn in ("uv_door", "uv_bed", "uv_tail"):
         col, _ = _decal(nt, col, uvn, decal_imgs[uvn])
@@ -354,6 +369,7 @@ class Model:
 
     def __init__(self, family, clear=0.30, scale=1.0):
         self.family = family
+        STYLE.clear(); STYLE.update(FAMILY_STYLES.get(family, {}))
         self.parts, self.joints, ex = F.make(family, scale, clear)
         self.parts = F.with_armor(self.parts, ex.get("armor", {}))
         shell = importlib.import_module(F.FAMILIES[family]["shell"])

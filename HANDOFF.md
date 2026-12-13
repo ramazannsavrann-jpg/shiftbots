@@ -402,3 +402,23 @@ Sahip T-03'ü onaylamadı ("9.5 alacak bir tasarım yap"). Dal `t04-buggy` (t03-
   formülü, ilkel formlar. Eleştirmen tavanı 7.8–8.9. 9 için: bacakların şasi altına katlandığı yeni yerleşim + çok
   parçalı zırh + gerçek yüzey modelleme (Blender subdivision) gerekir — çok günlük iş, garantisi yok.
   Zırh parçalarının pim/yuva bağlantısı ve ayrı STL dışa aktarımı henüz yazılmadı.
+
+## 2026-12-13 akşam — T-05 "Sirocco Mk2" (önce araç, sonra robot; hibrit + SDF) — SAHİBİN İSTEĞİYLE DURAKLATILDI
+Araştırma sonucu: Hasbro önce aracı tasarlar, robotu ondan türetir; biz tersini yapıyorduk (robot iskeleti → araç), bu yüzden
+araç modunda robot görünüyordu. En çok indirilen baskı-yerinde dönüşenler basit/kutu gibi (Mocodroid truck ~5.4k indirme);
+eleştirmen Hasbro seviyesini ölçüt alıyor. Sabit ölçüt + aynı anda 2 eleştirmen ortalaması gürültüyü azaltıyor (T-05a: 5.8/5.8).
+- Aile `sirocco2` → `system/shell_t05.py`: T-04 çekirdeği (shell_t04.CORE_ONLY) + SDF ile modellenmiş tek parça buggy gövdesi
+  (manifold3d `Manifold.level_set`, yumuşak birleşim = fileto, kıvrık çamurluk dudağı), panel ek yerlerinden parçalara bölünür
+  (regions(): torso kaput/güverte/ön çamurluk, ön kol yan pod, uyluk motor güvertesi, baldır arka güverte+kuyruk+arka çamurluk).
+  SDF sonucu out/sdf_cache'de önbellekli (SDF_VERSION değişince yeniden hesap, ~2 dk). Zırh = gövde ^ bölge - tüm çekirdek -
+  keep-out - teker boşluğu - diğer parçalara 0.35 mm (6 yönlü öteleme) → auto_clear(): her eklemi süpür, çarpışan çiftte
+  hareket eden parçayı (±yarım adım) zırhtan oy. İlk "her açıda tüm birleşimi oy" sürümü 15 GB belleği aştı; HEDEFLİ sürüm 2 dk.
+- T-05a hızlı kontrol GEÇTİ (0.30, adım 15, denge 10.8 mm). Render out/pro/t05a. Eleştirmen 5.8 (2 eleştirmen, aynı puan).
+  En zayıf: arka (iki bacak bloğu + orta boşluk), alçak şasi, öndeki kalın tambur, ortada çift şerit (Bumblebee), ince ayak.
+- T-05b düzeltmeleri KODA YAZILDI ama HİÇ ÇALIŞTIRILMADI (kontrol yarıda durduruldu): teker R 17→19 (WR5), kabuk alt kenarı
+  z 7 (yerden yükseklik izlenimi), sağ kuyruk paneli orta ek yerini kapatır (x -0.8'e kadar), arka çamurluk y≥5 (tabanda plaka
+  kalmasın), ayak burnu kapağı, ön bash-bar + 2 lamba, güverte LED bar + sensör kubbesi, roll-cage kaldırıldı, torso panel
+  çizgileri; render_pro FAMILY_STYLES: asimetrik turuncu ralli bloğu, alt kısım koyu iki ton, sirocco2'de kuyruk yazısı yok.
+  SIRADAKİ: `ROUND=0 python3 system/factory.py sirocco2 --name t05q --step 15 --clear 0.30 --no-export` → hataları düzelt
+  (özellikle R19 teker ile kol/bacak çarpışması, bash-bar'ın kafa hareket yolunda oyulup oyulmadığı) → render → 2 eleştirmen.
+- Zırh pim/yuva bağlantısı ve ayrı STL dışa aktarımı hâlâ yazılmadı.

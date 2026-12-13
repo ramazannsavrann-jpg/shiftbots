@@ -49,6 +49,17 @@ def _sirocco_props():
     return shell_t04.PROPORTIONS
 
 
+def _sirocco2_dress(parts, joints, c):
+    import shell_t05
+    P = shell_t05.dress(parts, joints, c)
+    return P, joints + list(shell_t05.WHEEL_JOINTS)
+
+
+def _sirocco2_props():
+    import shell_t05
+    return shell_t05.PROPORTIONS
+
+
 def _ridgeback_props():
     import shell_t03
     return shell_t03.PROPORTIONS
@@ -60,6 +71,8 @@ FAMILIES = {
                   "status": "T-03 premium off-road pickup (v2 skeleton proportions)"},
     "sirocco": {"proportions": _sirocco_props, "dress": _sirocco_dress, "shell": "shell_t04",
                 "status": "T-04 autonomous desert-racing buggy (open wheels, roll cage, boxer-engine legs)"},
+    "sirocco2": {"proportions": _sirocco2_props, "dress": _sirocco2_dress, "shell": "shell_t05",
+                 "status": "T-05 vehicle-first hybrid: sculpted SDF body shells on the T-04 core"},
     "sports": {"proportions": None, "dress": None, "status": "todo: low wide body, long hood"},
     "tank": {"proportions": None, "dress": None, "status": "todo: tracks on legs, turret = head/backpack"},
     "jet": {"proportions": None, "dress": None, "status": "todo: needs a wing hinge on the arms"},
