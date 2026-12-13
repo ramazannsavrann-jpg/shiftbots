@@ -377,3 +377,19 @@ Dal: `t03-premium`. T-01 dosyalarına/Cults3D T-01 ilanına dokunulmadı (T-01 h
   cebine katlanması (ek menteşe). Bu, yeni bir dönüşüm şeması = birkaç günlük iş; sahibin kararı.
 - Lastik yanağı yazısı: boolean'ın uzun yelpaze üçgenleri UV'yi bozuyordu (yanak açık renk halka) → 0.03 tur üstü
   açısal açıklıklı üçgenlerde yazı kapalı (pratikte yazı yok). Düzgün yazı için yanak yüzeyi ince dilimlenmeli.
+
+## 2026-12-13 (öğleden sonra) — T-04 "SIROCCO" (yeni şema denemesi: çöl yarış buggy'si)
+Sahip T-03'ü onaylamadı ("9.5 alacak bir tasarım yap"). Dal `t04-buggy` (t03-premium üstüne). Aile `sirocco` → `system/shell_t04.py`.
+- 6 yaklaşım kıyaslandı (katlanır kabin-sırt çantası, açık tekerlekli buggy, 6x6 rover, Y eksenli yan panel/çamurluk,
+  ters düzen, palet). Seçilen: buggy — pickup'ın üç yapısal engelini araç tipini değiştirerek kaldırır (kabin yok, ön cam yok,
+  dış tekerlek = gerçek buggy). Torso = güç çekirdeği modülü + roll-cage + LED bar; üst kol = A-kol + amortisör;
+  ön kol = yan pod + nerf ray; uyluklar = boxer motor (kanatlı silindirler, hava filtresi), baldır = susturucu + egzoz.
+- Kontroller (hızlı, 0.30): GEÇTİ, denge payı 11.6 mm, her parça tek gövde, tavan riski yok.
+- Eleştirmen: tur 1 = 6.4, tur 2 = 6.2 (bel + geniş lastik + açık fon sonrası). PLATO, T-03 ile aynı bant (6.2–6.4).
+- İki bağımsız eleştirmen aynı tavanı söyledi: bu yöntemle ~8.6–8.9. 9.5'i engelleyen: (1) tek parça print-in-place
+  (0.3 mm boşluk, desteksiz çıkıntı yok → kutu formlar, açıkta menteşeler), (2) ilkel şekillerden kodla modelleme
+  (elle hard-surface sculpt değil), (3) G1 formülü (omuz/baldır tekerleği + kaput göğüs). 9+ için önerilen: hibrit şema
+  (print-in-place çekirdek + birkaç takılır zırh parçası) ve/veya elle modelleme. Bu sahibin kararı.
+- Bilinen kusur: arka tekerlek içinde gri üçgen görünüyor (rear render) — boolean artığı, düzeltilmedi.
+- Not: T-01/T-03 kafası katlı halde z=0.4–0.5'ten başlıyor (yatağa 0.5 mm boşlukla) — ilk katmanlar yatağa sarkar, başka
+  parçaya kaynamaz; zararsız ama ileride HEAD_DZ ile z_min = 0 yapılmalı.

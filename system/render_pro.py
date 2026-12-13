@@ -68,14 +68,15 @@ def face_normals(v, t):
 
 def decal_rules(family):
     """Planar decal rectangles in print-pose coordinates: (uv name, part prefix, axis normal, sign, rect, flip)."""
-    if family != "ridgeback":
+    if family not in ("ridgeback", "sirocco"):
         return []
     T0, ELB = S.T_Y0, S.ELB[0]
     ya, yb = T0 - 7.0, ELB - 11.5
     L = yb - ya
     rules = []
     for n, s in (("R", 1), ("L", -1)):
-        rules.append(("uv_door", f"fore_{n}", 0, s, dict(u=("y", ya, yb, s < 0), v=("z", 5.2, 5.2 + L / 4.0))))
+        dv = 6.6 if family == "sirocco" else 5.2
+        rules.append(("uv_door", f"fore_{n}", 0, s, dict(u=("y", ya, yb, s < 0), v=("z", dv, dv + L / 4.0))))
         ka, kb = S.KNEE[0] + 9.0 + 3.0, S.HIP[0] - 9.0 - 3.0
         rules.append(("uv_bed", f"thigh_{n}", 0, s, dict(u=("y", ka, kb, s < 0), v=("z", 7.5, 7.5 + (kb - ka) / 4.0))))
         rules.append(("uv_tail", f"shin_{n}", 1, -1, dict(u=("x", -24.0, 24.0, False), v=("z", 11.0, 11.0 + 48.0 / 8.0))))
@@ -299,7 +300,7 @@ def materials(scheme, decal_imgs):
 
 
 # ------------------------------------------------------------------ scene
-def studio(target, cam_loc, lens=85, res=(1400, 1400), samples=128, fstop=5.6, look="AgX - Punchy", backdrop=(0.028, 0.03, 0.034), rim=True):
+def studio(target, cam_loc, lens=85, res=(1400, 1400), samples=128, fstop=5.6, look="AgX - Punchy", backdrop=(0.11, 0.115, 0.125), rim=True):
     import bpy, bmesh
     from mathutils import Vector
     sc = bpy.context.scene
@@ -427,7 +428,7 @@ def shot(model, angles, out, standing=True, tilt=None, yaw=-25.0, cam=(0.6, -2.4
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import decals as D
     dd = decal_dir or os.path.join(HERE, "out", "decals")
-    files = D.make_all(dd)
+    files = D.make_all(dd, model.family)
     imgs = {("uv_" + k): bpy.data.images.load(p) for k, p in files.items()}
     for im in imgs.values():
         im.colorspace_settings.name = "sRGB"
@@ -515,7 +516,7 @@ def _setup(model, scheme, eye=None):
         EYE_ON[0] = eye
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import decals as D
-    files = D.make_all(os.path.join(HERE, "out", "decals"))
+    files = D.make_all(os.path.join(HERE, "out", "decals"), model.family)
     imgs = {("uv_" + k): bpy.data.images.load(p) for k, p in files.items()}
     LAST_IMGS.clear(); LAST_IMGS.update(imgs)
     return materials(scheme, imgs)

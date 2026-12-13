@@ -48,7 +48,7 @@ Quick loop while designing: `ROUND=0 python3 system/factory.py pickup --name t01
   colour sheet + transformation film (`--only robot,vehicle,rear,terrain,steps,colors,anim`).
 - Head hinge tongue (HEAD_MID) must be wider than the head pocket cut (HEAD_W/2+0.35 each side), otherwise the pocket
   cut removes the prong face and the head click detent never engages (max_click_interference 0 = broken click).
-- Independent critic plateau for the face-up X-hinge scheme with wheels on limbs: ~6.3/10 (T-03, 4 rounds). Paint,
+- Independent critic plateau for the face-up X-hinge scheme with wheels on limbs: ~6.3/10 (T-03, 4 rounds; T-04 buggy 6.4/6.2 — changing the vehicle type did not lift it). Paint,
   light and detail stop helping there; the next step up needs a folding cab shell / wheel-arch layout (new scheme).
 
 ## Layout
