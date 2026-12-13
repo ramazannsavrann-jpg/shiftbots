@@ -43,6 +43,14 @@ Quick loop while designing: `ROUND=0 python3 system/factory.py pickup --name t01
 - Details on limbs beyond the 2R joint slab change the sweep: re-run the factory after every shell edit (hip -40 broke).
 - Rendering: ROUND=0.6 edge rounding is what makes renders look like a product; always render final images with it.
 
+- Premium render (2026-12-13): `system/render_pro.py` (+ decals.py) is the renderer for new families: rest-pose
+  attributes keep stripes/decals glued to parts in every pose; studio + terrain + steps (orange highlight + arrows) +
+  colour sheet + transformation film (`--only robot,vehicle,rear,terrain,steps,colors,anim`).
+- Head hinge tongue (HEAD_MID) must be wider than the head pocket cut (HEAD_W/2+0.35 each side), otherwise the pocket
+  cut removes the prong face and the head click detent never engages (max_click_interference 0 = broken click).
+- Independent critic plateau for the face-up X-hinge scheme with wheels on limbs: ~6.3/10 (T-03, 4 rounds). Paint,
+  light and detail stop helping there; the next step up needs a folding cab shell / wheel-arch layout (new scheme).
+
 ## Layout
 - `tools/` current Blender scripts (lib.py palette/studio/wheel helpers, robot.py, car.py; env SCHEME, RES, SPP)
 - `renders/` approved T-01 design images

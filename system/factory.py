@@ -32,8 +32,21 @@ def _pickup_dress(parts, joints, c):
     return P, joints + list(shell_t01.WHEEL_JOINTS)
 
 
+def _ridgeback_dress(parts, joints, c):
+    import shell_t03
+    P = shell_t03.dress(parts, joints, c)
+    return P, joints + list(shell_t03.WHEEL_JOINTS)
+
+
+def _ridgeback_props():
+    import shell_t03
+    return shell_t03.PROPORTIONS
+
+
 FAMILIES = {
-    "pickup": {"proportions": {"T_Z": 30.0}, "dress": _pickup_dress, "status": "ready (T-01)"},
+    "pickup": {"proportions": {"T_Z": 30.0}, "dress": _pickup_dress, "shell": "shell_t01", "status": "ready (T-01)"},
+    "ridgeback": {"proportions": _ridgeback_props, "dress": _ridgeback_dress, "shell": "shell_t03",
+                  "status": "T-03 premium off-road pickup (v2 skeleton proportions)"},
     "sports": {"proportions": None, "dress": None, "status": "todo: low wide body, long hood"},
     "tank": {"proportions": None, "dress": None, "status": "todo: tracks on legs, turret = head/backpack"},
     "jet": {"proportions": None, "dress": None, "status": "todo: needs a wing hinge on the arms"},
@@ -74,7 +87,8 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
         raise SystemExit(f"family '{family}' not built yet ({fam['status']})")
     if not MIN_SCALE <= scale <= MAX_SCALE:
         raise SystemExit(f"scale {scale} outside {MIN_SCALE}..{MAX_SCALE}")
-    S.configure(**fam["proportions"])
+    props = fam["proportions"]() if callable(fam["proportions"]) else fam["proportions"]
+    S.configure(**props)
     cs = clear / scale
     parts, joints = S.build(cs)
     parts, joints = fam["dress"](parts, joints, cs)
@@ -92,8 +106,19 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
     return full, joints, {"nobump": nob, "detents": det}
 
 
+def clamp_pose(joints, angles):
+    """Clamp a named pose to each joint's range (families may restrict ranges)."""
+    rng = {j[0]: j[7] for j in joints}
+    out = {}
+    for k, a in angles.items():
+        if k in rng:
+            lo, hi = rng[k] if k != "head" else (0, 180)
+            out[k] = min(max(a, lo), hi)
+    return out
+
+
 def pose_overlap(parts, joints, angles):
-    P = S.pose(parts, joints, angles)
+    P = S.pose(parts, joints, clamp_pose(joints, angles))
     names = list(P)
     worst, where = 0.0, None
     for i in range(len(names)):
@@ -108,7 +133,7 @@ def stability(parts, joints):
     """Robot mode upright: robot 'down' is -Y (feet end). Contact = all vertices within 0.3 mm of the lowest Y.
     Returns margin (mm) of the centre of mass inside the contact hull (XZ plane); negative = falls over."""
     from scipy.spatial import ConvexHull
-    P = S.pose(parts, joints, POSES["robot_stand"])
+    P = S.pose(parts, joints, clamp_pose(joints, POSES["robot_stand"]))
     vol, mom, pts = 0.0, np.zeros(3), []
     for m in P.values():
         mesh = m.to_mesh()

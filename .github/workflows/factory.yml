@@ -1,5 +1,5 @@
 name: shiftbots-factory-check
-# Every change to the factory re-runs the T-01 mechanical + print-risk checks (fast mode: no edge rounding,
+# Every change to the factory re-runs the T-01 and T-03 mechanical + print-risk checks (fast mode: no edge rounding,
 # 15 deg sweep steps). The full check (rounding, 5 deg steps) runs locally with: python3 system/factory.py pickup --name t01
 on:
   push:
@@ -16,6 +16,8 @@ jobs:
       - run: pip install manifold3d trimesh scipy numpy
       - name: T-01 quick check (0.25 / 0.30 / 0.35 mm)
         run: ROUND=0 python3 system/factory.py pickup --name t01ci --step 15 --clear 0.25 0.30 0.35 --no-export
+      - name: T-03 Ridgeback quick check (0.25 / 0.30 / 0.35 mm)
+        run: ROUND=0 python3 system/factory.py ridgeback --name t03ci --step 15 --clear 0.25 0.30 0.35 --no-export
       - name: report
         if: always()
-        run: cat system/out/factory/t01ci/report.json | head -c 20000
+        run: cat system/out/factory/t01ci/report.json | head -c 20000; cat system/out/factory/t03ci/report.json | head -c 20000

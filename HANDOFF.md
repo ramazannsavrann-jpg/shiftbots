@@ -340,3 +340,40 @@ fiziksel test baskısı (menteşe kartı + T-01) sahipte; Cults3D yüklemesi sah
   kasa kapağı bacak üstünde tek plaka, çamurluk kemerleri gövdede (tekerlek gövde yanına gömülü). Bu yeni bir aile
   oranı + yeni dress() demek; fabrika kontrolleri aynen kullanılır.
 - Bu yüzden Cults3D'ye yükleme ÖNERİLMEDİ (karar sahibin): mekanik dosyalar hazır ve doğrulanmış (kanıt C).
+
+## 2026-12-13 — T-03 "RIDGEBACK" (premium, yeni iskelet oranları) + PREMIUM RENDER SİSTEMİ (bu hesap)
+Sahip isteği (12-12 gece): "her şeyiyle mükemmel, premium ayrıntılı, görseli/dönüşümü gerçek gibi; 10'da 9.5 alacak şekilde".
+Dal: `t03-premium`. T-01 dosyalarına/Cults3D T-01 ilanına dokunulmadı (T-01 hacimleri birebir aynı, kontrol edildi).
+- Aile `ridgeback` → `system/shell_t03.py` (PROPORTIONS + head_builder + dress). Hızlı kontrol:
+  `ROUND=0 python3 system/factory.py ridgeback --name t03q --step 15 --clear 0.30 --no-export` (~5 s)
+- skeleton.configure yeni anahtarlar (varsayılanlar = T-01, geriye uyumlu): HEAD_Z/HEAD_AZ/HEAD_KY/FOOT_Z, HEAD_BUILDER
+  (aile kafa geometrisi), HEAD_DZ (kafa menteşeden öne taşabilir), HEAD_JX/HEAD_MID (kafa menteşe genişliği/dil), HEAD_R,
+  WHEEL_R, POCKET_Y, GABLE_A, RANGES (eklem aralığı: sh/el/hip/kn). factory.clamp_pose pozları aralığa kırpar.
+- T-03 kararları: omuz yalnız 0..90 (geri) — ön çamurluk (üst kolda, tekerleğin önü/üstü) ancak böyle torsoya çarpmıyor;
+  dirsek -90..0 için çamurluk ELB+9+c+2.6'dan başlar. Kalça 0..30 (bel plakası önde). Ön tekerlek merkezi SH-11 (daha
+  yakını omuz çatalına girer: aks + göbek kapağı payı). Kafa: kafes kask (2 rib + çapraz bar), sarmal vizör, gri çene;
+  antene/yüz ızgarası YOK (Optimus benzerliği eleştirisi). Kafa menteşe dili (HEAD_MID 29.4) kafadan geniş olmalı:
+  yoksa cep kesimi (knuck kutusu) çatal yüzünü siliyor ve klik tümseği hiç değmiyor (max_click_interference 0 → bozuk).
+- Render: `system/render_pro.py` (+ `system/decals.py`). Parça boyası üçgen sınıfı; baskı-pozu koordinatları mesh
+  özniteliği ("rest", "rnorm") → şerit ve çıkartmalar her pozda parçaya yapışık (kapı yazısı, kasa, bagaj kapağı, lastik
+  yanak yazısı UV projeksiyonu). Metalik pul + vernik boya, AO panel çizgisi, kenar aşınmalı gunmetal, Weighted Normal.
+  `ROUND=0.6 python3 system/render_pro.py ridgeback --name t03 --res 1000 --spp 72 --only robot,vehicle,rear,terrain,steps,anim`
+  Çıktı system/out/pro/t03/. Arazi çekimi (toprak, taş, gün batımı güneşi) = "gerçek gibi" görsel.
+- Eleştirmen (bağımsız ajan) T-03 tur 1: 5.6/10 (kafa Optimus'a benziyor, araç okunurluğu 4, tekerlek küçük).
+- Eleştirmen turları (bağımsız ajan, her tur aynı ölçüt): 5.6 → 5.8 → 6.3 → 6.3 (tur 4). Tur 2–4 eklenenler: kafes kask +
+  dar vizör + asimetrik şnorkel (yüz ızgarası/anten yok), tekerlek R 17 + beadlock halka + 10 cıvata, ön çamurluk tekerleğe
+  ortalandı (WY = SH-11; daha önü aks/göbek kapağını omuz çatalına sokar), dirsek -60..0 (çamurluk için), kabin yüksek
+  (T_Z 39, kaput 28), ön camda koruma ızgarası (göğüste "cam" izlenimini kırmak için), kaput ortasında metal sırt omurgası
+  ("Ridgeback" imzası, V amblem kaldırıldı), arka aks y=21 (arka çıkıntı kısaldı), ön kol +6 mm, gövde rengi yumruk,
+  bel plakası uzadı (kalça menteşelerini önden örter), kasa havuzu + nervürler, alt kenarda koyu marşpiyel bandı (yerden
+  yükseklik izlenimi; shader, "rest z < 4.6"). Varsayılan renk "sand" (çöl kumu + siyah şerit + turuncu ince şerit).
+  Adım sayfası: hareket eden parça turuncu boyalı + kavisli ok (render_pro.steps_sheet).
+- PLATO: 6.3'te durdu. Eleştirmenlerin üç turdur aynı dediği şey YAPISAL: (1) araç modunda gerçek kabin hacmi yok (tavan =
+  robot karnı, kabin ancak gövde kalınlığı kadar yükselebiliyor; daha da yükseltmek robotta "göbek" yapar), (2) tekerlekler
+  gövde dışında, çamurluklar kol/baldır üzerinde ince kanat gibi (tam kemer, omuz ileri dönüşü ve dirsek bükülmesiyle
+  çakışıyor), (3) göğüste ön cam = G1 Transformers kalıbı (araç üstü = robot önü düzeninin doğal sonucu).
+  9+ için gereken (eleştirmen tahmini 8.3–8.6 tavan): katlanır kabin kabuğu (ek paralel menteşe: robot sırtından/omuzdan
+  kalkan tavan + direkler), çamurluk kemerleri gövdeye bağlı ve tekerleğin içine girdiği bir düzen, ellerin ön kol
+  cebine katlanması (ek menteşe). Bu, yeni bir dönüşüm şeması = birkaç günlük iş; sahibin kararı.
+- Lastik yanağı yazısı: boolean'ın uzun yelpaze üçgenleri UV'yi bozuyordu (yanak açık renk halka) → 0.03 tur üstü
+  açısal açıklıklı üçgenlerde yazı kapalı (pratikte yazı yok). Düzgün yazı için yanak yüzeyi ince dilimlenmeli.

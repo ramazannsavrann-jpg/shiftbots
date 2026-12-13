@@ -102,8 +102,19 @@ SH = (T_Y1 - 10.0, 9.0)
 ELB = (T_Y1 - 34.0, 9.0)
 
 
+HEAD_AZ = 7.6            # head axis height (z)
+HEAD_KY = 1.32           # head length scale vs the pass-5 helmet
+HEAD_BUILDER = None      # family head geometry fn(c) -> Manifold in ROBOT pose (None = T-01 helmet)
+WHEEL_R = 13.5           # tyre radius (keep-out of the spinning wheels)
 BASE = dict(TW=TW, T_Y0=T_Y0, T_Y1=T_Y1, T_Z=T_Z, HEAD_W=HEAD_W, LEG_X=LEG_X, KNEE_Y=KNEE[0], ARM_IN=2.4, ARM_W=9.0,
-            SH_DROP=10.0, ELB_DROP=34.0)
+            SH_DROP=10.0, ELB_DROP=34.0, HEAD_Z=7.2, HEAD_AZ=7.6, HEAD_KY=1.32, FOOT_Z=23.0, HEAD_BUILDER=None,
+            WHEEL_R=13.5, POCKET_Y=38.0, GABLE_A=16.8, RANGES={}, HEAD_DZ=0.0, HEAD_JX=21.0, HEAD_MID=None, HEAD_R=None)
+POCKET_Y = 38.0          # head pocket length from the torso front
+HEAD_DZ = 0.0            # head may reach this far past the knuckle toward the robot front (+Z)
+HEAD_JX = 21.0           # head hinge half-span (x)
+HEAD_MID = 23.0          # head hinge tongue width (T-01: = head width)
+HEAD_R = None            # head hinge knuckle radius (None = HEAD_Z, T-01)
+RANGES = {}              # family joint-range overrides by joint kind (sh, el, hip, kn)
 
 
 def configure(**kw):
@@ -115,9 +126,12 @@ def configure(**kw):
         if k not in spec:
             raise KeyError(f"unknown proportion {k}; allowed: {sorted(spec)}")
         spec[k] = v
-    for k in ("TW", "T_Y0", "T_Y1", "T_Z", "HEAD_W", "LEG_X"):
+    for k in ("TW", "T_Y0", "T_Y1", "T_Z", "HEAD_W", "LEG_X", "HEAD_Z", "HEAD_AZ", "HEAD_KY", "FOOT_Z", "HEAD_BUILDER",
+              "WHEEL_R", "POCKET_Y", "GABLE_A", "RANGES", "HEAD_DZ", "HEAD_JX", "HEAD_MID", "HEAD_R"):
         g[k] = spec[k]
-    g["AXIS_HEAD"] = (spec["T_Y1"] - 4.0, 7.6)
+    if g["HEAD_MID"] is None:
+        g["HEAD_MID"] = spec["HEAD_W"]
+    g["AXIS_HEAD"] = (spec["T_Y1"] - 4.0, spec["HEAD_AZ"])
     g["HIP"] = (spec["T_Y0"], 9.0)
     g["KNEE"] = (spec["KNEE_Y"], 9.0)
     g["ARM_X"] = (spec["TW"] / 2 + spec["ARM_IN"], spec["TW"] / 2 + spec["ARM_IN"] + spec["ARM_W"])
@@ -133,8 +147,9 @@ def build(c=C):
     D = 18.0
     torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
     ay, az = AXIS_HEAD
-    kx, ky, kz = HEAD_W / 16.0, 1.32, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
-    torso = torso - box(-HEAD_W / 2 - c - 0.6, HEAD_W / 2 + c + 0.6, T_Y1 - 38, T_Y1 + 1, -1, 8.0)   # back-half pocket (lower part), longer than the head-corner sweep radius; the roof is cut after the fold
+    kx, ky, kz = HEAD_W / 16.0, HEAD_KY, HEAD_Z / 6.2          # head scale vs the pass-5 helmet
+    hwe = max(HEAD_W, HEAD_MID) / 2
+    torso = torso - box(-hwe - c - 0.6, hwe + c + 0.6, T_Y1 - POCKET_Y, T_Y1 + 1, -1, HEAD_AZ + 0.4)   # back-half pocket (lower part), longer than the head-corner sweep radius; the roof is cut after the fold
     # head is built in ROBOT pose (standing up beyond the axis), jointed, then folded 180 deg into the pocket
     neck = box(-5.0 * kx, 5.0 * kx, ay, ay + 7.0, az - 5.0, az + 5.0)
     hy0 = ay + 6.0
@@ -147,10 +162,12 @@ def build(c=C):
     helmet = helmet + M.batch_hull([E(0.9, 2.0, 1.0, 15.5, z=1.5, seg=16), E(0.9, 1.0, 1.0, 10.0, z=5.6, seg=16)])
     for sx in (1, -1):
         helmet = helmet + M.batch_hull([E(1.0, 2.0, 2.0, 4.0, x=sx * 6.8, z=2.4, seg=16), E(0.8, 1.0, 1.4, 1.0, x=sx * 5.6, z=4.6, seg=16)])
-    head = (neck + helmet) ^ box(-HEAD_W / 2, HEAD_W / 2, ay - 10, ay + 40, az - HEAD_Z, az + HEAD_Z)
+    if HEAD_BUILDER is not None:
+        neck, helmet = HEAD_BUILDER(c)
+    head = (neck + helmet) ^ box(-HEAD_W / 2, HEAD_W / 2, ay - 10, ay + 60, az - HEAD_Z, az + HEAD_Z + HEAD_DZ)
     parts["torso"], parts["head"] = torso, head
     hw = HEAD_W / 2 + c + 0.6
-    joints.append(("head", "torso", "head", AXIS_HEAD[0], AXIS_HEAD[1], -21.0, 21.0, (-180, 0), HEAD_Z, -1))
+    joints.append(("head", "torso", "head", AXIS_HEAD[0], AXIS_HEAD[1], -HEAD_JX, HEAD_JX, (-180, 0), HEAD_R or HEAD_Z, -1))
     for s_, n in ((1, "R"), (-1, "L")):
         xa, xb = sorted((s_ * ARM_X[0], s_ * ARM_X[1]))
         parts[f"upper_{n}"] = box(xa, xb, ELB[0], SH[0], 0, D)
@@ -161,19 +178,19 @@ def build(c=C):
         # shoulder: torso tab reaches out to the arm's x range
         bx0, bx1 = (TW / 2 - 1, xb) if s_ > 0 else (xa, -TW / 2 + 1)
         parts["torso"] = parts["torso"] + box(bx0, bx1, SH[0], T_Y1, 0, D)   # shoulder block (front fender / wheel housing)
-        joints.append((f"sh_{n}", "torso", f"upper_{n}", SH[0], SH[1], xa, xb, (-90, 90), 9.0, 1))
-        joints.append((f"el_{n}", f"upper_{n}", f"fore_{n}", ELB[0], ELB[1], xa, xb, (-90, 0), 9.0, 1))
+        joints.append((f"sh_{n}", "torso", f"upper_{n}", SH[0], SH[1], xa, xb, RANGES.get('sh', (-90, 90)), 9.0, 1))
+        joints.append((f"el_{n}", f"upper_{n}", f"fore_{n}", ELB[0], ELB[1], xa, xb, RANGES.get('el', (-90, 0)), 9.0, 1))
         la, lb = sorted((s_ * LEG_X[0], s_ * LEG_X[1]))
         parts[f"thigh_{n}"] = box(la, lb, KNEE[0], HIP[0], 0, D)
         shin = box(la, lb, 12.0, KNEE[0], 0, D)
         foot = box(la, lb, 2.0, 12.5, 0, FOOT_Z)        # tailgate height = bed wall height
         parts[f"shin_{n}"] = shin + foot
-        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, (-30, 30), 9.0, 1))
-        joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, (0, 90), 9.0, 1))
+        joints.append((f"hip_{n}", "torso", f"thigh_{n}", HIP[0], HIP[1], la, lb, RANGES.get('hip', (-30, 30)), 9.0, 1))
+        joints.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE[0], KNEE[1], la, lb, RANGES.get('kn', (0, 90)), 9.0, 1))
     JMETA.clear()
     for name, pa, ch, y, z, x0, x1, rng, R, pdir in joints:
-        JMETA[name] = dict(R=R, pdir=pdir, mid_frac=(HEAD_W / 42.0 if name == "head" else 0.42))
-        a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng, mid_frac=(HEAD_W / 42.0 if name == "head" else 0.42))
+        JMETA[name] = dict(R=R, pdir=pdir, mid_frac=(HEAD_MID / (2 * HEAD_JX) if name == "head" else 0.42))
+        a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng, mid_frac=(HEAD_MID / (2 * HEAD_JX) if name == "head" else 0.42))
         parts[pa] = (parts[pa] + a_add) - a_cut
         parts[ch] = (parts[ch] + c_add) - c_cut
     # fold the head into its pocket (print pose); in print-pose terms the head joint runs 0..180
@@ -193,7 +210,8 @@ def _pocket_roof(head, torso, c):
     over the head). Over the knuckle itself the roof is flat but KNUCKLE_GAP above the knuckle's top line."""
     from manifold3d import CrossSection as CS
     ay, az = AXIS_HEAD
-    yb = ay - HEAD_Z - 0.5
+    RK = HEAD_R or HEAD_Z
+    yb = ay - RK - 0.5
     ridge = M.extrude(CS([[(-40, GABLE_A - 40), (0, GABLE_A), (40, GABLE_A - 40), (40, 60), (-40, 60)]]), yb - 60)
     ridge = ridge.rotate([90, 0, 0]).translate([0, yb, 0])          # XZ profile extruded along -Y from y = yb
     head = head - ridge
@@ -212,7 +230,7 @@ def _pocket_roof(head, torso, c):
     pts = np.vstack(pts)
     zsign = 1.0 if pts[:, 1].max() > 5 else -1.0
     v = np.c_[pts[:, 0], np.zeros(len(pts)), zsign * pts[:, 1]]
-    hx = HEAD_W / 2 + 0.35
+    hx = max(HEAD_W, HEAD_MID) / 2 + 0.35
     xs = np.arange(-hx, hx + 0.001, 0.05)
     hmax = np.full(len(xs), -1.0)
     for i, x in enumerate(xs):
@@ -221,8 +239,8 @@ def _pocket_roof(head, torso, c):
             hmax[i] = sel[:, 2].max()
     roof = np.array([max(8.0, (hmax + ROOF_GAP - np.abs(xs - x)).max()) for x in xs])
     prof = [(xs[0], -1.0)] + list(zip(xs.tolist(), roof.tolist())) + [(xs[-1], -1.0)]
-    pocket = M.extrude(CS([prof]) if CS([prof]).area() > 0 else CS([prof[::-1]]), yb - (T_Y1 - 38)).rotate([90, 0, 0]).translate([0, yb, 0])
-    knuck = box(-hx, hx, yb - 0.01, T_Y1 + 1, -1, az + HEAD_Z + KNUCKLE_GAP)
+    pocket = M.extrude(CS([prof]) if CS([prof]).area() > 0 else CS([prof[::-1]]), yb - (T_Y1 - POCKET_Y)).rotate([90, 0, 0]).translate([0, yb, 0])
+    knuck = box(-hx, hx, yb - 0.01, T_Y1 + 1, -1, az + RK + KNUCKLE_GAP)
     global ROOF_APEX
     ROOF_APEX = float(roof.max())
     return head, torso - pocket - knuck
@@ -315,10 +333,9 @@ def check_detents(full, joints, info, c, step=5):
 def joint_radius(name):
     """Knuckle radius of a joint (keep-out zones, rounding masks): head = HEAD_Z, wheels = tyre radius, limbs = 9."""
     if name == "head":
-        return HEAD_Z
+        return HEAD_R or HEAD_Z
     if name.startswith("wheel"):
-        import shell_t01
-        return shell_t01.WR
+        return WHEEL_R
     return 9.0
 
 
