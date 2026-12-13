@@ -5,6 +5,75 @@ Store: **Savranne Studio** on **Cults3D** (account rmznsvrn). Listings in Englis
 Rules: original designs only; show only polished results; never type passwords; publish only with owner OK
 (owner said 2026-11-23: "upload everything except the flexi animals", then "produce and upload, produce and upload").
 
+## >>> SON DURUM 2026-12-13 — YENİ HESAP/OTURUM BURADAN BAŞLAR (ShiftBots dönüşen robot) <<<
+Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli bölümler ayrıntı/geçmiş içindir.
+
+### Kurulum ve komutlar
+- `pip install --break-system-packages manifold3d trimesh scipy numpy bpy build123d mujoco`
+- Hızlı kontrol (~5 s, aile adı ilk argüman): `ROUND=0 python3 system/factory.py <aile> --name <ad>q --step 15 --clear 0.30 --no-export`
+  Aileler: `pickup` (T-01), `ridgeback` (T-03), `sirocco` (T-04), `sirocco2` (T-05). Çıkış kodu 1 = hiçbir şey gösterilmez/satılmaz.
+- Tam kontrol + STL/3MF + ilan: `python3 system/factory.py <aile> --name <ad>` (T-01 için `--render` ile görseller de).
+- Premium render: `ROUND=0.6 python3 system/render_pro.py <aile> --name <ad> --res 1000 --spp 72 --only robot,vehicle,rear,terrain,steps,colors,anim`
+  (çıktı system/out/pro/<ad>/). Hızlı önizleme: `ROUND=0 python3 system/preview.py /tmp/pv.png`.
+- Görsel taslaklar (onaysız): renders/wip/t03, t04, t05. Onaylı T-01 görselleri: renders/t01_*.
+
+### Sahibin geçerli kuralları (Ramazan)
+- Ona HER ZAMAN Türkçe, kısa yaz; yazması gereken her değer ayrı kopyalanabilir satırda.
+- Eleştirmen puanı **9**'un altındaki hiçbir görseli ona gösterme (eşik önce 9.5'ti, 12-13'te "en yüksek puanı hangi yöntem
+  veriyorsa onu kullan, 9 da olur" dedi; "hedefi düşürme, 9'a nasıl ulaşılır araştır" dedi).
+- Beklemeden kendin yinele: her turda en zayıf noktayı düzelt, tekrar ölç ("yüksek hedefle, kendin yinele").
+- STL/3MF üretimi ancak o görselleri onayladıktan sonra. Cults3D'de yayın ancak onun tam metin/görsel onayıyla.
+- PR'ları kontroller geçince kendin birleştir (squash). Force push / geçmiş yeniden yazma yok.
+- Limit bitince kaydet, notları güncelle, sıfırlanınca devam et.
+- T-01 Cults3D ilanı (5 USD) onun Chrome'unda yarıya kadar dolduruldu, YAYINLANMADI. "Made with AI" kutusu işaretli bırakıldı.
+
+### Denemeler ve puanlar (bağımsız eleştirmen ajanı, 10 üzerinden)
+| Model | Ne denendi | Puan | Eleştirmenin ana itirazları |
+|---|---|---|---|
+| T-01 pickup (PR #8, main) | Robot-önce iskelet, tek parça print-in-place, klik eklemler, dönen tekerlek | 5–6 → 6–7 | Kabin gövde büyük, kollar kısa blok, kafa küçük/arkada; araçta çamurluk yok, kasa iki yarım; menteşe yığınları açıkta |
+| T-03 Ridgeback | Yeni oranlar, kafes kask, büyük teker, kaput omurgası, foto-gerçek render_pro | 5.6 → 5.8 → 6.3 → 6.3 | Araçta kabin hacmi yok (tavan = robot karnı), tekerlekler gövde dışında, göğüste ön cam (G1 kalıbı), ilk kafa Optimus'a benzedi |
+| T-04 Sirocco | Araç tipini değiştirdi: çöl buggy'si (kabin/ön cam yok, dış teker doğal) | 6.4 → 6.2 | Aynı bant; omuz/baldır tekerleği + kaput=göğüs formülü, ilkel kutu formlar, açık menteşeler |
+| T-04 hibrit | Print-in-place çekirdek + takılır zırh (omuzluk, baldır, diz, ayak), yeni gözlük/maske kafa | 5.4 | Araç modunda arka aksın arkasında iki bacak kutusu görünüyor; G1 formülü; ilkel formlar |
+| T-05a Sirocco Mk2 | ÖNCE ARAÇ: SDF ile tek parça yumuşak buggy gövdesi, panel ek yerlerinden zırha bölündü | 5.8 / 5.8 (2 eleştirmen) | Arkada iki bacak bloğu + orta boşluk, alçak şasi, önde kalın tambur, ortada çift şerit (Bumblebee çağrışımı), ince ayak |
+| T-05b | Düzeltmeler koda yazıldı, HİÇ ÇALIŞTIRILMADI | — | (aşağıda "Sıradaki adım") |
+
+### Öğrenilenler
+- **Ne puanı artırmadı:** boya, ışık, kamera, renk şeması, küçük detay/çıkartma eklemek. 6.3 civarında tavan yapıyor.
+- **Ne artırdı:** yalnızca yapısal yerleşim değişiklikleri (oranlar, teker çapı/konumu, gövde hacmi). Puanı belirleyen siluet.
+- **Kök neden:** robotu önce tasarlayıp aracı ondan türetiyorduk → araç modunda bacaklar, göğüs, omuz tekerleği görünüyor.
+  Sektör (Hasbro) önce aracı tasarlar, robotu araç panellerinden türetir. T-05 bu yüzden "önce araç" yöntemine geçti.
+- **Pazar:** en çok indirilen print-in-place dönüşenler basit ve kutu gibi (ör. Mocodroid truck ~5.4k indirme). Eleştirmen
+  ise perakende oyuncakları (Hasbro) ölçüt alıyor → 9 = piyasadaki baskı modellerinin çok üstü demek. 3 eleştirmenin tahmini
+  tavanı bu yöntemle 7.8–8.9; 9 garantisi yok. Ayrıntı: research/2026-12-08_transforming_robots_market_and_engineering.md.
+- **Eleştirmen gürültüsü:** sıfırdan başlatılan eleştirmenler arasında ±0.5–1 puan oynama var. Her turda SABİT tek ölçüt
+  (6 maddelik rubrik) kullan ve 2–3 eleştirmenin ortalamasını al; tek puanla karar verme.
+- **Yöntemler:** SDF modelleme manifold3d `Manifold.level_set` ile çalışıyor (~35 s/parça, sonuç out/sdf_cache'de önbellekli,
+  SDF_VERSION değişince yeniden hesap). GitHub'daki hazır bir SDF kütüphanesini git-URL ile pip kurmak güvenlik kontrolüne
+  takıldı (kurulmadı). CadQuery bozuk → build123d kullan. Blender bpy 5.3 headless render çalışıyor.
+- **9 için gerekenler (eleştirmenlerin ortak görüşü):** bacakların şasi altına katlandığı yeni yerleşim, çok parçalı takılır
+  zırh (pim/yuva), gerçek yüzey modelleme (subdivision / SDF), omuz tekerleği + kaput=göğüs (G1) formülünden çıkmak.
+
+### Teknik tuzaklar
+- Otomatik boşluk (auto_clear): "her açıda tüm parçaların birleşimini oy" sürümü 15 GB belleği aştı (OOM). HEDEFLİ sürüm:
+  eklemi süpür, yalnız çarpışan çiftte hareket eden parçayı ±yarım adım zırhtan oy → ~2 dk.
+- Boşluklar: eklemler 0.25 / 0.30 / 0.35 mm üç ayrı sürüm (hepsi kontrolden geçmeli). Zırh ile diğer parçalar arası 0.35 mm
+  (6 yönlü öteleme ile oyma). Son ölçümde zırh–kafa arası ~0.95 mm³ temas kaldı → kafaya karşı da 0.35 mm boşluk şart.
+- Arka çamurluk uçları tabana inmemeli (robot y-min yüzünde duruyor; tabanda plaka kalırsa denge bozulur).
+- Kafa menteşe dili (HEAD_MID) kafa cebinden geniş olmalı; yoksa klik tümseği değmez (max_click_interference 0 = bozuk klik).
+- CrossSection çokgeni saat yönündeyse alanı 0 çıkar (sessizce boş kesim) → alan > 0 kontrol et.
+- Uzuvlardaki detay eklem süpürmesini değiştirir: her kabuk değişikliğinden sonra factory'yi yeniden çalıştır.
+- Bilinen kusurlar: T-04 arka teker içinde gri üçgen (boolean artığı); T-01/T-03 kafası katlıyken z≈0.5'ten başlıyor
+  (zararsız, ileride HEAD_DZ ile z_min=0). Zırh pim/yuva bağlantısı ve zırhın ayrı STL dışa aktarımı YAZILMADI.
+
+### SIRADAKİ ADIM (T-05, sahip "devam" derse ya da yinelemeye devam ederken)
+1. `ROUND=0 python3 system/factory.py sirocco2 --name t05q --step 15 --clear 0.30 --no-export`
+2. Hataları düzelt: önce zırh–kafa teması (0.35 mm boşluk), sonra R19 teker ile kol/bacak çarpışması, bash-bar'ın kafa
+   hareket yolunda oyulup oyulmadığı. Geçince 0.25 ve 0.35 ile de çalıştır.
+3. Render (`render_pro.py sirocco2 --name t05b ...`) → 2–3 bağımsız eleştirmen, aynı 6 maddelik rubrik, ortalama al.
+4. Ortalama ≥ 9 ise görselleri sahibe göster; değilse en zayıf maddeyi düzelt, tekrar ölç. 2 turdur artmıyorsa (plato) sahibe
+   kısa durum + seçenek yaz (bacaklar şasi altına katlanan yeni yerleşim).
+5. Onaydan sonra: zırh pim/yuva + ayrı zırh STL'i, tam kontrol, STL/3MF, ilan, Cults3D (sahibin onayıyla).
+
 ## Current goal (2026-11-23)
 1. Upload ready products (models/MORNING.md table) to Cults3D.
 2. Make ARTIST-QUALITY products: detailed sculpted dragons, very realistic human figures
@@ -20,7 +89,7 @@ Rules: original designs only; show only polished results; never type passwords; 
 - Bases: models/bases/gen.py (manifold3d). Markers: models/markers/gen.py (build123d + DejaVu fonts).
 - Flexi (print-in-place): models/flexi/gecko2.py (joint system + builder), dragon.py, axolotl.py, shark.py.
   design-critic said v1 looked mechanical; v2 domed. Owner: redo dragons much more detailed before upload.
-- Robot ShiftBots (T-01/T-02): paused.
+- Robot ShiftBots: see "SON DURUM 2026-12-13" at the top.
 
 ## Pipeline that works
 - Geometry: Blender bpy 5.3 headless via system/kit.py helpers (box/cyl/prism/cut/groove_ring, studio()),
