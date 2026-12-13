@@ -38,7 +38,7 @@ Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli 
 | T-04 hibrit | Print-in-place çekirdek + takılır zırh (omuzluk, baldır, diz, ayak), yeni gözlük/maske kafa | 5.4 | Araç modunda arka aksın arkasında iki bacak kutusu görünüyor; G1 formülü; ilkel formlar |
 | T-05a Sirocco Mk2 | ÖNCE ARAÇ: SDF ile tek parça yumuşak buggy gövdesi, panel ek yerlerinden zırha bölündü | 5.8 / 5.8 (2 eleştirmen) | Arkada iki bacak bloğu + orta boşluk, alçak şasi, önde kalın tambur, ortada çift şerit (Bumblebee çağrışımı), ince ayak |
 | T-05b | R19 teker, bash-bar, LED bar, kuyruk paneli (kontroller 0.25/0.30/0.35 GEÇTİ) | 5.2 / 4.4 → 4.8 | Çamurluk parçaları kopuk/havada, boya lekeleri, araç arkasında iki ayak bloğu, yan tarafta yumruk, kokpit/roll-cage yok, G1 formülü |
-| T-05c | Zırhta küçük adacıklar silindi (her zırh tek parça), çamurluk dudağı boyası kaldırıldı (dal t05c-cleanup) | 5.1 / 4.9 → 5.0 | Aynı yapısal itirazlar; kaputun ön kenarında yırtık görünüm, arka çıkartmalar bozuk. PLATO. |
+| T-05c | Zırhta küçük adacıklar silindi (her zırh tek parça), çamurluk dudağı boyası kaldırıldı | 5.1 / 4.9 → 5.0 | Aynı yapısal itirazlar; kaputun ön kenarında yırtık görünüm, arka çıkartmalar bozuk. PLATO → T-06'ya geçildi. |
 
 ### Sabit eleştirmen ölçütü
 - research/critic_rubric.md (2026-12-13): 6 madde + puan çapaları (5 = sıradan baskı modeli, 7 = Cults3D'nin en iyi %10'u,
@@ -73,14 +73,37 @@ Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli 
 - Bilinen kusurlar: T-04 arka teker içinde gri üçgen (boolean artığı); T-01/T-03 kafası katlıyken z≈0.5'ten başlıyor
   (zararsız, ileride HEAD_DZ ile z_min=0). Zırh pim/yuva bağlantısı ve zırhın ayrı STL dışa aktarımı YAZILMADI.
 
-### SIRADAKİ ADIM (T-05, sahip "devam" derse ya da yinelemeye devam ederken)
-1. `ROUND=0 python3 system/factory.py sirocco2 --name t05q --step 15 --clear 0.30 --no-export`
-2. Hataları düzelt: önce zırh–kafa teması (0.35 mm boşluk), sonra R19 teker ile kol/bacak çarpışması, bash-bar'ın kafa
-   hareket yolunda oyulup oyulmadığı. Geçince 0.25 ve 0.35 ile de çalıştır.
-3. Render (`render_pro.py sirocco2 --name t05b ...`) → 2–3 bağımsız eleştirmen, aynı 6 maddelik rubrik, ortalama al.
-4. Ortalama ≥ 9 ise görselleri sahibe göster; değilse en zayıf maddeyi düzelt, tekrar ölç. 2 turdur artmıyorsa (plato) sahibe
-   kısa durum + seçenek yaz (bacaklar şasi altına katlanan yeni yerleşim).
-5. Onaydan sonra: zırh pim/yuva + ayrı zırh STL'i, tam kontrol, STL/3MF, ilan, Cults3D (sahibin onayıyla).
+### Bu oturumda öğrenilenler (2026-12-13 akşam, T-05b/T-05c → T-06 kararı)
+- **YAPMA — yüzey temizliği ile puan arama:** T-05b'den T-05c'ye kopuk zırh adacıkları silindi, boya lekeleri azaldı → 4.8'den
+  5.0'a (eleştirmen gürültüsü içinde, yani artış YOK). Neden: eleştirmenler her seferinde aynı YAPISAL itirazları yazıyor;
+  kusur temizlemek bu itirazların hiçbirini kaldırmıyor. Plato kuralı burada devreye girdi.
+- **YAPMA — aynı yerleşimde detay eklemek:** R19 teker, bash-bar, LED bar, kuyruk paneli (T-05b) puanı düşürdü (5.8 → 4.8).
+  Yeni parçalar yeni kusur (kopuk çamurluk, leke) getirdi; siluet değişmedi.
+- **YAP — her turda 5 sabit yapısal itirazı kontrol et** (T-03'ten T-05c'ye her eleştirmende tekrarlandı):
+  1. Araç modunda kokpit/roll-cage yok → araç "yassı kızak" gibi okunuyor.
+  2. Araç arkasında iki ayak bloğu, yanda yumruk görünüyor (robot araçtan sızıyor).
+  3. G1 formülü: omuzda teker + kaput = göğüs + gözlüklü kafa → özgün sayılmıyor, Transformers çağrışımı.
+  4. İlkel kutu formlar, yırtık kaput kenarı.
+  5. Robot duruşu dar/sert, ayaklar eğik; süspansiyon kolu, yerden yükseklik, alt koruma plakası yok.
+  Bu beşi çözülmeden boya/ışık/kamera/detay işine girme.
+- **Sabit ölçüt işe yaradı:** research/critic_rubric.md ile iki eleştirmen arası fark 0.2–0.8'e indi (önce ±1).
+- **Sahibin eşiği (13 Aralık 19:53/19:55):** ilk hedef ortalama > 8.5 → görseller sahibe gösterilir; sonra 8.9.
+- **Push izni nasıl çözüldü:** oturumun depo listesinde shiftbots yoktu → push 403 ("not in this session's authorized
+  repository set"). Otomatik mod add_repo(push) isteğini ilk seferde engelledi. Sahip açıkça "yazma izni veriyorum" yazınca
+  add_repo(owner, repo, access=push) yeniden çağrıldı ve push çalıştı. Ders: izin yoksa işi yerel dalda tut,
+  /mnt/project-files/shiftbots/ altına patch kopyala, sahipten açık yazılı izin iste; aynı isteği izinsiz tekrar etme.
+
+### T-06 KARARI (sahip 2026-12-13: "T-06'ya başla") — SIRADAKİ ADIM BURADAN
+Gerekçe: T-01..T-05c'de puanı yalnız yerleşim değiştirdi; T-05 yerleşimi 2 turdur artmıyor (plato). Yukarıdaki 5 yapısal
+itirazı doğrudan hedefleyen YENİ yerleşim:
+- Bacaklar şasinin ALTINA katlanır (araç arkasında ayak bloğu kalmaz; ayaklar alt koruma plakası olur).
+- Tekerlekler omuzda DEĞİL: sırtta/kalçada (G1 kalıbından çıkış).
+- Robotun sırtından açılan kokpit + roll-cage (araç modunda gerçek kabin hacmi).
+- Eller önkol içine gizlenir (araç yanında yumruk görünmez).
+- Kaput ≠ göğüs; özgün kafa (gözlük + maske değil). Kimlik: çöl buggy'si.
+Yapılacaklar: system/shell_t06.py + factory FAMILIES'e yeni aile, gerekirse skeleton'a yeni eklem → hızlı kontrol 0.25/0.30/0.35
+→ render → 2 eleştirmen (aynı rubrik) → en zayıf maddeyi düzelt. >8.5 olunca koordinatöre bildir (sahibe gösterilir), 8.9'a devam.
+Onaydan sonra: zırh pim/yuva + ayrı zırh STL'i, tam kontrol, STL/3MF, ilan, Cults3D (sahibin onayıyla).
 
 ## Current goal (2026-11-23)
 1. Upload ready products (models/MORNING.md table) to Cults3D.
