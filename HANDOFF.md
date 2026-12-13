@@ -393,3 +393,12 @@ Sahip T-03'ü onaylamadı ("9.5 alacak bir tasarım yap"). Dal `t04-buggy` (t03-
 - Bilinen kusur: arka tekerlek içinde gri üçgen görünüyor (rear render) — boolean artığı, düzeltilmedi.
 - Not: T-01/T-03 kafası katlı halde z=0.4–0.5'ten başlıyor (yatağa 0.5 mm boşlukla) — ilk katmanlar yatağa sarkar, başka
   parçaya kaynamaz; zararsız ama ileride HEAD_DZ ile z_min = 0 yapılmalı.
+- Hibrit tur (aynı gün, sahibin "en yüksek puan hangisiyse, 9 da olur" kararı sonrası): factory'ye takılır zırh desteği
+  (shell.ARMOR → tüm süpürme/poz/denge kontrollerinde var, baskı kontrolleri yalnız çekirdekte; render_pro zırhı
+  parçaya birleştiriyor). T-04 zırhları: ön çamurluk = omuzluk (torso), arka çamurluk = baldır koruması, diz ve ayak kapağı;
+  yeni kafa (gözlük + solunum maskesi + atkı), 3 ton malzeme (gunmetal FRAME, açık jant). Kontroller GEÇTİ.
+  Eleştirmen: 5.4 (bu eleştirmen daha sert; 3 eleştirmen 5.4–6.4 arası, ölçüm oynaklığı ±0.5–1).
+  Ortak engel: araç modunda robot bacakları (arka aksın arkasında iki kutu) görünüyor, kaput=göğüs + omuz tekerleği G1
+  formülü, ilkel formlar. Eleştirmen tavanı 7.8–8.9. 9 için: bacakların şasi altına katlandığı yeni yerleşim + çok
+  parçalı zırh + gerçek yüzey modelleme (Blender subdivision) gerekir — çok günlük iş, garantisi yok.
+  Zırh parçalarının pim/yuva bağlantısı ve ayrı STL dışa aktarımı henüz yazılmadı.

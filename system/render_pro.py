@@ -15,7 +15,7 @@ import factory as F, skeleton as S
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = 0.01
-MATS = ["BASE", "RUBBER", "RIM", "GLASS", "LED", "FRAME", "TAIL", "EYE", "ACCENT", "STEEL", "AMBER", "JOINT", "CHROME"]
+MATS = ["BASE", "RUBBER", "RIM", "GLASS", "LED", "FRAME", "TAIL", "EYE", "ACCENT", "STEEL", "AMBER", "JOINT", "CHROME", "CLOTH"]
 PART_MAT = {"torso": "PAINT", "head": "PAINT", "upper": "PAINT", "fore": "PAINT", "thigh": "PAINT", "shin": "PAINT",
             "wheel": "RUBBER"}
 SCHEMES = {   # paint, stripe/secondary, accent metal, eye
@@ -285,17 +285,18 @@ def materials(scheme, decal_imgs):
     b.inputs["Specular IOR Level"].default_value = 0.06     # rubber: almost no sheen (was reading as plastic)
     _noise_bump(nt, b, 700.0, 0.12)
     out["RUBBER"] = m
-    out["RIM"] = worn("rim", (0.035, 0.036, 0.04), (0.5, 0.5, 0.52), 0.34)
+    out["RIM"] = worn("rim", (0.16, 0.165, 0.175), (0.62, 0.62, 0.64), 0.3)
     out["GLASS"] = simple("glass", (0.012, 0.022, 0.03), 0.6, 0.04, coat=1.0, ao=0)
     out["LED"] = simple("led", (0.9, 0.92, 0.95), 0.6, 0.08, emit=(1.0, 0.95, 0.85), estr=3.5, ao=0)
     out["AMBER"] = simple("amber", (1, 0.4, 0.02), 0, 0.2, emit=(1, 0.38, 0.03), estr=5.0, ao=0)
     out["TAIL"] = simple("tail", (0.8, 0.02, 0.02), 0, 0.15, emit=(1, 0.04, 0.02), estr=5.0, ao=0)
     out["EYE"] = simple("eye", sc["eye"], 0, 0.2, emit=sc["eye"], estr=14.0 if EYE_ON[0] else 0.0, ao=0)
-    out["FRAME"] = simple("frame", (0.018, 0.018, 0.02), 0.0, 0.5, bump=(450.0, 0.05), ao=0.55)
+    out["FRAME"] = simple("frame", (0.045, 0.047, 0.052), 0.75, 0.36, bump=(450.0, 0.04), ao=0.55)     # satin gunmetal
     out["ACCENT"] = simple("accent", (0.86, 0.87, 0.89), 1.0, 0.16, ao=0.4, aniso=0.4)
     out["STEEL"] = worn("steel", (0.32, 0.33, 0.35), (0.72, 0.72, 0.74), 0.28)
     out["JOINT"] = worn("joint", (0.07, 0.075, 0.085), (0.42, 0.42, 0.44), 0.3)
     out["CHROME"] = simple("chrome", (0.95, 0.95, 0.96), 1.0, 0.05, ao=0.3)
+    out["CLOTH"] = simple("cloth", sc.get("cloth", (0.30, 0.085, 0.02)), 0.0, 0.88, bump=(260.0, 0.35), ao=0.7)
     return out
 
 
@@ -353,7 +354,8 @@ class Model:
 
     def __init__(self, family, clear=0.30, scale=1.0):
         self.family = family
-        self.parts, self.joints, _ = F.make(family, scale, clear)
+        self.parts, self.joints, ex = F.make(family, scale, clear)
+        self.parts = F.with_armor(self.parts, ex.get("armor", {}))
         shell = importlib.import_module(F.FAMILIES[family]["shell"])
         self.wheels = [(p, x0 * scale, x1 * scale, y * scale, z * scale, r * scale) for p, x0, x1, y, z, r in shell.WHEELS]
         self.zones = [(p, m) + tuple(v * scale for v in b) for p, m, *b in shell.ZONES]

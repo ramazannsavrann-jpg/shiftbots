@@ -112,11 +112,22 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
         bed = S.box(-500, 500, -500, 500, 0, 500)
         parts = {k: v ^ bed for k, v in parts.items()}        # rounding can leave 1e-6 mm below the bed
     full, nob, det = S.detents(parts, joints, cs)
+    # hybrid families: snap-on armour (printed separately, glued/pegged on after printing). It moves with its part,
+    # so every sweep, pose and the stability check include it; the print-in-place checks use the core only.
+    import importlib
+    armor = dict(getattr(importlib.import_module(fam["shell"]), "ARMOR", {}) or {})
+    if armor and round_r > 0:
+        armor = round_edges(armor, joints, round_r / scale, cs)
     if scale != 1.0:
         full = {k: v.scale([scale] * 3) for k, v in full.items()}
         nob = {k: v.scale([scale] * 3) for k, v in nob.items()}
+        armor = {k: v.scale([scale] * 3) for k, v in armor.items()}
         joints = [(n, pa, ch, y * scale, z * scale, x0 * scale, x1 * scale, rng) for n, pa, ch, y, z, x0, x1, rng in joints]
-    return full, joints, {"nobump": nob, "detents": det}
+    return full, joints, {"nobump": nob, "detents": det, "armor": armor}
+
+
+def with_armor(parts, armor):
+    return {k: (v + armor[k]) if k in armor else v for k, v in parts.items()}
 
 
 def clamp_pose(joints, angles):
@@ -170,10 +181,17 @@ def stability(parts, joints):
 def check(full, joints, clear, step, extra):
     """full = print geometry (with detent bumps); sweeps and poses use the bump-free copy, the detents are checked
     separately (their small interference between notches is the click)."""
-    parts = extra["nobump"]
+    core = extra["nobump"]
+    armor = extra.get("armor", {})
+    parts = with_armor(core, armor)
     rep = {"joint_sweeps": {}, "poses": {}}
     fails = []
     base = S.validate(parts, joints, step=step)
+    if armor:                                   # printed gaps / one-body rule are about the print-in-place core
+        P0 = S.pose(core, joints, {})
+        base["printed_pose_gaps"] = {j[0]: round(P0[j[1]].min_gap(P0[j[2]], 2.0), 3) for j in joints}
+        base["bodies"] = {n: len(p.decompose()) for n, p in core.items()}
+        rep["armor_pieces"] = {n: len(a.decompose()) for n, a in armor.items()}
     ok = True
     for j in joints:
         r = base[j[0]]
@@ -228,7 +246,7 @@ def check(full, joints, clear, step, extra):
             ok &= _r
             if not _r: fails.append('v > 1.0')
     rep["wheel_capture_overlap_mm3"] = cap
-    st = stability(full, joints)
+    st = stability(with_armor(full, armor), joints)
     rep["stability"] = st
     _r = bool(st["stands"])
     ok &= _r

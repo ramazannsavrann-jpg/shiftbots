@@ -17,9 +17,81 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skeleton as S
 from skeleton import box, rotx
 from shell_t01 import cylx, keepout, spin_wheel, WHEEL_TC, WHEEL_RC
-from shell_t03 import ell, prism_x, prism_y, cyl_y, head_builder
+from shell_t03 import ell, prism_x, prism_y, cyl_y
+
+
+def tube(p0, p1, r, seg=14):
+    """Round bar between two points (hull of two spheres)."""
+    return M.hull(M.sphere(r, seg).translate(list(p0)) + M.sphere(r, seg).translate(list(p1)))
+
+
+def head_builder(c):
+    """Robot-pose head (stands above the hinge axis, face = +Z). Desert-runner helmet: rounded dome, dark face
+    recess with two round goggle lenses (glow), respirator with twin side filters ('mandibles'), goggle strap,
+    neck scarf panel with folds at the back. Original: no faceplate grille/crest/antennae (no Transformers face)."""
+    ay, az0 = S.AXIS_HEAD
+    HW = S.HEAD_W / 2
+    az = az0 + 2.0
+    y0 = ay + 5.5
+    HZ = 9.0
+    HEAD_ZONES.clear()
+    neck = box(-5.6, 5.6, ay, ay + 8.0, az0 - 4.6, az0 + 5.6) + cylx(-6.4, 6.4, ay + 6.0, az0 + 1.0, 4.6, 48)
+
+    def shell(d, seg=56):
+        return M.batch_hull([ell(0, y0 + 3.0, az - 0.6, HW - 2.8 + d, 3.0 + d, HZ - 1.6 + d, seg),
+                             ell(0, y0 + 11.0, az, HW - 0.4 + d, 5.0 + d, HZ - 0.2 + d, seg),
+                             ell(0, y0 + 19.5, az - 0.2, HW - 0.6 + d, 5.4 + d, HZ - 0.5 + d, seg),
+                             ell(0, y0 + 26.5, az - 1.2, HW - 3.4 + d, 3.6 + d, HZ - 2.4 + d, seg)])
+    sk = shell(0.0)
+    zf = az + HZ                                       # face plane (robot front)
+    # face recess (dark): goggles band + respirator, framed by the helmet rim
+    face = M.hull(box(-HW + 2.6, HW - 2.6, y0 + 4.0, y0 + 19.6, zf - 3.2, zf + 3) + box(-HW + 4.2, HW - 4.2, y0 + 2.0, y0 + 21.0, zf - 1.8, zf + 3))
+    helmet = sk - face
+    HEAD_ZONES.append(("FRAME", (-HW + 2.4, HW - 2.4, y0 + 1.8, y0 + 21.2, zf - 3.4, zf + 3)))
+    # goggles: two round lens barrels + steel rims, strap band around the dome
+    gy = y0 + 15.2
+    for gx in (-5.2, 5.2):
+        barrel = M.cylinder(3.0, 3.7, 3.7, 40).translate([gx, gy, zf - 3.3])
+        rim = M.cylinder(0.8, 3.9, 3.9, 40).translate([gx, gy, zf - 0.8]) - M.cylinder(2, 3.0, 3.0, 40).translate([gx, gy, zf - 1.0])
+        lens = M.cylinder(0.6, 3.0, 3.0, 40).translate([gx, gy, zf - 0.9])
+        helmet = helmet + barrel + rim + lens
+        HEAD_ZONES.append(("STEEL", (gx - 4.0, gx + 4.0, gy - 4.0, gy + 4.0, zf - 0.85, zf + 0.1)))
+        HEAD_ZONES.append(("EYE", (gx - 3.05, gx + 3.05, gy - 3.05, gy + 3.05, zf - 0.95, zf - 0.25)))
+    helmet = helmet + box(-1.4, 1.4, gy - 1.2, gy + 1.2, zf - 3.3, zf - 1.0)          # goggle bridge
+    strap = (shell(0.55, 48) - sk) ^ box(-HW - 2, HW + 2, gy - 1.5, gy + 1.5, az - HZ - 2, zf - 2.0)
+    helmet = helmet + strap
+    HEAD_ZONES.append(("FRAME", (-HW - 1.5, HW + 1.5, gy - 1.6, gy + 1.6, az - HZ - 2, zf - 1.9)))
+    # respirator: rounded centre canister with slots + twin angled side filters
+    ry = y0 + 7.6
+    resp = M.hull(box(-3.4, 3.4, ry - 3.4, ry + 3.0, zf - 3.2, zf - 2.0) + box(-2.6, 2.6, ry - 2.6, ry + 2.3, zf - 0.6, zf - 0.5))
+    for k in range(4):
+        resp = resp - box(-2.2, 2.2, ry - 2.0 + k * 1.2, ry - 1.6 + k * 1.2, zf - 1.2, zf + 1)
+    helmet = helmet + resp
+    HEAD_ZONES.append(("STEEL", (-3.6, 3.6, ry - 3.6, ry + 3.2, zf - 3.3, zf - 0.4)))
+    for sx in (-1, 1):
+        flt = M.cylinder(3.0, 2.0, 2.0, 32).rotate([0, sx * 28, 0]).translate([sx * 6.6, ry - 0.6, zf - 3.4])
+        flt = flt - M.cylinder(1.0, 1.2, 1.2, 24).rotate([0, sx * 28, 0]).translate([sx * 7.4, ry - 0.6, zf - 1.2])
+        helmet = helmet + flt
+        HEAD_ZONES.append(("ACCENT", (sx * 6.6 - 3.2, sx * 6.6 + 3.2, ry - 2.8, ry + 1.6, zf - 3.5, zf + 0.2)))
+    # helmet ridge (single low dorsal ridge front-to-back, not a crest) + ear vents
+    ridge = (shell(0.8, 48) - sk) ^ box(-0.9, 0.9, y0 + 20.0, y0 + 40, az - HZ, zf + 2)
+    helmet = helmet + ridge
+    for sx in (-1, 1):
+        for k in range(3):
+            helmet = helmet - box(min(sx * (HW - 1.5), sx * (HW + 2)), max(sx * (HW - 1.5), sx * (HW + 2)), y0 + 9.5 + k * 1.6, y0 + 10.2 + k * 1.6, az - 3.0, az + 2.0)
+    # neck scarf (shemagh) at the back/bottom: draped panel with folds
+    scarf = M.hull(box(-HW + 1.0, HW - 1.0, y0 - 1.0, y0 + 6.0, az0 - 4.4, az - 2.0) + box(-HW + 3.0, HW - 3.0, y0 + 7.5, y0 + 8.0, az0 - 4.0, az - 4.0))
+    for k in range(5):
+        fx = -HW + 4.0 + k * (2 * HW - 8.0) / 4
+        scarf = scarf + tube((fx, y0 - 0.6, az0 - 4.0), (fx * 0.9, y0 + 7.0, az0 - 3.4), 0.8, 10)
+    helmet = helmet + scarf
+    HEAD_ZONES.append(("CLOTH", (-HW - 0.5, HW + 0.5, y0 - 1.6, y0 + 8.4, az0 - 6, az - 1.8)))
+    S.VISOR = (0, 0, 0, 0, 0, 0)
+    return neck, helmet
 
 ZONES = []          # (part, material, x0, x1, y0, y1, z0, z1) in the print pose
+ARMOR = {}          # snap-on armour per part (print pose), printed separately (hybrid scheme, T-04 pass 3)
+HEAD_ZONES = []     # (material, box in ROBOT pose) for the head, folded in dress()
 WHEEL_JOINTS = []
 WHEELS = []
 WR = 17.0
@@ -33,11 +105,6 @@ DECK = 30.0          # side deck height (vehicle top beside the core)
 REAR = 32.0          # rear deck / firewall height
 CORE_TOP = 34.6      # power-core module top (robot: chest plate)
 HOOP_Y = (87.8, 91.0)
-
-
-def tube(p0, p1, r, seg=14):
-    """Round bar between two points (hull of two spheres)."""
-    return M.hull(M.sphere(r, seg).translate(list(p0)) + M.sphere(r, seg).translate(list(p1)))
 
 
 def zone(part, mat, *b):
@@ -206,15 +273,8 @@ def dress(parts, joints, c=None):
 
     def fold(x0, x1, y0_, y1_, z0, z1):
         return (x0, x1, 2 * ay - y1_, 2 * ay - y0_, 2 * az - z1, 2 * az - z0)
-    zone("head", "FRAME", *fold(*S.HEAD_SNORKEL))
-    for xa_, xb_ in S.HEAD_CAGE:
-        zone("head", "FRAME", *fold(xa_, xb_, ay + 5.5 + 16.0 + 2.0, ay + 60, 0, 60))
-    zone("head", "FRAME", *fold(-S.HEAD_W / 2, S.HEAD_W / 2, ay + 5.5 + 21.6, ay + 5.5 + 24.0, S.AXIS_HEAD[1] + 2.0 + 2.0, 60))
-    px, py, pz, pr = S.HEAD_PODS
-    zone("head", "STEEL", *fold(-S.HEAD_W, -px, py - pr, py + pr, pz - pr, pz + pr))
-    zone("head", "STEEL", *fold(px, S.HEAD_W, py - pr, py + pr, pz - pr, pz + pr))
-    vx0, vx1, vy0, vy1, vz0, vz1 = S.VISOR
-    zone("head", "EYE", vx0 - 0.2, vx1 + 0.2, 2 * ay - vy1 - 0.1, 2 * ay - vy0 + 0.1, 2 * az - vz1 - 0.1, 2 * az - vz0 + 0.1)
+    for mat, bb in HEAD_ZONES:
+        zone("head", mat, *fold(*bb))
     # ================================================================ arms: front suspension (upper) + side pods (fore)
     WY = S.SH[0] - 11.0
     for s, n in ((1, "R"), (-1, "L")):
@@ -396,6 +456,63 @@ def dress(parts, joints, c=None):
             xc0, xc1 = sorted((xo_ + s * (W + c - 0.35 - WHEEL_TC - 0.05), xo_ + s * (W + c - 0.3)))
             zone(part, "CHROME", xc0, xc1, wy - WHEEL_RC - 0.1, wy + WHEEL_RC + 0.1, WR - WHEEL_RC - 0.1, WR + WHEEL_RC + 0.1)
     WHEEL_JOINTS[:] = new_joints
+    # ================================================================ snap-on armour (hybrid scheme, printed separately)
+    ARMOR.clear()
+    arm = {}
+
+    def add(part, shape, mat=None, bb=None):
+        arm[part] = shape if part not in arm else arm[part] + shape
+        if mat:
+            zone(part, mat, *bb)
+
+    def arch(x0, x1, wy, wz, r0, r1, y_lo, y_hi, z_lo):
+        a = cylx(x0, x1, wy, wz, r1, 96) - cylx(x0 - 1, x1 + 1, wy, wz, r0, 96)
+        return a ^ box(x0 - 1, x1 + 1, y_lo, y_hi, z_lo, 80)
+    for s, n in ((1, "R"), (-1, "L")):
+        # front fender + shoulder flare on the torso (vehicle: wheel arch over the front wheel / robot: broad shoulder pad)
+        x_in, x_w = s * (hw - 0.2), s * (S.ARM_X[1] + 0.3 + 7.0 + 1.6)        # torso side .. beyond the tyre
+        xa_, xb_ = sorted((s * (S.ARM_X[1] - 1.5), x_w))
+        fa = arch(xa_, xb_, WY, WR, WR + 1.6, WR + 4.4, WY - 12.0, S.T_Y1 - 3.5, 27.0)
+        shelf = M.hull(box(*sorted((x_in, s * (S.ARM_X[1] - 1.0))), WY - 9.5, WY + 14.0, 27.6, 30.6) +
+                       box(*sorted((x_in, s * (S.ARM_X[1] - 3.0))), WY - 8.0, WY + 11.0, 30.6, 32.0))
+        lip = arch(*sorted((x_w - s * 1.2, x_w + s * 0.4)), WY, WR, WR + 1.6, WR + 5.2, WY - 12.0, S.T_Y1 - 3.5, 27.0)
+        f = fa + shelf + lip
+        f = f - (arch(*sorted((x_w - s * 0.9, x_w - s * 0.5)), WY, WR, WR + 4.9, WR + 6, WY - 16, S.T_Y1, 26) )
+        for k in range(4):                                                   # louvres on the shelf (brake cooling)
+            yy = WY - 6.0 + k * 3.2
+            f = f - box(*sorted((s * (hw + 2.5), s * (S.ARM_X[1] - 4.0))), yy, yy + 1.0, 31.2, 40)
+        add("torso", f)
+        zone("torso", "ACCENT", *sorted((x_w - s * 1.3, x_w + s * 0.5)), WY - 16, S.T_Y1 - 3, WR + 1.0, WR + 5.4)
+        # rear fender + calf guard on the shin (vehicle: rear wheel arch / robot: armoured calf)
+        la, lb = sorted((s * S.LEG_X[0], s * S.LEG_X[1]))
+        lo_ = lb if s > 0 else la
+        WYb = 21.0
+        xr = s * (S.LEG_X[1] + 0.3 + 10.0 + 1.6)
+        ra = arch(*sorted((s * (S.LEG_X[1] - 2.0), xr)), WYb, WR, WR + 1.6, WR + 4.6, 3.0, 37.5, 27.0)
+        rlip = arch(*sorted((xr - s * 1.2, xr + s * 0.4)), WYb, WR, WR + 1.6, WR + 5.4, 3.0, 37.5, 27.0)
+        web = M.hull(box(*sorted((s * (S.LEG_X[1] - 2.0), s * (S.LEG_X[1] + 0.2))), 8.0, 34.0, 18.0, 30.0) +
+                     box(*sorted((s * (S.LEG_X[1] - 2.0), s * (S.LEG_X[1] - 0.6))), 10.0, 32.0, 30.0, 36.0))
+        rf = ra + rlip + web
+        add(f"shin_{n}", rf)
+        zone(f"shin_{n}", "ACCENT", *sorted((xr - s * 1.3, xr + s * 0.5)), 2.5, 38, WR + 1.0, WR + 5.6)
+        # foot cap (vehicle: tail spoiler lip / robot: armoured toe cap)
+        toe = M.hull(box(la + 0.4, lb - 0.4, 2.0, 12.0, S.FOOT_Z - 0.6, S.FOOT_Z) + box(la + 0.8, lb - 0.8, 2.0, 9.0, S.FOOT_Z + 3.4, S.FOOT_Z + 3.41))
+        toe = toe - box(la - 1, lb + 1, 5.2, 5.7, S.FOOT_Z + 1.6, 40)
+        add(f"shin_{n}", toe)
+        zone(f"shin_{n}", "FRAME", la, lb, 1.9, 5.3, S.FOOT_Z + 0.2, S.FOOT_Z + 3.6)
+        # knee guard on the shin top just below the knee
+        kg = M.hull(box(la + 2.0, lb - 2.0, 29.0, 38.4, 17.99, 18.0) + box(la + 3.2, lb - 3.2, 30.5, 37.2, 23.4, 23.41))
+        kg = kg - box(la - 1, lb + 1, 33.4, 33.9, 21.0, 30)
+        add(f"shin_{n}", kg)
+        zone(f"shin_{n}", "ACCENT", la + 3.0, lb - 3.0, 30.2, 37.6, 22.8, 23.6)
+    for k, a in arm.items():
+        a = (a - ko) ^ box(-200, 200, -200, 400, 0, 200)
+        a = a - P[k]
+        pcs = [p for p in a.decompose() if p.volume() > 2.0]
+        out = pcs[0]
+        for p in pcs[1:]:
+            out = out + p
+        ARMOR[k] = out
     for k in P:
         orig = parts[k]
         add = P[k] - orig
