@@ -32,8 +32,47 @@ def _pickup_dress(parts, joints, c):
     return P, joints + list(shell_t01.WHEEL_JOINTS)
 
 
+def _ridgeback_dress(parts, joints, c):
+    import shell_t03
+    P = shell_t03.dress(parts, joints, c)
+    return P, joints + list(shell_t03.WHEEL_JOINTS)
+
+
+def _sirocco_dress(parts, joints, c):
+    import shell_t04
+    P = shell_t04.dress(parts, joints, c)
+    return P, joints + list(shell_t04.WHEEL_JOINTS)
+
+
+def _sirocco_props():
+    import shell_t04
+    return shell_t04.PROPORTIONS
+
+
+def _sirocco2_dress(parts, joints, c):
+    import shell_t05
+    P = shell_t05.dress(parts, joints, c)
+    return P, joints + list(shell_t05.WHEEL_JOINTS)
+
+
+def _sirocco2_props():
+    import shell_t05
+    return shell_t05.PROPORTIONS
+
+
+def _ridgeback_props():
+    import shell_t03
+    return shell_t03.PROPORTIONS
+
+
 FAMILIES = {
-    "pickup": {"proportions": {"T_Z": 30.0}, "dress": _pickup_dress, "status": "ready (T-01)"},
+    "pickup": {"proportions": {"T_Z": 30.0}, "dress": _pickup_dress, "shell": "shell_t01", "status": "ready (T-01)"},
+    "ridgeback": {"proportions": _ridgeback_props, "dress": _ridgeback_dress, "shell": "shell_t03",
+                  "status": "T-03 premium off-road pickup (v2 skeleton proportions)"},
+    "sirocco": {"proportions": _sirocco_props, "dress": _sirocco_dress, "shell": "shell_t04",
+                "status": "T-04 autonomous desert-racing buggy (open wheels, roll cage, boxer-engine legs)"},
+    "sirocco2": {"proportions": _sirocco2_props, "dress": _sirocco2_dress, "shell": "shell_t05",
+                 "status": "T-05 vehicle-first hybrid: sculpted SDF body shells on the T-04 core"},
     "sports": {"proportions": None, "dress": None, "status": "todo: low wide body, long hood"},
     "tank": {"proportions": None, "dress": None, "status": "todo: tracks on legs, turret = head/backpack"},
     "jet": {"proportions": None, "dress": None, "status": "todo: needs a wing hinge on the arms"},
@@ -74,7 +113,8 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
         raise SystemExit(f"family '{family}' not built yet ({fam['status']})")
     if not MIN_SCALE <= scale <= MAX_SCALE:
         raise SystemExit(f"scale {scale} outside {MIN_SCALE}..{MAX_SCALE}")
-    S.configure(**fam["proportions"])
+    props = fam["proportions"]() if callable(fam["proportions"]) else fam["proportions"]
+    S.configure(**props)
     cs = clear / scale
     parts, joints = S.build(cs)
     parts, joints = fam["dress"](parts, joints, cs)
@@ -85,15 +125,37 @@ def make(family, scale=1.0, clear=0.30, round_r=None):
         bed = S.box(-500, 500, -500, 500, 0, 500)
         parts = {k: v ^ bed for k, v in parts.items()}        # rounding can leave 1e-6 mm below the bed
     full, nob, det = S.detents(parts, joints, cs)
+    # hybrid families: snap-on armour (printed separately, glued/pegged on after printing). It moves with its part,
+    # so every sweep, pose and the stability check include it; the print-in-place checks use the core only.
+    import importlib
+    armor = dict(getattr(importlib.import_module(fam["shell"]), "ARMOR", {}) or {})
+    if armor and round_r > 0:
+        armor = round_edges(armor, joints, round_r / scale, cs)
     if scale != 1.0:
         full = {k: v.scale([scale] * 3) for k, v in full.items()}
         nob = {k: v.scale([scale] * 3) for k, v in nob.items()}
+        armor = {k: v.scale([scale] * 3) for k, v in armor.items()}
         joints = [(n, pa, ch, y * scale, z * scale, x0 * scale, x1 * scale, rng) for n, pa, ch, y, z, x0, x1, rng in joints]
-    return full, joints, {"nobump": nob, "detents": det}
+    return full, joints, {"nobump": nob, "detents": det, "armor": armor}
+
+
+def with_armor(parts, armor):
+    return {k: (v + armor[k]) if k in armor else v for k, v in parts.items()}
+
+
+def clamp_pose(joints, angles):
+    """Clamp a named pose to each joint's range (families may restrict ranges)."""
+    rng = {j[0]: j[7] for j in joints}
+    out = {}
+    for k, a in angles.items():
+        if k in rng:
+            lo, hi = rng[k] if k != "head" else (0, 180)
+            out[k] = min(max(a, lo), hi)
+    return out
 
 
 def pose_overlap(parts, joints, angles):
-    P = S.pose(parts, joints, angles)
+    P = S.pose(parts, joints, clamp_pose(joints, angles))
     names = list(P)
     worst, where = 0.0, None
     for i in range(len(names)):
@@ -108,7 +170,7 @@ def stability(parts, joints):
     """Robot mode upright: robot 'down' is -Y (feet end). Contact = all vertices within 0.3 mm of the lowest Y.
     Returns margin (mm) of the centre of mass inside the contact hull (XZ plane); negative = falls over."""
     from scipy.spatial import ConvexHull
-    P = S.pose(parts, joints, POSES["robot_stand"])
+    P = S.pose(parts, joints, clamp_pose(joints, POSES["robot_stand"]))
     vol, mom, pts = 0.0, np.zeros(3), []
     for m in P.values():
         mesh = m.to_mesh()
@@ -132,10 +194,17 @@ def stability(parts, joints):
 def check(full, joints, clear, step, extra):
     """full = print geometry (with detent bumps); sweeps and poses use the bump-free copy, the detents are checked
     separately (their small interference between notches is the click)."""
-    parts = extra["nobump"]
+    core = extra["nobump"]
+    armor = extra.get("armor", {})
+    parts = with_armor(core, armor)
     rep = {"joint_sweeps": {}, "poses": {}}
     fails = []
     base = S.validate(parts, joints, step=step)
+    if armor:                                   # printed gaps / one-body rule are about the print-in-place core
+        P0 = S.pose(core, joints, {})
+        base["printed_pose_gaps"] = {j[0]: round(P0[j[1]].min_gap(P0[j[2]], 2.0), 3) for j in joints}
+        base["bodies"] = {n: len(p.decompose()) for n, p in core.items()}
+        rep["armor_pieces"] = {n: len(a.decompose()) for n, a in armor.items()}
     ok = True
     for j in joints:
         r = base[j[0]]
@@ -190,7 +259,7 @@ def check(full, joints, clear, step, extra):
             ok &= _r
             if not _r: fails.append('v > 1.0')
     rep["wheel_capture_overlap_mm3"] = cap
-    st = stability(full, joints)
+    st = stability(with_armor(full, armor), joints)
     rep["stability"] = st
     _r = bool(st["stands"])
     ok &= _r

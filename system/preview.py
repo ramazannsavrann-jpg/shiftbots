@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import factory as F, skeleton as S
 
-COL = {"torso": (0.55, 0.05, 0.06), "head": (0.85, 0.65, 0.25), "upper": (0.7, 0.1, 0.1), "fore": (0.25, 0.25, 0.28),
+COL = {"_": 0, "torso": (0.55, 0.05, 0.06), "head": (0.85, 0.65, 0.25), "upper": (0.7, 0.1, 0.1), "fore": (0.25, 0.25, 0.28),
        "thigh": (0.3, 0.3, 0.33), "shin": (0.7, 0.1, 0.1), "wheel": (0.08, 0.08, 0.08)}
 
 
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     from PIL import Image
     out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/preview.png"
     d = os.path.dirname(out) or "."
-    parts, joints, _ = F.make("pickup", 1.0, 0.30)
+    parts, joints, _ = F.make(os.environ.get("FAMILY", "pickup"), 1.0, 0.30)
     fs = views(S.pose(parts, joints, {}), False, "veh", d) + views(S.pose(parts, joints, F.POSES["robot_stand"]), True, "rob", d)
     ims = [Image.open(f) for f in fs]
     w, h = ims[0].size
