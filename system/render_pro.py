@@ -327,8 +327,8 @@ def studio(target, cam_loc, lens=85, res=(1400, 1400), samples=128, fstop=5.6, l
     area((2.0, -2.2, 3.2), 950, 2.4, 1.6, (1.0, 0.97, 0.93))       # key softbox, front-right high
     area((-3.0, -1.8, 1.2), 160, 3.0, 2.4, (0.85, 0.9, 1.0))        # soft fill
     if rim:
-        area((-1.9, 2.2, 1.6), 1300, 0.35, 3.0, (0.55, 0.8, 1.0))   # cool rim strip (left back)
-        area((2.0, 2.0, 1.4), 1000, 0.35, 3.0, (1.0, 0.72, 0.45))   # warm rim strip (right back)
+        area((-1.2, 3.2, 2.0), 1300, 0.35, 3.0, (0.55, 0.8, 1.0))   # cool rim strip (left back, grazing)
+        area((1.3, 3.1, 1.8), 1000, 0.35, 3.0, (1.0, 0.72, 0.45))   # warm rim strip (right back, grazing; not onto tyre walls)
     area((0, -0.2, 3.6), 260, 4.0, 0.6)                              # top strip: long highlight lines on the paint
     area((0, 3.5, 1.2), 140, 5.0, 2.0, (0.6, 0.7, 0.9), aim=(0, 6, 1.0))   # backdrop glow behind the subject
     w = bpy.data.worlds.new("w"); sc.world = w
