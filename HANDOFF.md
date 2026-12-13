@@ -19,6 +19,8 @@ Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli 
 
 ### Sahibin geçerli kuralları (Ramazan)
 - Ona HER ZAMAN Türkçe, kısa yaz; yazması gereken her değer ayrı kopyalanabilir satırda.
+- 2026-12-13 19:53 sahip: "8.9 da olur yeterki güzel detaylı bir şey çıksın"; 19:55: "8.5'u geçsin ilk hedef bu olsun".
+  → İlk hedef: eleştirmen ortalaması > 8.5 (geçince görseller sahibe gösterilir), sonra 8.9'a devam. Eski kural:
 - Eleştirmen puanı **9**'un altındaki hiçbir görseli ona gösterme (eşik önce 9.5'ti, 12-13'te "en yüksek puanı hangi yöntem
   veriyorsa onu kullan, 9 da olur" dedi; "hedefi düşürme, 9'a nasıl ulaşılır araştır" dedi).
 - Beklemeden kendin yinele: her turda en zayıf noktayı düzelt, tekrar ölç ("yüksek hedefle, kendin yinele").
@@ -35,7 +37,13 @@ Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli 
 | T-04 Sirocco | Araç tipini değiştirdi: çöl buggy'si (kabin/ön cam yok, dış teker doğal) | 6.4 → 6.2 | Aynı bant; omuz/baldır tekerleği + kaput=göğüs formülü, ilkel kutu formlar, açık menteşeler |
 | T-04 hibrit | Print-in-place çekirdek + takılır zırh (omuzluk, baldır, diz, ayak), yeni gözlük/maske kafa | 5.4 | Araç modunda arka aksın arkasında iki bacak kutusu görünüyor; G1 formülü; ilkel formlar |
 | T-05a Sirocco Mk2 | ÖNCE ARAÇ: SDF ile tek parça yumuşak buggy gövdesi, panel ek yerlerinden zırha bölündü | 5.8 / 5.8 (2 eleştirmen) | Arkada iki bacak bloğu + orta boşluk, alçak şasi, önde kalın tambur, ortada çift şerit (Bumblebee çağrışımı), ince ayak |
-| T-05b | Düzeltmeler koda yazıldı, HİÇ ÇALIŞTIRILMADI | — | (aşağıda "Sıradaki adım") |
+| T-05b | R19 teker, bash-bar, LED bar, kuyruk paneli (kontroller 0.25/0.30/0.35 GEÇTİ) | 5.2 / 4.4 → 4.8 | Çamurluk parçaları kopuk/havada, boya lekeleri, araç arkasında iki ayak bloğu, yan tarafta yumruk, kokpit/roll-cage yok, G1 formülü |
+| T-05c | Zırhta küçük adacıklar silindi (her zırh tek parça), çamurluk dudağı boyası kaldırıldı (dal t05c-cleanup) | 5.1 / 4.9 → 5.0 | Aynı yapısal itirazlar; kaputun ön kenarında yırtık görünüm, arka çıkartmalar bozuk. PLATO. |
+
+### Sabit eleştirmen ölçütü
+- research/critic_rubric.md (2026-12-13): 6 madde + puan çapaları (5 = sıradan baskı modeli, 7 = Cults3D'nin en iyi %10'u,
+  9 = perakende oyuncak fotoğrafı). Her turda aynı metinle 2 bağımsız eleştirmen, ortalama. Bu çapalarla puanlar önceki
+  tablodan ~1 puan düşük çıkıyor (T-05a 5.8 eski ölçüt).
 
 ### Öğrenilenler
 - **Ne puanı artırmadı:** boya, ışık, kamera, renk şeması, küçük detay/çıkartma eklemek. 6.3 civarında tavan yapıyor.
