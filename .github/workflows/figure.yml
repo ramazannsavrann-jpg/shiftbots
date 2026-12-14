@@ -3,6 +3,8 @@ on:
   push:
     paths: ["figures/jobs/**"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"  # free ZeroGPU quota refills daily; retry pending jobs every 4 h
 permissions:
   contents: write
 concurrency: figures
@@ -23,4 +25,4 @@ jobs:
         run: |
           git config user.name "figure-bot"; git config user.email "figure-bot@users.noreply.github.com"
           git add figures/out || true
-          git diff --cached --quiet || (git commit -m "figure outputs" && git pull --rebase && git push)
+          if git diff --cached --name-only | grep -qv "log.txt$"; then git commit -m "figure outputs" && git pull --rebase && git push; else echo "only logs changed (quota wait), not committing"; fi
