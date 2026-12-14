@@ -44,7 +44,7 @@ KNEE_Y, SOLE_Y = 32.0, 2.0
 ARM_X = (TW / 2 + 0.8, TW / 2 + 10.4)
 SH_Y, EL_Y, WR_Y, HAND_Y = 138.0, 110.0, 82.0, 71.0
 HEAD_AX = (T_Y1 - 4.0, 9.0)
-HEAD_HW, HEAD_L, HEAD_R = 9.0, 20.0, 7.0      # head half-width, length beyond the neck, hinge radius
+HEAD_HW, HEAD_L, HEAD_R = 9.0, 23.5, 7.0      # head half-width, length beyond the neck, hinge radius
 WR_ = 15.0                # tyre radius = axle height in vehicle mode
 WW = 8.0                  # tyre width
 WY_F, WY_R = 128.0, 88.0  # wheel centres (y): front on the upper arm, rear on the forearm
@@ -54,6 +54,7 @@ DETENTS = {"head": (0, 180), "sh": (-90, 0, 90), "el": (0, 45, 90), "hip": (-180
 ROBOT = {"head": 180, "hip_L": -180, "hip_R": -180, "wr_L": -180, "wr_R": -180}
 HERO = dict(ROBOT, **{"sh_L": 15, "el_L": 40, "sh_R": -20, "el_R": 20, "hip_R": -165, "kn_R": -20})
 ROBOT_YAW = 162
+VEHICLE_CAM = (1.25, -2.1, 0.75, 0.2)
 POSES = {
     "robot_stand": dict(ROBOT),
     "action_arms": dict(ROBOT, sh_L=-90, sh_R=90, el_L=90, el_R=90),
@@ -95,15 +96,36 @@ def _limbs_robot(c):
         P[f"shin_{n}"] = box(la, lb, SOLE_Y, KNEE_Y, 0, D)
         J.append((f"hip_{n}", "torso", f"thigh_{n}", T_Y0, 9.0, la, lb, (0, 180), 9.0, 1, 0.42))
         J.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE_Y, 9.0, la, lb, (-90, 0), 9.0, 1, 0.42))
+        # surface detail (cuts only, away from the joint bands): armour panels, ankle seam, toe/heel bevels
+        def panel(x0, x1, y0, y1, zface, d=0.8):
+            return box(x0, x1, y0, y1, zface - d, zface + d)
+        sh = P[f"shin_{n}"]
+        sh = sh - panel(la + 2.0, lb - 2.0, 14.0, 21.5, 0.0) - box(la - 1, lb + 1, 11.0, 11.8, -1, 1.0)
+        sh = sh - wedge_x(la - 1, lb + 1, ((SOLE_Y - 1, -1), (SOLE_Y - 1, 4.0), (SOLE_Y + 4.0, -1)))          # toe bevel
+        P[f"shin_{n}"] = sh
+        P[f"thigh_{n}"] = P[f"thigh_{n}"] - panel(la + 2.0, lb - 2.0, 43.0, 53.0, 0.0) - panel(la + 2.0, lb - 2.0, 45.0, 51.0, D)
+        P[f"upper_{n}"] = P[f"upper_{n}"] - panel(xa + 1.8, xb - 1.8, 119.0, 127.0, 0.0)
+        P[f"fore_{n}"] = P[f"fore_{n}"] - panel(xa + 1.8, xb - 1.8, 94.0, 101.0, 0.0) - panel(xa + 1.8, xb - 1.8, 94.0, 101.0, D)
     return P, J
 
 
 def _head_robot():
+    """Robot head, built pointing +Y from its hinge (face = -Z). Faceted helmet, crest, cheek fins, visor + mouth vents."""
     ay, az = HEAD_AX
-    neck = box(-3.6, 3.6, ay, ay + HEAD_R + 2.5, az - 5.0, az + 5.0)
-    helm = M.hull(box(-HEAD_HW, HEAD_HW, ay + HEAD_R + 1.9, ay + HEAD_L - 3.0, az - 7.0, az + 7.0) +
-                  box(-HEAD_HW + 2.5, HEAD_HW - 2.5, ay + HEAD_L - 0.01, ay + HEAD_L, az - 5.0, az + 5.5))
-    helm = helm - box(-HEAD_HW + 2.2, HEAD_HW - 2.2, ay + 11.5, ay + 13.2, az - 8, az - 5.8)     # visor slot (face = -Z)
+    y0 = ay + HEAD_R + 1.9
+    neck = box(-3.6, 3.6, ay, y0 + 0.6, az - 5.0, az + 5.0)
+    helm = M.hull(box(-HEAD_HW + 1.0, HEAD_HW - 1.0, y0, y0 + 0.01, az - 5.5, az + 6.5) +
+                  box(-HEAD_HW, HEAD_HW, y0 + 3.0, y0 + 9.0, az - 7.0, az + 7.0) +
+                  box(-HEAD_HW + 2.5, HEAD_HW - 2.5, ay + HEAD_L - 0.01, ay + HEAD_L, az - 5.0, az + 6.0))
+    crest = M.hull(box(-1.1, 1.1, y0 + 4.0, ay + HEAD_L, az + 6.0, az + 7.0) + box(-1.1, 1.1, y0 + 9.0, ay + HEAD_L, az - 3.0, az + 7.0))
+    helm = helm + crest
+    for s in (1, -1):                                                     # cheek fins sweeping back
+        helm = helm + M.hull(box(s * (HEAD_HW - 1.2) - 0.6, s * (HEAD_HW - 1.2) + 0.6, y0 + 1.0, y0 + 2.0, az - 6.0, az + 5.0) +
+                             box(s * (HEAD_HW - 0.6) - 0.6, s * (HEAD_HW - 0.6) + 0.6, y0 + 6.0, y0 + 7.5, az - 2.0, az + 3.0))
+    helm = helm - box(-HEAD_HW + 2.0, HEAD_HW - 2.0, y0 + 6.2, y0 + 8.0, az - 8, az - 5.6)          # visor slot (face = -Z)
+    for k in range(3):                                                     # mouth vents
+        x = -2.4 + 2.4 * k
+        helm = helm - box(x - 0.5, x + 0.5, y0 + 1.6, y0 + 4.4, az - 8, az - 5.8)
     return neck + helm
 
 
@@ -128,6 +150,15 @@ def style_torso(t):
         t = t - hullp(*[(s * x, y, z) for y in (T_Y0 - 1, T_Y1 + 3) for x, z in ((hx + 1, T_Z - 6), (hx + 1, T_Z + 1), (hx - 7, T_Z + 1))])
     t = t - wedge_x(-hx - 1, hx + 1, ((T_Y1 - 16, T_Z + 0.01), (T_Y1 + 3, T_Z + 0.01), (T_Y1 + 3, T_Z - 6.5)))   # hood rake
     t = t - wedge_x(-hx - 1, hx + 1, ((T_Y0 + 10, T_Z + 0.01), (T_Y0 - 1, T_Z + 0.01), (T_Y0 - 1, T_Z - 5)))     # rear deck
+    # rear skirt over the hip hinges (robot: waist armour; vehicle: rear deck over the hip drums), 45 deg underside
+    t = t + wedge_x(-hx, hx, ((T_Y0 + 0.5, D + ROOF_GAP), (T_Y0 + 0.5, T_Z - 5.0), (T_Y0 - 9.0, T_Z - 5.0), (T_Y0 - 9.0, D + ROOF_GAP + 9.5)))
+    # chest / underbody panel lines on the bed face (0.8 mm grooves, open to the bed): V chevrons + ab segments
+    for k in range(3):
+        y = 104.0 - 9.0 * k
+        for s in (1, -1):
+            t = t - hullp(*[(s * x, yy + dy, z) for x, yy in ((0.0, y), (7.0, y + 5.0)) for dy in (-0.5, 0.5) for z in (-1.0, 0.8)])
+    for y in (72.0, 79.0):
+        t = t - box(-7.0, 7.0, y - 0.5, y + 0.5, -1.0, 0.8)
     # cockpit tub between the leg channels (open to the sky), with a seat back
     t = t - box(-7.0, 7.0, 90.0, 120.0, 24.0, T_Z + 1)
     t = t + box(-6.0, 6.0, 90.5, 95.0, 24.0, 31.0)
@@ -171,7 +202,7 @@ def build(c):
     for s in (1, -1):                       # leg channels: open toward the bed (= robot chest), 45 deg roof
         la, lb = sorted((s * LEG_X[0], s * LEG_X[1]))
         t = t - gable(la - g, lb + g, T_Y0 - 1.0, T_Y0 + math.hypot(T_Y0 - SOLE_Y, 9.0) + 2.0, D + ROOF_GAP)
-    t = t - gable(-HEAD_HW - g, HEAD_HW + g, ay - math.hypot(HEAD_L, 5.5) - g, ay, az + 7.0 + ROOF_GAP)   # head pocket (nose)
+    t = t - gable(-HEAD_HW - g, HEAD_HW + g, ay - math.hypot(HEAD_L, 7.0) - g, ay, az + 7.0 + ROOF_GAP)   # head pocket (nose)
     P["torso"] = t
     for s, n in ((1, "R"), (-1, "L")):      # hand slots in the forearms
         xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))

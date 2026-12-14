@@ -702,13 +702,14 @@ if __name__ == "__main__":
     M_ = Model(a.family)
     _sh = importlib.import_module(F.FAMILIES[a.family]["shell"])
     HERO = dict(getattr(_sh, "HERO", HERO))                     # family hero pose
-    RYAW = getattr(_sh, "ROBOT_YAW", -18)                       # robot front = -Z families face the camera at +180
+    RYAW = getattr(_sh, "ROBOT_YAW", -18)
+    VCAM = getattr(_sh, "VEHICLE_CAM", (1.0, -1.75, 0.42, 0.07))                       # robot front = -Z families face the camera at +180
     for k in a.only.split(","):
         if k == "robot":
             print(shot(M_, HERO, os.path.join(out, f"{a.name}_robot.png"), True, yaw=RYAW, cam=(0.55, -2.7, 0.22, 0.5), lens=85,
                        res=(a.res, a.res), spp=a.spp, scheme=a.scheme))
         if k == "vehicle":
-            print(shot(M_, {}, os.path.join(out, f"{a.name}_vehicle.png"), False, yaw=232, cam=(1.0, -1.75, 0.42, 0.07), lens=70,
+            print(shot(M_, {}, os.path.join(out, f"{a.name}_vehicle.png"), False, yaw=232, cam=VCAM, lens=70,
                        res=(a.res, int(a.res * 0.7)), spp=a.spp, scheme=a.scheme))
         if k == "terrain":
             print(terrain_shot(M_, os.path.join(out, f"{a.name}_terrain.png"), res=(a.res, int(a.res * 0.7)), spp=a.spp, scheme=a.scheme))
@@ -719,5 +720,5 @@ if __name__ == "__main__":
         if k == "colors":
             print(colors_sheet(M_, out, a.name))
         if k == "rear":
-            print(shot(M_, {}, os.path.join(out, f"{a.name}_rear.png"), False, yaw=58, cam=(1.0, -1.75, 0.45, 0.07), lens=70,
+            print(shot(M_, {}, os.path.join(out, f"{a.name}_rear.png"), False, yaw=58, cam=VCAM, lens=70,
                        res=(a.res, int(a.res * 0.7)), spp=a.spp, scheme=a.scheme))
