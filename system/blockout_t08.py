@@ -38,13 +38,13 @@ def _mat(name, col, rough=0.4, metal=0.0, coat=0.0, emit=None, estr=8.0, trans=0
 
 def materials(scheme):
     paint = {"crimson": (0.34, 0.018, 0.024), "white": (0.78, 0.78, 0.76), "yellow": (0.75, 0.48, 0.03)}[scheme]
-    _mat("PAINT", paint, 0.30, 0.35, 0.9)
+    _mat("PAINT", paint, 0.36, 0.25, 1.0)
     _mat("FRAME", (0.045, 0.047, 0.052), 0.42, 0.6)           # gunmetal inner frame
     _mat("DARK", (0.012, 0.012, 0.014), 0.55, 0.0)            # grilles, skirts, vents
     _mat("STEEL", (0.6, 0.6, 0.62), 0.22, 1.0)
     _mat("RIM", (0.10, 0.10, 0.11), 0.28, 0.9)
     _mat("RUBBER", (0.016, 0.016, 0.018), 0.82)
-    _mat("GLASS", (0.02, 0.025, 0.03), 0.04, 0.0, 0.0, trans=0.55)
+    _mat("GLASS", (0.05, 0.07, 0.09), 0.03, 0.0, 1.0)
     _mat("LIGHT", (0.9, 0.9, 0.9), 0.1, 0.0, 0.0, emit=(1.0, 0.72, 0.32), estr=10.0)   # amber DRL / visor
     _mat("TAIL", (0.3, 0.0, 0.0), 0.1, 0.0, 0.0, emit=(1.0, 0.05, 0.03), estr=8.0)
     _mat("ACCENT", (0.75, 0.42, 0.04), 0.35, 0.3, 0.5)         # brake calipers / small accent
@@ -171,6 +171,8 @@ def loft(coll, stations, name, glass=True, xform=None):
     mats.append(0)
     if xform is not None:
         verts = [tuple(xform @ Vector(v)) for v in verts]
+        if xform.to_3x3().determinant() < 0:
+            faces = [tuple(f[::-1]) for f in faces]
     o = _mesh_obj(name, verts, faces, "PAINT", coll)
     o.data.materials.append(MATS["GLASS"])
     o.data.polygons.foreach_set("material_index", mats)
@@ -186,6 +188,17 @@ def loft(coll, stations, name, glass=True, xform=None):
     cr.data.foreach_set("value", vals)
     sub = o.modifiers.new("sub", "SUBSURF"); sub.levels = 3; sub.render_levels = 3
     return o
+
+
+def shell(coll, stations, name, M3, T):
+    """Re-use a slice of the car body as a curved armour shell: robot = T + M3 @ car."""
+    M = Matrix.Translation(Vector(T)) @ M3.to_4x4()
+    return loft(coll, stations, name, glass=False, xform=M)
+
+
+def bolts(coll, pts, axis="y", r=1.1, h=1.2):
+    for p in pts:
+        cyl(coll, axis, p, r, h, "STEEL", n=12, bev=0.25, name="bolt")
 
 
 def boolean_cut(o, cutter, coll):
@@ -268,6 +281,9 @@ def build_robot():
               "LIGHT", bev=0.2, name="chest_drl")
     rbox(up, -30, 30, -2, 30, 136, 182, "FRAME", bev=3.0, name="torso_core")
     rbox(up, -20, 20, -8, 22, 122, 140, "FRAME", bev=2.5, name="waist")
+    bolts(up, [(x, -2.6, z) for x in (-26, 26) for z in (140, 176)])
+    for s in (-1, 1):
+        cyl(up, "z", (s * 13, -4, 131), 1.4, 14, "STEEL", n=16, bev=0.3, name="waist_piston")
     for s in (-1, 1):
         rbox(up, s * 22 - 3, s * 22 + 3, -6, 8, 124, 136, "DARK", bev=1.0, name="waist_rib")
     # collar + back kibble (roof panel and doors standing up behind the shoulders)
@@ -305,53 +321,58 @@ def build_robot():
     for s in (-1, 1):
         sx = s * 44
         arm = []
-        rbox(arm, sx - 14, sx + 14, -14, 18, 160, 192, "PAINT", bev=5.0, seg=4, name="shoulder")
-        rbox(arm, sx - 9, sx + 9, -15.5, -11, 166, 186, "DARK", bev=1.2, name="shoulder_lamp_well")
+        kx, ky, kz = 0.86, 0.42, 0.82
+        M3 = Matrix(((0, 0, s * kx), (ky, 0, 0), (0, kz, 0)))
+        shell(arm, STATIONS[2:5], "shoulder", M3, (sx - s * 14 - s * kx * 6.5, 2, 160 + 72 * kz))
+        rbox(arm, sx - 8, sx + 8, -16.0, -12, 176.5, 183.5, "DARK", bev=0.8, name="shoulder_lamp_well")
         wedge(arm, [(sx - 7, -16.2, 178), (sx + 7, -16.2, 179.5), (sx + 7, -16.0, 181), (sx - 7, -16.0, 179.5)],
               [(sx - 7, -16.6, 178), (sx + 7, -16.6, 179.5), (sx + 7, -16.4, 181), (sx - 7, -16.4, 179.5)], "LIGHT", bev=0.2,
               name="shoulder_lamp")
-        rbox(arm, sx - 14.2, sx + 14.2, -14.6, 18.6, 170.5, 171.4, "DARK", bev=0.2, name="seam")
-        wheel(arm, (sx + s * 16.5, 2, 176), WR, WW, s)
+        wheel(arm, (sx + s * 18.0, 2, 176), WR, WW, s)
         cyl(arm, "x", (s * 31, 2, 176), 7.5, 8, "FRAME", n=32, bev=1.0, name="shoulder_joint")
         rbox(arm, sx - 7, sx + 7, -7, 9, 128, 162, "FRAME", bev=2.0, name="upper_arm")
         cyl(arm, "x", (sx, 1, 128), 7.0, 15, "FRAME", n=32, bev=1.0, name="elbow")
         rbox(arm, sx - 8, sx + 8, -8, 10, 98, 128, "FRAME", bev=2.0, name="forearm")
-        rbox(arm, sx + s * 6 - 3, sx + s * 6 + 3, -10, 13, 100, 126, "PAINT", bev=1.5, name="door_armor")
+        M3 = Matrix(((0.24, 0, 0), (0, 0, -0.58), (0, 0.72, 0)))
+        shell(arm, STATIONS[0:4], "forearm_shell", M3, (sx, 1 + 0.58 * 22, 99 + 0.72 * 92))
+        bolts(arm, [(sx + s * 8.6, -4, 104), (sx + s * 8.6, 6, 104)], axis="x")
         cyl(arm, "z", (sx - s * 3, -9.5, 112), 1.6, 18, "STEEL", n=16, bev=0.3, name="piston")
         rbox(arm, sx - 7.5, sx + 7.5, -8, 8, 82, 98, "FRAME", bev=3.0, name="fist")
         for k in range(4):
             rbox(arm, sx - 6.5 + k * 3.4, sx - 4.0 + k * 3.4, -9.6, -6, 89, 97, "FRAME", bev=1.0, name="knuckle")
         piv = Vector((s * 31, 2, 176))
-        set_xf(arm, Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-s * 9), 4, "Y") @ Matrix.Translation(-piv))
+        set_xf(arm, Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-s * 13), 4, "Y") @ Matrix.Translation(-piv))
         up += arm
     # pelvis + legs: rear quarter panels as calves with the rear wheels outside
     rbox(up, -24, 24, -8, 18, 106, 124, "FRAME", bev=3.0, name="hips")
     wedge(up, [(-13, -11, 104), (13, -11, 104), (15, -9, 122), (-15, -9, 122)],
           [(-13, -7, 104), (13, -7, 104), (15, -5, 122), (-15, -5, 122)], "PAINT", bev=1.5, name="crotch")
     for s in (-1, 1):
-        lx = s * 17
+        lx = s * 19
         cyl(up, "x", (s * 25, 4, 112), 8, 8, "FRAME", n=32, bev=1.0, name="hip_joint")
-        rbox(coll, lx - 10, lx + 10, -8, 14, 72, 112 + DZ, "FRAME", bev=2.5, name="thigh")
-        rbox(coll, lx - 8.5, lx + 8.5, -10.5, -6, 84, 116, "PAINT", bev=1.5, name="thigh_plate")
+        rbox(coll, lx - 9, lx + 9, -5, 11, 72, 112 + DZ, "FRAME", bev=2.5, name="thigh")
+        M3 = Matrix(((-0.33, 0, 0), (0, 0, -0.86), (0, -0.90, 0)))
+        shell(coll, STATIONS[8:12], "thigh_shell", M3, (lx, 3 + 0.86 * 22, 77 + 0.90 * 90))
+        bolts(coll, [(lx + s * 14.6, -3, 112), (lx + s * 14.6, 9, 112), (lx + s * 14.6, -3, 86), (lx + s * 14.6, 9, 86)], axis="x")
         cyl(coll, "x", (lx, 3, 70), 9, 21, "FRAME", n=40, bev=1.2, name="knee")
         wedge(coll, [(lx - 9, -13, 66), (lx + 9, -13, 66), (lx + 9, -8, 80), (lx - 9, -8, 80)],
               [(lx - 9, -9, 66), (lx + 9, -9, 66), (lx + 9, -4, 80), (lx - 9, -4, 80)], "PAINT", bev=1.4, name="knee_pad")
-        wedge(coll, [(lx - 11, -10, 18), (lx + 11, -10, 18), (lx + 11, 14, 18), (lx - 11, 14, 18)],
-              [(lx - 13, -13, 64), (lx + 13, -13, 64), (lx + 13, 19, 64), (lx - 13, 19, 64)], "PAINT", bev=3.5, seg=4, name="calf")
-        rbox(coll, lx - 9, lx + 9, -13.5, -9, 26, 56, "FRAME", bev=1.2, name="shin_inset")
+        rbox(coll, lx - 8, lx + 8, -5, 11, 18, 64, "FRAME", bev=2.0, name="calf_core")
+        M3 = Matrix(((-0.36, 0, 0), (0, 0, -0.98), (0, -0.92, 0)))
+        shell(coll, STATIONS[8:12], "calf_shell", M3, (lx, 3 + 0.98 * 22, 18 + 0.92 * 90))
         for k in range(3):
-            rbox(coll, lx - 7, lx + 7, -14.2, -12.5, 30 + k * 8, 33 + k * 8, "DARK", bev=0.5, name="shin_vent")
-        rbox(coll, lx - 12.6, lx + 12.6, -13.2, -12.2, 47, 48.2, "DARK", bev=0.3, name="seam")
-        rbox(coll, lx - 0.5, lx + 0.5, -12.8, -11.6, 20, 47, "DARK", bev=0.2, name="seam")
-        rbox(coll, lx - 4, lx + 4, -13.6, -12.4, 58, 62, "FRAME", bev=0.6, name="calf_badge")
-        wheel(coll, (lx + s * 19.5, 8, 40), WR, WW, s)
-        cyl(coll, "x", (lx + s * 13.5, 8, 40), 6, 4, "FRAME", n=32, bev=0.8, name="calf_axle")
+            rbox(coll, lx - 7, lx + 7, -15.0, -12.0, 30 + k * 8, 33 + k * 8, "DARK", bev=0.5, name="shin_vent")
+        rbox(coll, lx - 4, lx + 4, -14.4, -11.4, 56, 60, "STEEL", bev=0.6, name="calf_badge")
+        wheel(coll, (lx + s * 23.0, 8, 40), WR, WW, s)
+        cyl(coll, "x", (lx + s * 16.5, 8, 40), 6, 4, "FRAME", n=32, bev=0.8, name="calf_axle")
         rbox(coll, lx - 10, lx + 10, -6, 12, 10, 20, "FRAME", bev=2.0, name="ankle")
-        wedge(coll, [(lx - 11, -24, 0), (lx + 11, -24, 0), (lx + 11, 16, 0), (lx - 11, 16, 0)],
-              [(lx - 9, -20, 9), (lx + 9, -20, 9), (lx + 10, 14, 12), (lx - 10, 14, 12)], "PAINT", bev=2.0, name="foot")
-        rbox(coll, lx - 10, lx + 10, -25, -14, 0, 4.5, "FRAME", bev=1.2, name="toe")
-        rbox(coll, lx - 10, lx + 10, 10, 18, 0, 5, "FRAME", bev=1.2, name="heel")
-    set_xf(up, Matrix.Translation(Vector((0, 0, DZ))))
+        wedge(coll, [(lx - 13, -32, 0), (lx + 13, -32, 0), (lx + 13, 18, 0), (lx - 13, 18, 0)],
+              [(lx - 10, -27, 8), (lx + 10, -27, 8), (lx + 11, 14, 13), (lx - 11, 14, 13)], "PAINT", bev=2.2, seg=3, name="foot")
+        rbox(coll, lx - 12, lx + 12, -33, -20, 0, 4.5, "FRAME", bev=1.4, name="toe")
+        rbox(coll, lx - 12, lx + 12, 12, 21, 0, 5.5, "FRAME", bev=1.4, name="heel")
+        rbox(coll, lx - 10.5, lx + 10.5, -28, -26.8, 4.5, 7.5, "LIGHT", bev=0.3, name="toe_lamp")
+    set_xf(hd, Matrix.Translation(Vector((0, 2, 200))) @ Matrix.Rotation(math.radians(12), 4, "Z") @ Matrix.Translation(Vector((0, -2, -200))))
+    set_xf(up, Matrix.Translation(Vector((0, 0, DZ))) @ Matrix.Rotation(math.radians(7), 4, "Z"))
     return coll + up
 
 
@@ -379,6 +400,27 @@ def drop(coll, at=(0, 0)):
     return bounds(coll)
 
 
+def hdri_world(sc, name="studio.exr", strength=0.55):
+    """Reflection-only environment: Blender ships CC0 Poly Haven studiolights; the camera still sees the dark backdrop."""
+    path = os.path.join(os.path.dirname(bpy.utils.resource_path("LOCAL")), "5.3", "datafiles", "studiolights", "world", name)
+    if not os.path.exists(path):
+        import glob
+        c = glob.glob(os.path.join(os.path.dirname(bpy.__file__), "**", "studiolights", "world", name), recursive=True)
+        if not c:
+            print("no hdri", name); return
+        path = c[0]
+    w = sc.world; nt = w.node_tree; N = nt.nodes
+    env = N.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(path)
+    bg = N["Background"]; out = N["World Output"]
+    bg2 = N.new("ShaderNodeBackground"); bg2.inputs[0].default_value = (0.012, 0.013, 0.016, 1)
+    nt.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = strength
+    lp = N.new("ShaderNodeLightPath"); mix = N.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+    nt.links.new(bg.outputs[0], mix.inputs[1]); nt.links.new(bg2.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    print("hdri", path)
+
+
 def render(kind, out, res, spp, scheme):
     import render_pro as RP
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -400,12 +442,16 @@ def render(kind, out, res, spp, scheme):
         RP.studio((0, 0, h * 0.5), (h * 0.62, -h * 2.55, h * 0.36), lens=85, res=(res, res), samples=spp)
     else:   # duo hero: car left, robot right
         c = build_car(); r = build_robot()
-        set_xf(c, Matrix.Rotation(math.radians(-32), 4, "Z") @ S)
-        set_xf(r, Matrix.Rotation(math.radians(-14), 4, "Z") @ S)
-        drop(c, at=(-1.15, 0.15)); lo, hi = drop(r, at=(1.05, 0))
+        set_xf(c, Matrix.Rotation(math.radians(-48), 4, "Z") @ S)
+        set_xf(r, Matrix.Rotation(math.radians(-30), 4, "Z") @ S)
+        drop(c, at=(-0.5, -1.05)); lo, hi = drop(r, at=(0.55, 0.3))
         h = hi.z - lo.z
-        RP.studio((0, 0, h * 0.40), (0.0, -h * 4.4, h * 0.62), lens=70, res=(int(res * 16 / 9), res), samples=spp)
+        RP.studio((0, 0, h * 0.42), (0.25, -h * 4.1, h * 0.34), lens=60, res=(int(res * 16 / 9), res), samples=spp)
     sc = bpy.context.scene
+    hdri_world(sc)
+    for o in sc.objects:
+        if o.type == "LIGHT" and o.data.energy == 950:
+            o.data.energy = 720
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)
     print("wrote", out)
