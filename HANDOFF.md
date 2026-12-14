@@ -7,6 +7,14 @@ Rules: original designs only; show only polished results; never type passwords; 
 
 ## >>> GÜNCEL KARAR 2026-12-14 (önce bunu oku) <<<
 
+### t08c + KÖK NEDEN (2026-12-14) — buradan devam et
+- t08c (tekerler sırta/baldır arkasına, iki gözlü kafa + yan kanatlar, bükülü kol, adım, büyük teker, bağlı etek, koyu cam): A 5.4, B 5.1, ort 5.25. t08b 5.4 idi -> 2 tur artış yok = plato.
+- Kalibrasyon (sınıf B): sahibin mavi örnek görseli (/mnt/project-files/shiftbots/ref/owner_ref_blue.jpg) aynı eleştirmen + rubrikle A 7.6, B 7.3 (ort 7.45). Kalite kalemleri 7.5-9.0, özgünlük 2.5-3.0 (Transformers kesintisi -3.5). Kesintisiz ort ~8.0.
+- Kök neden 1: kodla kutu/loft modelleme kalite kalemlerinde (siluet, detay, malzeme) ~5-6 tavan; örnekle fark ~3 puan.
+- Kök neden 2: "Transformers'a benzesin" kararı ile özgünlük kalemi çakışıyor; örnek bile 8.5'i geçemiyor. Puan raporunda kesintili ve kesintisiz ikisi birden yazılmalı.
+- Yeni yol (deneme): repo'daki AI hattı. FLUX.1-schnell (Apache-2.0) konsept -> TRELLIS (MIT) görselden 3D. İşler figures/jobs/t08ai_*.json (concept_only, priority 0). Sonuç: t08ai_car_b iyi; t08ai_robot_b'de logo ve bozuk yazı var (kullanma, prompta "no logo, no text" ekle); robot_a kötü.
+- Dikkat: figure_job.py concept_only olmayan ilk işte döngüyü kırar; öncelik ver. Kaggle hattı (kaggle_job.py) Hunyuan3D-2 kullanıyor: lisansı AB/İngiltere/G.Kore'yi hariç tutuyor, Cults3D (Fransa) satışı için riskli -> TRELLIS (MIT) kullan.
+
 ### t08b (2026-12-14) — ücretsiz kaynak + sonuç
 - Kaynak: Blender ile gelen Poly Haven HDRI'leri (datafiles/studiolights/world/*.exr, license.txt: "All HDRIs are licensed as CC0", Greg Zaal / polyhaven.com). Ticari kullanım serbest. Sadece yansıma için (kamera arka planı koyu kalır): blockout_t08.py `hdri_world()`.
 - polyhaven.com ve dl.polyhaven.org bu oturumun ağında kapalı (proxy 403); Blender içindeki kopya kullanıldı.
