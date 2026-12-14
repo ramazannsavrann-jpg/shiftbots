@@ -2,7 +2,7 @@
  "microsoft/TRELLIS": {
   "q": "TRELLIS",
   "likes": 4771,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -10,23 +10,23 @@
  "microsoft/TRELLIS.2": {
   "q": "TRELLIS",
   "likes": 2544,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "trellis-community/TRELLIS": {
   "q": "TRELLIS",
   "likes": 893,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "theseanlavery/TRELLIS-3D": {
   "q": "TRELLIS",
   "likes": 211,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -34,23 +34,23 @@
  "gokaygokay/Flux-TRELLIS": {
   "q": "TRELLIS",
   "likes": 102,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "prithivMLmods/TRELLIS.2-Text-to-3D": {
   "q": "TRELLIS",
   "likes": 67,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "apache-2.0"
  },
  "crevelop/Trellis": {
   "q": "TRELLIS",
   "likes": 62,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -58,7 +58,7 @@
  "cavargas10/TRELLIS-Multiple3D": {
   "q": "TRELLIS",
   "likes": 61,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -66,15 +66,15 @@
  "innoai/TRELLIS": {
   "q": "TRELLIS",
   "likes": 51,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "mit"
  },
  "PUM4CH3N/TRELLIS_TextTo3D": {
   "q": "TRELLIS",
   "likes": 18,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -82,7 +82,7 @@
  "cavargas10/TRELLIS-Imagen3D": {
   "q": "TRELLIS",
   "likes": 17,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -90,7 +90,7 @@
  "hysts-mcp/TRELLIS": {
   "q": "TRELLIS",
   "likes": 17,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -98,7 +98,7 @@
  "opsiclear-admin/Trellis.2.multiview": {
   "q": "TRELLIS",
   "likes": 12,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -106,15 +106,15 @@
  "jainarham/trellis-3d-api": {
   "q": "TRELLIS",
   "likes": 11,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "mit"
  },
  "cavargas10/TRELLIS-TextoImagen3D": {
   "q": "TRELLIS",
   "likes": 10,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -122,7 +122,7 @@
  "dkatz2391/TRELLIS_TextTo3D_Try2": {
   "q": "TRELLIS",
   "likes": 8,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -130,7 +130,7 @@
  "dkatz2391/Cavargas-TRELLIS-Multiple3D": {
   "q": "TRELLIS",
   "likes": 8,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -138,7 +138,7 @@
  "sthamann83/TRELLIS": {
   "q": "TRELLIS",
   "likes": 7,
-  "stage": null,
+  "stage": "BUILD_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -146,7 +146,7 @@
  "cavargas10/TRELLIS-Boceto3D": {
   "q": "TRELLIS",
   "likes": 4,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -154,7 +154,7 @@
  "jackmowden/TRELLIS.2": {
   "q": "TRELLIS",
   "likes": 4,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -162,7 +162,7 @@
  "joselobenitezg/TRELLIS": {
   "q": "TRELLIS",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -170,7 +170,7 @@
  "cavargas10/TRELLIS-Texto3D": {
   "q": "TRELLIS",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -178,7 +178,7 @@
  "mdgh68/TRELLIS-Multiple3D": {
   "q": "TRELLIS",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -186,23 +186,23 @@
  "Louischong/Trellis-OA": {
   "q": "TRELLIS",
   "likes": 3,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "suvadityamuk/trellis-text-to-3d": {
   "q": "TRELLIS",
   "likes": 3,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "gensym/TRELLIS": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -210,7 +210,7 @@
  "Steven18/trellis-3d-api": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -218,7 +218,7 @@
  "dkatz2391/TextToImage-TRELLIS-TextoImagen3D": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -226,7 +226,7 @@
  "vaibhavpandeyvpz/trellis-image-to-3d": {
   "q": "image to 3D",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -234,7 +234,7 @@
  "vaibhavpandeyvpz/flux.1-trellis-text-to-3d-generator": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -242,7 +242,7 @@
  "simonpick/TRELLIS_2_4K": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -250,7 +250,7 @@
  "choephix/TRELLIS.2": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "docker",
   "license": "mit"
@@ -258,23 +258,23 @@
  "cpuai/TRELLIS-2": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "suvadityamuk/trellis2-cuda": {
   "q": "TRELLIS",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "other"
  },
  "tanminggang2019/TRELLIS": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -282,15 +282,15 @@
  "yonnel/text-to-3d_flux_trellis": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "mdgh68/TRELLIS-Single3D": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -298,7 +298,7 @@
  "Jbowyer/TRELLIS": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -306,7 +306,7 @@
  "johndoe321/TRELLIS.2": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -314,7 +314,7 @@
  "TheTrice3/TRELLIS.2": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -322,7 +322,7 @@
  "AndyDo0942/TRELLIS_TextTo3D_Try2": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -330,15 +330,15 @@
  "cpuai/Trellis.2.multiview": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "Chen408550179/TRELLIS": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -346,7 +346,7 @@
  "henrybit/TRELLIS-2-4B-Demo": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -354,7 +354,7 @@
  "qstrqstr/TRELLIS.2": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -362,16 +362,16 @@
  "RookieML/TRELLIS.2ModelCreator": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "Bavith/TRELLIS": {
   "q": "TRELLIS",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
@@ -482,23 +482,23 @@
  "frogleo/Image-to-3D": {
   "q": "image to 3D",
   "likes": 280,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "gagndeep/Apple-Sharp-Image-to-3D-View-Synthesis": {
   "q": "image to 3D",
   "likes": 135,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "HorizonRobotics/EmbodiedGen-Image-to-3D": {
   "q": "image to 3D",
   "likes": 48,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -506,7 +506,7 @@
  "mehdizz/Image-to-3D-Object-Generator": {
   "q": "image to 3D",
   "likes": 44,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -514,7 +514,7 @@
  "themanfrom/image-to-3d": {
   "q": "image to 3D",
   "likes": 24,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -522,7 +522,7 @@
  "hideosnes/Image-To-3D-Depth": {
   "q": "image to 3D",
   "likes": 20,
-  "stage": null,
+  "stage": "RUNNING",
   "hw": null,
   "sdk": "static",
   "license": null
@@ -530,7 +530,7 @@
  "merve/daggr-image-to-3d": {
   "q": "image to 3D",
   "likes": 20,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -538,7 +538,7 @@
  "Rojastopher/Image-to-3D": {
   "q": "image to 3D",
   "likes": 14,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -546,31 +546,31 @@
  "jk12p/imageto3d": {
   "q": "image to 3D",
   "likes": 12,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "mit"
  },
  "prithivMLmods/Image-to-3D-Video-Asset-Generator": {
   "q": "image to 3D",
   "likes": 10,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "apache-2.0"
  },
  "imagine-io-webinar/image-to-3d": {
   "q": "image to 3D",
   "likes": 9,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "Rapidata/image-to-3d-leaderboard": {
   "q": "image to 3D",
   "likes": 9,
-  "stage": null,
+  "stage": "RUNNING",
   "hw": null,
   "sdk": "static",
   "license": null
@@ -578,15 +578,15 @@
  "microjet378/prism-image-to-3d": {
   "q": "image to 3D",
   "likes": 7,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "apache-2.0"
  },
  "Felguk/Simple-image-to-3d": {
   "q": "image to 3D",
   "likes": 6,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "streamlit",
   "license": "apache-2.0"
@@ -594,23 +594,23 @@
  "kirikir13/image-to-rigged-3d": {
   "q": "image to 3D",
   "likes": 6,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "asaasaasaa/image-to-3d-relief": {
   "q": "image to 3D",
   "likes": 5,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
  "Karan236/Image_to_3d": {
   "q": "image to 3D",
   "likes": 4,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "streamlit",
   "license": null
@@ -618,7 +618,7 @@
  "John6666/image-to-3d-test2": {
   "q": "image to 3D",
   "likes": 4,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -626,7 +626,7 @@
  "Mafr515/dreamweaver3d-text-image-to-3d-magic": {
   "q": "image to 3D",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNNING",
   "hw": null,
   "sdk": "static",
   "license": null
@@ -634,7 +634,7 @@
  "latiao0914/Image-to-3D": {
   "q": "image to 3D",
   "likes": 3,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -642,7 +642,7 @@
  "Zion4432/Image_to_3d": {
   "q": "image to 3D",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "streamlit",
   "license": null
@@ -650,7 +650,7 @@
  "frogleo/Image-to-3D-2": {
   "q": "image to 3D",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -658,15 +658,15 @@
  "AmandaCat/idol-image-to-3d": {
   "q": "image to 3D",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "apache-2.0"
  },
  "1lexx6/imageto3d-magic-wand": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNNING",
   "hw": null,
   "sdk": "static",
   "license": null
@@ -674,7 +674,7 @@
  "MoeRan/pix3d-image-to-3d-wizardry": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNNING",
   "hw": null,
   "sdk": "static",
   "license": null
@@ -682,7 +682,7 @@
  "hysts-daggr/daggr-text-to-image-to-3d": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
+  "stage": "BUILD_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -690,7 +690,7 @@
  "ColinJoyLobo/image-to-3d-studio": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -698,24 +698,24 @@
  "bobthebuilderinternational/image-to-3d-deepsdf": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "apache-2.0"
  },
  "maxsufiyan/imageto3d": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "docker",
   "license": null
  },
  "hy3dlab/Image-to-3D": {
   "q": "image to 3D",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
@@ -954,15 +954,15 @@
  "black-forest-labs/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 5183,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "ChristianHappy/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 74,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -970,15 +970,15 @@
  "evalstate/flux1_schnell": {
   "q": "FLUX.1-schnell",
   "likes": 57,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "PeepDaSlan9/B2BMGMT_FLUX.1-Schnell-Serverless": {
   "q": "FLUX.1-schnell",
   "likes": 56,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -986,7 +986,7 @@
  "Nymbo/FLUX.1-Schnell-Serverless": {
   "q": "FLUX.1-schnell",
   "likes": 37,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -994,15 +994,15 @@
  "Akjava/flux1-schnell-img2img": {
   "q": "FLUX.1-schnell",
   "likes": 33,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "Deddy/Unlimited_FLUX_Schnell_V1-3": {
   "q": "FLUX.1-schnell",
   "likes": 31,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1010,7 +1010,7 @@
  "frankbank999/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 15,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -1018,7 +1018,7 @@
  "mukaist/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 12,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1026,15 +1026,15 @@
  "Carrekop10/FLUX.1-schnell-T2I": {
   "q": "FLUX.1-schnell",
   "likes": 8,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
  "Akjava/flux1-schnell-mask-inpaint": {
   "q": "FLUX.1-schnell",
   "likes": 8,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1042,7 +1042,7 @@
  "Rooc/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 7,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -1050,7 +1050,7 @@
  "Niansuh/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 6,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1058,7 +1058,7 @@
  "altetaube/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 5,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1066,7 +1066,7 @@
  "KoiBoi9/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 4,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1074,15 +1074,15 @@
  "abidlabs/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 4,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-upgrade",
   "sdk": "gradio",
   "license": null
  },
  "gparmar/Group-Inference-FLUX.1-Schnell": {
   "q": "FLUX.1-schnell",
   "likes": 4,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1090,7 +1090,7 @@
  "voodoohop/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1098,31 +1098,31 @@
  "justShannniii/labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 3,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
  "hysts-mcp/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 3,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "Saadpie1/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 3,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
  "PeepDaSlan9/HYDRAS_black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -1130,7 +1130,7 @@
  "veasnakao/black-forest-labs-FLUX.1-schnell-text-to-image": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1138,7 +1138,7 @@
  "huanhoang/FLUX.1-Schnell-Serverless": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1146,39 +1146,39 @@
  "HaalandAjaa/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "apache-2.0"
  },
  "Aryansoni27/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
  "cbensimon/FLUX-1-schnell-mcp": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": "mit"
  },
  "mombeeru/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "mit"
  },
  "MK8DX/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1186,7 +1186,7 @@
  "promptpro/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "docker",
   "license": null
@@ -1194,7 +1194,7 @@
  "adityauchihha/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1202,7 +1202,7 @@
  "hotbiz/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1210,7 +1210,7 @@
  "FLUX247/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1218,7 +1218,7 @@
  "VivekKesar/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -1226,7 +1226,7 @@
  "tubug666/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1234,7 +1234,7 @@
  "Dudeicuf/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1242,7 +1242,7 @@
  "AdvRahul/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "apache-2.0"
@@ -1250,7 +1250,7 @@
  "psyidu123/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1258,7 +1258,7 @@
  "rouer/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1266,7 +1266,7 @@
  "axelnascimenttto/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1274,7 +1274,7 @@
  "Abhisksks/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1282,7 +1282,7 @@
  "tomdog1983/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1290,7 +1290,7 @@
  "Nomadb/black-forest-labs-FLUX.1-schnell1": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1298,7 +1298,7 @@
  "Primespectre12/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1306,15 +1306,15 @@
  "veasnakao/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "streamlit",
   "license": null
  },
  "jishanthedev/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1322,15 +1322,15 @@
  "victor/black-forest-labs-FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
  "Uhhy/FLUX.1-schnell": {
   "q": "FLUX.1-schnell",
   "likes": 1,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1434,31 +1434,31 @@
  "tencent/Hunyuan3D-2": {
   "q": "Hunyuan3D",
   "likes": 3474,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "tencent/Hunyuan3D-2.1": {
   "q": "Hunyuan3D",
   "likes": 2510,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "tencent/Hunyuan3D-2mv": {
   "q": "Hunyuan3D",
   "likes": 353,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "tencent/Hunyuan3D-1": {
   "q": "Hunyuan3D",
   "likes": 270,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1466,23 +1466,23 @@
  "tencent/Hunyuan3D-2mini-Turbo": {
   "q": "Hunyuan3D",
   "likes": 239,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "tencent/Hunyuan3D-Part": {
   "q": "Hunyuan3D",
   "likes": 83,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "Jbowyer/Hunyuan3D-2.1": {
   "q": "Hunyuan3D",
   "likes": 62,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1490,7 +1490,7 @@
  "mubarak-alketbi/Hunyuan3D-2mini-Turbo": {
   "q": "Hunyuan3D",
   "likes": 11,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1498,7 +1498,7 @@
  "Bton/Hunyuan3D-2.1": {
   "q": "Hunyuan3D",
   "likes": 11,
-  "stage": null,
+  "stage": "BUILD_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1506,7 +1506,7 @@
  "theseanlavery/Hunyuan3D-2-Cyborg": {
   "q": "Hunyuan3D",
   "likes": 10,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1514,15 +1514,15 @@
  "dylanebert/Hunyuan3D-2.1": {
   "q": "Hunyuan3D",
   "likes": 10,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
  "victor/Hunyuan3D-2.1": {
   "q": "Hunyuan3D",
   "likes": 8,
-  "stage": null,
+  "stage": "BUILD_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1530,7 +1530,7 @@
  "NicolasG2523/Hunyuan3D-2": {
   "q": "Hunyuan3D",
   "likes": 7,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1538,7 +1538,7 @@
  "mukaist/Hunyuan3D-2": {
   "q": "Hunyuan3D",
   "likes": 5,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1546,7 +1546,7 @@
  "chengzhigang/Hunyuan3D-2.1-2025-12-11": {
   "q": "Hunyuan3D",
   "likes": 5,
-  "stage": null,
+  "stage": "PAUSED",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1554,7 +1554,7 @@
  "porova/Hunyuan3D-2mini-Turbo": {
   "q": "Hunyuan3D",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1562,7 +1562,7 @@
  "hilol67/Hunyuan3D-2.1-Demo": {
   "q": "Hunyuan3D",
   "likes": 3,
-  "stage": null,
+  "stage": "RUNNING",
   "hw": null,
   "sdk": "static",
   "license": null
@@ -1570,8 +1570,8 @@
  "franckgastel/Hunyuan3D-2mv": {
   "q": "Hunyuan3D",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "zero-a10g",
   "sdk": "gradio",
   "license": null
  },
@@ -1914,7 +1914,7 @@
  "stabilityai/TripoSR": {
   "q": "TripoSR",
   "likes": 836,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -1922,7 +1922,7 @@
  "hansyan/perflow-triposr": {
   "q": "TripoSR",
   "likes": 63,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -1930,7 +1930,7 @@
  "cocktailpeanut/TripoSR": {
   "q": "TripoSR",
   "likes": 7,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "docker",
   "license": "mit"
@@ -1938,8 +1938,8 @@
  "WeReCooking2/Dust3R-TripoSR": {
   "q": "TripoSR",
   "likes": 7,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": "mit"
  },
@@ -2394,7 +2394,7 @@
  "ThomasSimonini/Roblox-3D-Generation": {
   "q": "3D generation",
   "likes": 3,
-  "stage": null,
+  "stage": "CONFIG_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": null
@@ -2402,7 +2402,7 @@
  "dhanyabahadur/3d_image_generation": {
   "q": "3D generation",
   "likes": 2,
-  "stage": null,
+  "stage": "RUNTIME_ERROR",
   "hw": null,
   "sdk": "gradio",
   "license": "mit"
@@ -2410,8 +2410,8 @@
  "EQUES/3D-CAD-Generation": {
   "q": "3D generation",
   "likes": 2,
-  "stage": null,
-  "hw": null,
+  "stage": "RUNNING",
+  "hw": "cpu-basic",
   "sdk": "gradio",
   "license": null
  },
