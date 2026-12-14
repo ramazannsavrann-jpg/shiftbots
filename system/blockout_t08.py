@@ -44,7 +44,7 @@ def materials(scheme):
     _mat("STEEL", (0.6, 0.6, 0.62), 0.22, 1.0)
     _mat("RIM", (0.10, 0.10, 0.11), 0.28, 0.9)
     _mat("RUBBER", (0.016, 0.016, 0.018), 0.82)
-    _mat("GLASS", (0.05, 0.07, 0.09), 0.03, 0.0, 1.0)
+    _mat("GLASS", (0.004, 0.006, 0.009), 0.0, 0.0, 1.0)
     _mat("LIGHT", (0.9, 0.9, 0.9), 0.1, 0.0, 0.0, emit=(1.0, 0.72, 0.32), estr=10.0)   # amber DRL / visor
     _mat("TAIL", (0.3, 0.0, 0.0), 0.1, 0.0, 0.0, emit=(1.0, 0.05, 0.03), estr=8.0)
     _mat("ACCENT", (0.75, 0.42, 0.04), 0.35, 0.3, 0.5)         # brake calipers / small accent
@@ -208,7 +208,7 @@ def boolean_cut(o, cutter, coll):
     coll.remove(cutter); ALL.remove(cutter)
 
 
-AXLE_F, AXLE_R, WR, WW = -57.0, 56.0, 15.0, 12.0
+AXLE_F, AXLE_R, WR, WW = -57.0, 56.0, 16.5, 12.5
 
 
 def build_car():
@@ -226,7 +226,7 @@ def build_car():
     # front fascia: dark lower grille + splitter + side inlets
     wedge(coll, [(-26, -93.5, 5.5), (26, -93.5, 5.5), (24, -87, 5.5), (-24, -87, 5.5)],
           [(-22, -94.0, 13.0), (22, -94.0, 13.0), (20, -88, 13.0), (-20, -88, 13.0)], "DARK", name="grille")
-    rbox(coll, -34, 34, -96, -82, 3.2, 5.2, "FRAME", bev=0.8, name="splitter")
+    rbox(coll, -33, 33, -95, -80, 6.5, 9.5, "FRAME", bev=1.0, name="splitter")
     for s in (-1, 1):
         wedge(coll, [(s * 27, -92.5, 6.0), (s * 37, -88.5, 6.0), (s * 37, -84.5, 6.0), (s * 27, -88.5, 6.0)][:: s],
               [(s * 27, -92.0, 12.5), (s * 36, -88.0, 13.5), (s * 36, -84.0, 13.5), (s * 27, -88.0, 12.5)][:: s], "DARK",
@@ -239,7 +239,7 @@ def build_car():
               [(s * 21, -91.0, 17.4), (s * 33, -86.7, 21.1), (s * 33, -86.0, 21.3), (s * 21, -90.4, 17.6)][:: s], "LIGHT",
               bev=0.2, name="drl")
         # side skirt + door intake + mirror
-        rbox(coll, s * 40.5 - 1.6, s * 40.5 + 1.6, -40, 40, 4.0, 7.5, "FRAME", bev=0.7, name="skirt")
+        rbox(coll, s * 36.5 - 2.4, s * 36.5 + 2.4, -38, 38, 5.0, 11.0, "FRAME", bev=1.0, name="skirt")
         wedge(coll, [(s * 41.2, 30, 11), (s * 41.2, 40, 11), (s * 41.2, 41, 24), (s * 41.2, 33, 24)],
               [(s * 42.2, 30, 11), (s * 42.2, 40, 11), (s * 42.2, 41, 24), (s * 42.2, 33, 24)], "DARK", bev=0.3, name="intake")
         rbox(coll, s * 38 - 1.5, s * 38 + 1.5, -30, -27, 28, 30, "FRAME", bev=0.5, name="mirror_arm")
@@ -306,10 +306,14 @@ def build_robot():
     h = _link(bpy.data.objects.new("helmet", me), hd)
     h.matrix_world = Matrix.Translation(hc + Vector((0, -1.5, 1))) @ Matrix.Diagonal((11.0, 12.0, 12.5, 1))
     rbox(hd, -6.8, 6.8, -11.2, 2, 188.5, 198.5, "FRAME", bev=2.5, name="face")
-    wedge(hd, [(-8.0, -13.0, 199.2), (8.0, -13.0, 199.2), (8.6, -6, 200.0), (-8.6, -6, 200.0)],
-          [(-7.6, -12.8, 201.4), (7.6, -12.8, 201.4), (8.2, -6, 202.2), (-8.2, -6, 202.2)], "LIGHT", bev=0.4, name="visor")
-    wedge(hd, [(-1.4, -9, 210), (1.4, -9, 210), (1.4, 10, 211), (-1.4, 10, 211)],
-          [(-0.8, -5, 214.5), (0.8, -5, 214.5), (0.8, 8, 216.5), (-0.8, 8, 216.5)], "PAINT", bev=0.5, name="crest")
+    rbox(hd, -9.0, 9.0, -13.4, -9, 197.5, 203.5, "DARK", bev=1.2, name="brow_band")
+    for e in (-1, 1):
+        wedge(hd, [(e * 1.6, -13.9, 199.0), (e * 7.4, -13.4, 200.4), (e * 7.4, -12.6, 200.4), (e * 1.6, -13.1, 199.0)][:: e],
+              [(e * 1.6, -13.9, 200.4), (e * 7.4, -13.4, 202.2), (e * 7.4, -12.6, 202.2), (e * 1.6, -13.1, 200.4)][:: e],
+              "LIGHT", bev=0.2, name="eye")
+        wedge(hd, [(e * 7, -6, 207), (e * 9, -6, 207), (e * 9, 4, 207), (e * 7, 4, 207)][:: e],
+              [(e * 9.5, 2, 219), (e * 10.5, 2, 219), (e * 11.5, 9, 218), (e * 10.5, 9, 218)][:: e], "PAINT", bev=0.6, name="fin")
+    rbox(hd, -2.2, 2.2, -13.0, -9, 203.5, 210, "STEEL", bev=0.6, name="nose_ridge")
     for s in (-1, 1):
         cyl(hd, "x", (s * 10.6, 5, 200), 4.2, 3, "FRAME", n=32, bev=0.6, name="ear")
         wedge(hd, [(s * 6.5, -11.6, 189), (s * 10.5, -8, 189), (s * 10.5, -2, 189), (s * 6.5, -2, 189)][:: s],
@@ -328,10 +332,11 @@ def build_robot():
         wedge(arm, [(sx - 7, -16.2, 178), (sx + 7, -16.2, 179.5), (sx + 7, -16.0, 181), (sx - 7, -16.0, 179.5)],
               [(sx - 7, -16.6, 178), (sx + 7, -16.6, 179.5), (sx + 7, -16.4, 181), (sx - 7, -16.4, 179.5)], "LIGHT", bev=0.2,
               name="shoulder_lamp")
-        wheel(arm, (sx + s * 18.0, 2, 176), WR, WW, s)
+        wheel(arm, (sx - s * 2, 30, 172), WR, WW, s)
         cyl(arm, "x", (s * 31, 2, 176), 7.5, 8, "FRAME", n=32, bev=1.0, name="shoulder_joint")
         rbox(arm, sx - 7, sx + 7, -7, 9, 128, 162, "FRAME", bev=2.0, name="upper_arm")
         cyl(arm, "x", (sx, 1, 128), 7.0, 15, "FRAME", n=32, bev=1.0, name="elbow")
+        fa0 = len(arm)
         rbox(arm, sx - 8, sx + 8, -8, 10, 98, 128, "FRAME", bev=2.0, name="forearm")
         M3 = Matrix(((0.24, 0, 0), (0, 0, -0.58), (0, 0.72, 0)))
         shell(arm, STATIONS[0:4], "forearm_shell", M3, (sx, 1 + 0.58 * 22, 99 + 0.72 * 92))
@@ -340,6 +345,9 @@ def build_robot():
         rbox(arm, sx - 7.5, sx + 7.5, -8, 8, 82, 98, "FRAME", bev=3.0, name="fist")
         for k in range(4):
             rbox(arm, sx - 6.5 + k * 3.4, sx - 4.0 + k * 3.4, -9.6, -6, 89, 97, "FRAME", bev=1.0, name="knuckle")
+        if s > 0:   # right arm bent forward at the elbow
+            ep = Vector((sx, 1, 128))
+            set_xf(arm[fa0:], Matrix.Translation(ep) @ Matrix.Rotation(math.radians(-48), 4, "X") @ Matrix.Translation(-ep))
         piv = Vector((s * 31, 2, 176))
         set_xf(arm, Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-s * 13), 4, "Y") @ Matrix.Translation(-piv))
         up += arm
@@ -349,6 +357,7 @@ def build_robot():
           [(-13, -7, 104), (13, -7, 104), (15, -5, 122), (-15, -5, 122)], "PAINT", bev=1.5, name="crotch")
     for s in (-1, 1):
         lx = s * 19
+        lg0 = len(coll)
         cyl(up, "x", (s * 25, 4, 112), 8, 8, "FRAME", n=32, bev=1.0, name="hip_joint")
         rbox(coll, lx - 9, lx + 9, -5, 11, 72, 112 + DZ, "FRAME", bev=2.5, name="thigh")
         M3 = Matrix(((-0.33, 0, 0), (0, 0, -0.86), (0, -0.90, 0)))
@@ -363,14 +372,16 @@ def build_robot():
         for k in range(3):
             rbox(coll, lx - 7, lx + 7, -15.0, -12.0, 30 + k * 8, 33 + k * 8, "DARK", bev=0.5, name="shin_vent")
         rbox(coll, lx - 4, lx + 4, -14.4, -11.4, 56, 60, "STEEL", bev=0.6, name="calf_badge")
-        wheel(coll, (lx + s * 23.0, 8, 40), WR, WW, s)
-        cyl(coll, "x", (lx + s * 16.5, 8, 40), 6, 4, "FRAME", n=32, bev=0.8, name="calf_axle")
+        wheel(coll, (lx + s * 6, 22, 36), WR, WW, s)
+        cyl(coll, "x", (lx - s * 1, 22, 36), 6, 4, "FRAME", n=32, bev=0.8, name="calf_axle")
         rbox(coll, lx - 10, lx + 10, -6, 12, 10, 20, "FRAME", bev=2.0, name="ankle")
         wedge(coll, [(lx - 13, -32, 0), (lx + 13, -32, 0), (lx + 13, 18, 0), (lx - 13, 18, 0)],
               [(lx - 10, -27, 8), (lx + 10, -27, 8), (lx + 11, 14, 13), (lx - 11, 14, 13)], "PAINT", bev=2.2, seg=3, name="foot")
         rbox(coll, lx - 12, lx + 12, -33, -20, 0, 4.5, "FRAME", bev=1.4, name="toe")
         rbox(coll, lx - 12, lx + 12, 12, 21, 0, 5.5, "FRAME", bev=1.4, name="heel")
         rbox(coll, lx - 10.5, lx + 10.5, -28, -26.8, 4.5, 7.5, "LIGHT", bev=0.3, name="toe_lamp")
+        hp = Vector((lx, 3, 126))   # stride: left foot forward, right foot back
+        set_xf(coll[lg0:], Matrix.Translation(hp) @ Matrix.Rotation(math.radians(-9 if s < 0 else 6), 4, "X") @ Matrix.Translation(-hp))
     set_xf(hd, Matrix.Translation(Vector((0, 2, 200))) @ Matrix.Rotation(math.radians(12), 4, "Z") @ Matrix.Translation(Vector((0, -2, -200))))
     set_xf(up, Matrix.Translation(Vector((0, 0, DZ))) @ Matrix.Rotation(math.radians(7), 4, "Z"))
     return coll + up
