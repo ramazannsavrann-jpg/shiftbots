@@ -10,6 +10,13 @@ for q in ["TRELLIS", "image-to-3d", "image to 3D", "FLUX.1-schnell", "Hunyuan3D"
         hw = (rt.get("hardware") or {}).get("current")
         res[s["id"]] = {"q": q, "likes": s.get("likes"), "stage": rt.get("stage"), "hw": hw, "sdk": s.get("sdk"),
                         "license": (s.get("cardData") or {}).get("license")}
+top = sorted(res, key=lambda k: -(res[k]["likes"] or 0))[:150]
+for k in top:
+    try:
+        rt = requests.get(f"https://huggingface.co/api/spaces/{k}/runtime", headers=H, timeout=30).json()
+        res[k]["stage"] = rt.get("stage"); res[k]["hw"] = (rt.get("hardware") or {}).get("current")
+    except Exception as e:
+        res[k]["err"] = repr(e)[:100]
 os.makedirs("figures/out", exist_ok=True)
 json.dump(res, open("figures/out/_hfscan.json", "w"), indent=1)
 print(len(res))
