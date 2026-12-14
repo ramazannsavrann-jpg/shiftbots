@@ -38,7 +38,18 @@ Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli 
 | T-04 hibrit | Print-in-place çekirdek + takılır zırh (omuzluk, baldır, diz, ayak), yeni gözlük/maske kafa | 5.4 | Araç modunda arka aksın arkasında iki bacak kutusu görünüyor; G1 formülü; ilkel formlar |
 | T-05a Sirocco Mk2 | ÖNCE ARAÇ: SDF ile tek parça yumuşak buggy gövdesi, panel ek yerlerinden zırha bölündü | 5.8 / 5.8 (2 eleştirmen) | Arkada iki bacak bloğu + orta boşluk, alçak şasi, önde kalın tambur, ortada çift şerit (Bumblebee çağrışımı), ince ayak |
 | T-05b | R19 teker, bash-bar, LED bar, kuyruk paneli (kontroller 0.25/0.30/0.35 GEÇTİ) | 5.2 / 4.4 → 4.8 | Çamurluk parçaları kopuk/havada, boya lekeleri, araç arkasında iki ayak bloğu, yan tarafta yumruk, kokpit/roll-cage yok, G1 formülü |
+| T-06a Dune Runner (dal t06) | YENİ DÜZEN: bacaklar şasi altına katlanır, omuz tekeri yok, robot sırtı = araç tavanı + roll-cage, eller önkola gizlenir, 4 teker kollarda. `dune` ailesi, system/shell_t06.py. Kontroller 0.25/0.30/0.35 GEÇTİ | 4.7 / 4.8 | Arka kalça/diz tamburları araçta açıkta, kollardaki 4 teker dağınık ve omuz-tekeri klişesine yakın, düz koyu göğüs, blok ayak/kafa, tek renk |
+| T-06b | Arka etek, göğüs çizgileri, yeni kafa, uzuv panelleri, turuncu boya + arazi sahnesi | 4.8 / 5.1 | Araç altında/arkasında katlı bacak ruloları, ön yüzde menteşe tamburu, kutu gövde (çamurluk/teker kemeri yok), tekerler robotta asimetrik, ilkel yüzeyler, arazi kamerası kafesi kesiyor |
 | T-05c | Zırhta küçük adacıklar silindi (her zırh tek parça), çamurluk dudağı boyası kaldırıldı | 5.1 / 4.9 → 5.0 | Aynı yapısal itirazlar; kaputun ön kenarında yırtık görünüm, arka çıkartmalar bozuk. PLATO → T-06'ya geçildi. |
+
+
+### T-06'dan öğrenilenler (2026-12-14)
+- Yapılacak: Boşlukları (bacak kanalı, kafa cebi, el yuvası) menteşe (knuckles) döngüsünden ÖNCE kes; yoksa çatallar kopar, gövde 9 parçaya bölünür.
+- Yapılacak: 180° katlanan çocuklarda (kalça, kafa) çatalın eksen altındaki yarım kutusunu sil, kuyruğu R+0.6'da kırp, çatalı tavana +Z köprüyle bağla (köprü z+R-1.5'ten başlasın, pim deliğini kapatmasın).
+- Yapılacak: Kafanın gerçek süpürme hacmini (minkowski, 0..180 adım 4) gövdeden sadece y >= eksen bölgesinde kes; burun ön duvarı kalsın.
+- Yapma: Ön tekerin aks kökünü omuz katlanma bandına koyma (sh -90'da çakışma). Topuk eğimi stabilite payını 2.6'dan 1.1'e düşürdü, kaldırıldı.
+- Yapma: 4 tekeri kollara koymak eleştirmende omuz-tekeri klişesi gibi okunuyor ve robotu dağınık gösteriyor.
+- Sonuç: 2 turda 4.75 → 4.95. Bu düzen 8.5'a çok uzak. Ana engel: katlı bacak/kalça tamburlarının araçta görünmesi ve kutu gövde. Aday T-07: tekerler baldırda, kollar tavanda roll-cage olur, gövdeye teker kemeri/çamurluk, tamburları tamamen saklayan etek.
 
 ### Sabit eleştirmen ölçütü
 - research/critic_rubric.md (2026-12-13): 6 madde + puan çapaları (5 = sıradan baskı modeli, 7 = Cults3D'nin en iyi %10'u,
