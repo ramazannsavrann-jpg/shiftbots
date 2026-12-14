@@ -1,0 +1,19 @@
+name: hf-scan
+on:
+  push:
+    paths: ["tools_ci/hf_scan.py", ".github/workflows/hfscan.yml"]
+permissions:
+  contents: write
+concurrency: figures
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests && python tools_ci/hf_scan.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - run: |
+          git config user.name "figure-bot"; git config user.email "figure-bot@users.noreply.github.com"
+          git add figures/out/_hfscan.json; git diff --cached --quiet || (git commit -m "hf scan" && git pull --rebase && git push)
