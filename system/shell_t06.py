@@ -1,0 +1,185 @@
+"""ShiftBot T-06 "Dune Runner": new transformation layout (owner, 2026-12-13: "T-06'ya başla").
+
+Why (HANDOFF "SON DURUM", T-01..T-05c): only layout changes ever moved the critic score, and the T-05 layout plateaued
+at 4.8-5.0. The critics' five recurring objections are all caused by the layout itself:
+  1. no cockpit / roll cage, the car reads as a flat sled      -> the robot's BACK is the car's top: cage + cockpit
+  2. two foot blocks at the car's tail, fists on the sides      -> legs fold UNDER the chassis into chest channels,
+                                                                  hands fold INTO the forearms
+  3. G1 formula (shoulder wheels, hood = chest, goggle head)    -> chest = car underside, no wheels on the shoulders,
+                                                                  new head
+  4./5. boxy primitives, narrow stiff stance                   -> (armour / SDF pass after the layout is checked)
+
+Frame (print pose = vehicle mode): X = width, Y = robot height axis (car front = +Y), Z = up from the bed.
+In robot mode the robot's FRONT is -Z (car underside) and its back is +Z (car top). Everything is built in ROBOT pose
+with the generic knuckle hinges (skeleton.knuckles), then folded into the print pose:
+  head  torso -> head   folds 180 deg chin-first (via -Z) into a pocket in the torso nose, in front of the legs
+  hip   torso -> thigh  folds 180 deg (via -Z) so the whole leg lies in a channel under the chassis
+  kn    thigh -> shin   robot knee (shin swings toward the robot's back)
+  sh/el torso -> upper -> fore   arms = side pods; rear wheels on the forearms, front wheels on the upper arms
+  wr    fore -> hand    the hand folds 180 deg into a slot in the forearm (no fist visible in vehicle mode)
+Joint ranges are stored in print-pose terms (0 = vehicle). Robot pose = POSES["robot_stand"].
+Evidence: every claim about collisions/printability is class C (simulated geometry), checked by system/factory.py.
+"""
+import math, os, sys
+import numpy as np
+from manifold3d import Manifold as M, CrossSection as CS
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skeleton as S
+from skeleton import box, rotx, knuckles
+from shell_t01 import cylx, spin_wheel
+
+ZONES = []
+WHEEL_JOINTS = []
+WHEELS = []
+ARMOR = {}
+PROPORTIONS = {}          # the generic skeleton is not used (dress() builds its own core)
+
+# ------------------------------------------------------------------ layout (mm, robot pose)
+D = 18.0                  # limb depth (z 0..18), joint axes at z = 9
+T_Y0, T_Y1 = 64.0, 148.0  # torso (hips .. nose)
+TW = 48.0                 # torso width
+T_Z = 34.0                # torso height (car body)
+LEG_X = (8.6, 22.6)       # each leg |x|
+KNEE_Y, SOLE_Y = 32.0, 2.0
+ARM_X = (TW / 2 + 0.8, TW / 2 + 10.4)
+SH_Y, EL_Y, WR_Y, HAND_Y = 138.0, 110.0, 82.0, 71.0
+HEAD_AX = (T_Y1 - 4.0, 9.0)
+HEAD_HW, HEAD_L, HEAD_R = 9.0, 20.0, 7.0      # head half-width, length beyond the neck, hinge radius
+WR_ = 15.0                # tyre radius = axle height in vehicle mode
+WW = 8.0                  # tyre width
+WY_F, WY_R = 128.0, 88.0  # wheel centres (y): front on the upper arm, rear on the forearm
+ROOF_GAP = 1.3            # vertical gap over a flat top (printcheck DEPTH = 1.2)
+
+DETENTS = {"head": (0, 180), "sh": (-90, 0, 90), "el": (0, 45, 90), "hip": (-180, 0), "kn": (-90, -45, 0), "wr": (-180, 0)}
+ROBOT = {"head": 180, "hip_L": -180, "hip_R": -180, "wr_L": -180, "wr_R": -180}
+POSES = {
+    "robot_stand": dict(ROBOT),
+    "action_arms": dict(ROBOT, sh_L=-90, sh_R=90, el_L=90, el_R=90),
+    "action_legs": dict(ROBOT, hip_L=-150, kn_L=-90, hip_R=-170, kn_R=-45),
+    "vehicle": {},
+    "all_min": None, "all_max": None,
+}
+
+
+def gable(x0, x1, y0, y1, zb, ztop=80.0):
+    """Cut volume over a channel x0..x1: vertical walls up to zb, then a 45 deg roof (apex at the centre).
+    Self-supporting ceiling over a part whose flat top is ROOF_GAP below zb."""
+    h = (x1 - x0) / 2
+    prof = [(x0, -1.0), (x1, -1.0), (x1, zb), (x0 + h, zb + h), (x0, zb)]
+    cs = CS([prof])
+    if cs.area() <= 0:
+        cs = CS([prof[::-1]])
+    m = M.extrude(cs, y1 - y0)                       # profile in (x, z') extruded along local z
+    return m.rotate([90, 0, 0]).translate([0, y1, 0]) ^ box(x0 - 1, x1 + 1, y0, y1, -2, ztop)
+
+
+def _limbs_robot(c):
+    """Robot-pose arms, legs, hands (boxes; detail comes later). Returns parts dict and joint specs."""
+    P, J = {}, []
+    for s, n in ((1, "R"), (-1, "L")):
+        xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
+        P[f"upper_{n}"] = box(xa, xb, EL_Y, SH_Y, 0, D)
+        P[f"fore_{n}"] = box(xa, xb, WR_Y, EL_Y, 0, D)
+        hx0, hx1 = (xa + 2.6, xb - 2.6)
+        hand = box(hx0, hx1, HAND_Y, WR_Y, 2.0, 16.0)
+        for k in range(3):
+            hand = hand - box(hx0 - 1, hx1 + 1, HAND_Y + 1.6 + 2.6 * k, HAND_Y + 2.2 + 2.6 * k, 1.0, 2.6)   # finger grooves (palm = -Z)
+        P[f"hand_{n}"] = hand
+        J.append((f"sh_{n}", "torso", f"upper_{n}", SH_Y, 9.0, xa, xb, (-90, 90), 9.0, 1, 0.42))
+        J.append((f"el_{n}", f"upper_{n}", f"fore_{n}", EL_Y, 9.0, xa, xb, (0, 90), 9.0, 1, 0.42))
+        J.append((f"wr_{n}", f"fore_{n}", f"hand_{n}", WR_Y, 9.0, xa, xb, (0, 180), 7.0, 1, (hx1 - hx0 - 0.2) / (xb - xa)))
+        la, lb = sorted((s * LEG_X[0], s * LEG_X[1]))
+        P[f"thigh_{n}"] = box(la, lb, KNEE_Y, T_Y0, 0, D)
+        P[f"shin_{n}"] = box(la, lb, SOLE_Y, KNEE_Y, 0, D)
+        J.append((f"hip_{n}", "torso", f"thigh_{n}", T_Y0, 9.0, la, lb, (0, 180), 9.0, 1, 0.42))
+        J.append((f"kn_{n}", f"thigh_{n}", f"shin_{n}", KNEE_Y, 9.0, la, lb, (-90, 0), 9.0, 1, 0.42))
+    return P, J
+
+
+def _head_robot():
+    ay, az = HEAD_AX
+    neck = box(-3.6, 3.6, ay, ay + HEAD_R + 1.5, az - 5.0, az + 5.0)
+    helm = M.hull(box(-HEAD_HW, HEAD_HW, ay + HEAD_R + 0.9, ay + HEAD_L - 3.0, az - 7.0, az + 7.0) +
+                  box(-HEAD_HW + 2.5, HEAD_HW - 2.5, ay + HEAD_L - 0.01, ay + HEAD_L, az - 5.0, az + 5.5))
+    helm = helm - box(-HEAD_HW + 2.2, HEAD_HW - 2.2, ay + 11.5, ay + 13.2, az - 8, az - 5.8)     # visor slot (face = -Z)
+    return neck + helm
+
+
+def build(c):
+    """Core in print pose. Returns parts, joints (8-tuples, print-pose ranges)."""
+    P, J = _limbs_robot(c)
+    torso = box(-TW / 2, TW / 2, T_Y0, T_Y1, 0, T_Z)
+    for s, n in ((1, "R"), (-1, "L")):                       # shoulder blocks reach out to the arms
+        xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
+        bx0, bx1 = (TW / 2 - 1, xb) if s > 0 else (xa, -TW / 2 + 1)
+        torso = torso + box(bx0, bx1, SH_Y, SH_Y + 12.5, 0, D)
+    P["torso"] = torso
+    P["head"] = _head_robot()
+    ay, az = HEAD_AX
+    J.append(("head", "torso", "head", ay, az, -HEAD_HW, HEAD_HW, (-180, 0), HEAD_R, -1, 7.2 / (2 * HEAD_HW)))
+    S.JMETA.clear()
+    for name, pa, ch, y, z, x0, x1, rng, R, pdir, mf in J:
+        S.JMETA[name] = dict(R=R, pdir=pdir, mid_frac=mf)
+        a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng, mid_frac=mf)
+        P[pa] = (P[pa] + a_add) - a_cut
+        P[ch] = (P[ch] + c_add) - c_cut
+    # ---- fold into the print pose (vehicle)
+    for s, n in ((1, "R"), (-1, "L")):
+        P[f"thigh_{n}"] = rotx(P[f"thigh_{n}"], T_Y0, 9.0, 180)
+        P[f"shin_{n}"] = rotx(P[f"shin_{n}"], T_Y0, 9.0, 180)
+        P[f"hand_{n}"] = rotx(P[f"hand_{n}"], WR_Y, 9.0, 180)
+    P["head"] = rotx(P["head"], ay, az, -180)
+    g = c + 0.35
+    t = P["torso"]
+    # leg channels: open toward the bed (= the robot's chest), 45 deg roof over the legs' flat tops
+    for s in (1, -1):
+        la, lb = sorted((s * LEG_X[0], s * LEG_X[1]))
+        t = t - gable(la - g, lb + g, T_Y0 + 9.0 + c + 0.6, T_Y0 + math.hypot(T_Y0 - SOLE_Y, 9.0) + 2.0, D + ROOF_GAP)
+    # head pocket in the nose, in front of the legs (head lies on the bed after folding)
+    hy0 = ay - HEAD_L - g
+    t = t - gable(-HEAD_HW - g, HEAD_HW + g, hy0, ay - HEAD_R - c, az + 7.0 + ROOF_GAP)
+    helm = P["head"] ^ box(-50, 50, 0, ay - HEAD_R - c - 0.2, -50, 50)     # the folded helmet (no neck tongue)
+    helm = helm.minkowski_sum(M.sphere(g, 8))
+    sw = None
+    for a in range(0, 181, 5):                                            # it swings out chin-first (via -Z)
+        r_ = rotx(helm, ay, az, a)
+        sw = r_ if sw is None else sw + r_
+    t = t - sw
+    # hand slots in the forearms: open toward the bed
+    for s, n in ((1, "R"), (-1, "L")):
+        xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
+        hx0, hx1 = (xa + 2.6, xb - 2.6)
+        P[f"fore_{n}"] = P[f"fore_{n}"] - gable(hx0 - g, hx1 + g, WR_Y + 7.0 + c + 0.6, WR_Y + math.hypot(WR_Y - HAND_Y, 7.0) + g + 0.3, 16.0 + ROOF_GAP)
+    P["torso"] = t
+    joints = []
+    conv = {"hip": lambda r: (-180, 0), "wr": lambda r: (-180, 0), "head": lambda r: (0, 180)}
+    for name, pa, ch, y, z, x0, x1, rng, R, pdir, mf in J:
+        k = name.split("_")[0]
+        if k == "kn":
+            y = 2 * T_Y0 - y                                   # knee axis moved with the folded leg
+        rng = conv[k](rng) if k in conv else rng
+        joints.append((name, pa, ch, y, z, x0, x1, rng))
+    return P, joints
+
+
+def dress(parts, joints, c=None):
+    """Ignores the generic skeleton; builds the T-06 core + spinning wheels."""
+    c = S.C if c is None else c
+    S.DETENTS.clear(); S.DETENTS.update(DETENTS)
+    S.HEAD_R, S.HEAD_Z, S.WHEEL_R = HEAD_R, HEAD_R, WR_
+    S.AXIS_HEAD = HEAD_AX
+    P, J = build(c)
+    ZONES.clear(); WHEELS.clear()
+    new = []
+    for s, n in ((1, "R"), (-1, "L")):
+        xo = s * ARM_X[1]
+        for part, wy, tag in ((f"upper_{n}", WY_F, "F"), (f"fore_{n}", WY_R, "B")):
+            ax, wh = spin_wheel(xo, s, WW, wy, WR_, WR_, c)
+            P[part] = P[part] + ax
+            wn = f"wheel_{tag}{n}"
+            P[wn] = wh
+            x0w, x1w = sorted((xo + s * c, xo + s * (c + WW)))
+            WHEELS.append((wn, x0w, x1w, wy, WR_, WR_))
+            new.append((wn, part, wn, wy, WR_, x0w, x1w, (0, 60)))
+    WHEEL_JOINTS[:] = new
+    return P, J

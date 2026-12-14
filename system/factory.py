@@ -60,6 +60,12 @@ def _sirocco2_props():
     return shell_t05.PROPORTIONS
 
 
+def _dune_dress(parts, joints, c):
+    import shell_t06
+    P, J = shell_t06.dress(parts, joints, c)
+    return P, J + list(shell_t06.WHEEL_JOINTS)
+
+
 def _ridgeback_props():
     import shell_t03
     return shell_t03.PROPORTIONS
@@ -73,12 +79,15 @@ FAMILIES = {
                 "status": "T-04 autonomous desert-racing buggy (open wheels, roll cage, boxer-engine legs)"},
     "sirocco2": {"proportions": _sirocco2_props, "dress": _sirocco2_dress, "shell": "shell_t05",
                  "status": "T-05 vehicle-first hybrid: sculpted SDF body shells on the T-04 core"},
+    "dune": {"proportions": {}, "dress": _dune_dress, "shell": "shell_t06",
+             "status": "T-06 Dune Runner: legs fold under the chassis, hands into the forearms, robot back = car top"},
     "sports": {"proportions": None, "dress": None, "status": "todo: low wide body, long hood"},
     "tank": {"proportions": None, "dress": None, "status": "todo: tracks on legs, turret = head/backpack"},
     "jet": {"proportions": None, "dress": None, "status": "todo: needs a wing hinge on the arms"},
     "digger": {"proportions": None, "dress": None, "status": "todo: dumper/loader, bucket arm"},
 }
 
+CUR_POSES = [None]     # family pose set (shell module POSES), else the default POSES below
 POSES = {
     "robot_stand": {"head": 180},
     "action_arms": {"head": 180, "sh_L": -90, "sh_R": 90, "el_L": -90, "el_R": -90},
@@ -109,6 +118,8 @@ def round_edges(parts, joints, r, c):
 
 def make(family, scale=1.0, clear=0.30, round_r=None):
     fam = FAMILIES[family]
+    import importlib
+    CUR_POSES[0] = getattr(importlib.import_module(fam["shell"]), "POSES", None) if fam.get("shell") else None
     if fam["dress"] is None:
         raise SystemExit(f"family '{family}' not built yet ({fam['status']})")
     if not MIN_SCALE <= scale <= MAX_SCALE:
@@ -170,7 +181,7 @@ def stability(parts, joints):
     """Robot mode upright: robot 'down' is -Y (feet end). Contact = all vertices within 0.3 mm of the lowest Y.
     Returns margin (mm) of the centre of mass inside the contact hull (XZ plane); negative = falls over."""
     from scipy.spatial import ConvexHull
-    P = S.pose(parts, joints, clamp_pose(joints, POSES["robot_stand"]))
+    P = S.pose(parts, joints, clamp_pose(joints, (CUR_POSES[0] or POSES)["robot_stand"]))
     vol, mom, pts = 0.0, np.zeros(3), []
     for m in P.values():
         mesh = m.to_mesh()
@@ -227,7 +238,7 @@ def check(full, joints, clear, step, extra):
     ok &= _r
     if not _r: fails.append('zmin >= -1e-4')
     rng = {j[0]: j[7] for j in joints}
-    poses = dict(POSES)
+    poses = dict(CUR_POSES[0] or POSES)
     poses["all_min"] = {k: (180 if k == "head" else lo) for k, (lo, hi) in rng.items()}
     poses["all_max"] = {k: (180 if k == "head" else hi) for k, (lo, hi) in rng.items()}
     for pn, ang in poses.items():
