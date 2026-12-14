@@ -39,7 +39,7 @@ D = 18.0                  # limb depth (z 0..18), joint axes at z = 9
 T_Y0, T_Y1 = 64.0, 148.0  # torso (hips .. nose)
 TW = 48.0                 # torso width
 T_Z = 34.0                # torso height (car body)
-LEG_X = (8.6, 22.6)       # each leg |x|
+LEG_X = (9.8, 22.6)       # each leg |x|
 KNEE_Y, SOLE_Y = 32.0, 2.0
 ARM_X = (TW / 2 + 0.8, TW / 2 + 10.4)
 SH_Y, EL_Y, WR_Y, HAND_Y = 138.0, 110.0, 82.0, 71.0
@@ -98,8 +98,8 @@ def _limbs_robot(c):
 
 def _head_robot():
     ay, az = HEAD_AX
-    neck = box(-3.6, 3.6, ay, ay + HEAD_R + 1.5, az - 5.0, az + 5.0)
-    helm = M.hull(box(-HEAD_HW, HEAD_HW, ay + HEAD_R + 0.9, ay + HEAD_L - 3.0, az - 7.0, az + 7.0) +
+    neck = box(-3.6, 3.6, ay, ay + HEAD_R + 2.5, az - 5.0, az + 5.0)
+    helm = M.hull(box(-HEAD_HW, HEAD_HW, ay + HEAD_R + 1.9, ay + HEAD_L - 3.0, az - 7.0, az + 7.0) +
                   box(-HEAD_HW + 2.5, HEAD_HW - 2.5, ay + HEAD_L - 0.01, ay + HEAD_L, az - 5.0, az + 5.5))
     helm = helm - box(-HEAD_HW + 2.2, HEAD_HW - 2.2, ay + 11.5, ay + 13.2, az - 8, az - 5.8)     # visor slot (face = -Z)
     return neck + helm
@@ -117,40 +117,42 @@ def build(c):
     P["head"] = _head_robot()
     ay, az = HEAD_AX
     J.append(("head", "torso", "head", ay, az, -HEAD_HW, HEAD_HW, (-180, 0), HEAD_R, -1, 7.2 / (2 * HEAD_HW)))
+    # ---- cavities, cut in the (fixed) torso/forearm frame BEFORE the knuckles so the prongs stay attached
+    g = c + 0.35
+    t = P["torso"]
+    for s in (1, -1):                       # leg channels: open toward the bed (= robot chest), 45 deg roof
+        la, lb = sorted((s * LEG_X[0], s * LEG_X[1]))
+        t = t - gable(la - g, lb + g, T_Y0 - 1.0, T_Y0 + math.hypot(T_Y0 - SOLE_Y, 9.0) + 2.0, D + ROOF_GAP)
+    t = t - gable(-HEAD_HW - g, HEAD_HW + g, ay - math.hypot(HEAD_L, 5.5) - g, T_Y1 + 1.0, az + 7.0 + ROOF_GAP)   # head pocket (nose)
+    P["torso"] = t
+    for s, n in ((1, "R"), (-1, "L")):      # hand slots in the forearms
+        xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
+        hx0, hx1 = (xa + 2.6, xb - 2.6)
+        P[f"fore_{n}"] = P[f"fore_{n}"] - gable(hx0 - g, hx1 + g, WR_Y - 1.0, WR_Y + math.hypot(WR_Y - HAND_Y, 7.0) + g + 0.3, 16.0 + ROOF_GAP)
     S.JMETA.clear()
     for name, pa, ch, y, z, x0, x1, rng, R, pdir, mf in J:
         S.JMETA[name] = dict(R=R, pdir=pdir, mid_frac=mf)
         a_add, a_cut, c_add, c_cut = knuckles(x0, x1, y, z, R, c, parent_dir=pdir, fold=rng, mid_frac=mf)
         P[pa] = (P[pa] + a_add) - a_cut
         P[ch] = (P[ch] + c_add) - c_cut
+    # ---- prongs of the 180-deg folds (hips, head) sit inside the cavity the child folds into: the child swings
+    # back out via -Z, so drop the prongs' half-box below the axis and hang them from the roof instead (+Z bridge)
+    for name, pa, ch, y, z, x0, x1, rng, R, pdir, mf in J:
+        if name.split("_")[0] not in ("hip", "head"):
+            continue
+        W = x1 - x0; ga = c + 0.1; Lm = W * mf; Lo = (W - Lm - 2 * ga) / 2
+        yl, yh = sorted((y, y + pdir * (R + 0.6)))
+        yt0, yt1 = sorted((y + pdir * (R + 0.6), y + pdir * (R + 3.0)))
+        for xa, xb in ((x0, x0 + Lo), (x1 - Lo, x1)):
+            cyl = M.cylinder(xb - xa + 0.02, R, R, 64).rotate([0, 90, 0]).translate([xa - 0.01, y, z])
+            P[pa] = P[pa] - (box(xa, xb, yl - (3.0 if pdir < 0 else 0.01), yh + (3.0 if pdir > 0 else 0.01), z - R - 1, z) - cyl) - box(xa, xb, yt0, yt1, z - R - 1, z + R + 1)
+            P[pa] = P[pa] + box(xa, xb, yl, yh, z + R - 1.5, 30.0)       # hang the prong from the roof
     # ---- fold into the print pose (vehicle)
     for s, n in ((1, "R"), (-1, "L")):
         P[f"thigh_{n}"] = rotx(P[f"thigh_{n}"], T_Y0, 9.0, 180)
         P[f"shin_{n}"] = rotx(P[f"shin_{n}"], T_Y0, 9.0, 180)
         P[f"hand_{n}"] = rotx(P[f"hand_{n}"], WR_Y, 9.0, 180)
     P["head"] = rotx(P["head"], ay, az, -180)
-    g = c + 0.35
-    t = P["torso"]
-    # leg channels: open toward the bed (= the robot's chest), 45 deg roof over the legs' flat tops
-    for s in (1, -1):
-        la, lb = sorted((s * LEG_X[0], s * LEG_X[1]))
-        t = t - gable(la - g, lb + g, T_Y0 + 9.0 + c + 0.6, T_Y0 + math.hypot(T_Y0 - SOLE_Y, 9.0) + 2.0, D + ROOF_GAP)
-    # head pocket in the nose, in front of the legs (head lies on the bed after folding)
-    hy0 = ay - HEAD_L - g
-    t = t - gable(-HEAD_HW - g, HEAD_HW + g, hy0, ay - HEAD_R - c, az + 7.0 + ROOF_GAP)
-    helm = P["head"] ^ box(-50, 50, 0, ay - HEAD_R - c - 0.2, -50, 50)     # the folded helmet (no neck tongue)
-    helm = helm.minkowski_sum(M.sphere(g, 8))
-    sw = None
-    for a in range(0, 181, 5):                                            # it swings out chin-first (via -Z)
-        r_ = rotx(helm, ay, az, a)
-        sw = r_ if sw is None else sw + r_
-    t = t - sw
-    # hand slots in the forearms: open toward the bed
-    for s, n in ((1, "R"), (-1, "L")):
-        xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
-        hx0, hx1 = (xa + 2.6, xb - 2.6)
-        P[f"fore_{n}"] = P[f"fore_{n}"] - gable(hx0 - g, hx1 + g, WR_Y + 7.0 + c + 0.6, WR_Y + math.hypot(WR_Y - HAND_Y, 7.0) + g + 0.3, 16.0 + ROOF_GAP)
-    P["torso"] = t
     joints = []
     conv = {"hip": lambda r: (-180, 0), "wr": lambda r: (-180, 0), "head": lambda r: (0, 180)}
     for name, pa, ch, y, z, x0, x1, rng, R, pdir, mf in J:
@@ -175,6 +177,9 @@ def dress(parts, joints, c=None):
         xo = s * ARM_X[1]
         for part, wy, tag in ((f"upper_{n}", WY_F, "F"), (f"fore_{n}", WY_R, "B")):
             ax, wh = spin_wheel(xo, s, WW, wy, WR_, WR_, c)
+            if tag == "F":                  # keep the axle root out of the shoulder's fold band (torso prongs pass there)
+                bx = sorted((xo, xo - s * 5.0))
+                ax = ax - box(bx[0], bx[1], SH_Y - 9.0 - c - 0.61, SH_Y + 1.0, -60, 60)
             P[part] = P[part] + ax
             wn = f"wheel_{tag}{n}"
             P[wn] = wh
