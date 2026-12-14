@@ -6,6 +6,15 @@ Rules: original designs only; show only polished results; never type passwords; 
 (owner said 2026-11-23: "upload everything except the flexi animals", then "produce and upload, produce and upload").
 
 ## >>> GÜNCEL KARAR 2026-12-14 (önce bunu oku) <<<
+
+### t08b (2026-12-14) — ücretsiz kaynak + sonuç
+- Kaynak: Blender ile gelen Poly Haven HDRI'leri (datafiles/studiolights/world/*.exr, license.txt: "All HDRIs are licensed as CC0", Greg Zaal / polyhaven.com). Ticari kullanım serbest. Sadece yansıma için (kamera arka planı koyu kalır): blockout_t08.py `hdri_world()`.
+- polyhaven.com ve dl.polyhaven.org bu oturumun ağında kapalı (proxy 403); Blender içindeki kopya kullanıldı.
+- Değişiklik: `shell()` ile arabanın arka çamurluk kesiti uyluk/baldıra, ön çamurluk omza, burun kesiti ön kola taşındı; cıvata, piston, büyük ayak, gövde dönüşü; boya pürüzlülüğü 0.36, cam koyu parlak.
+- Puan (2 eleştirmen): A 5.5, B 5.3, ort 5.4 (t08a 5.35). Malzeme 6.25 (+0.25), özgünlük 4.25 (Transformers kesintisi -1.75, kesintisiz 6.0). Kazanç neredeyse yok.
+- Eleştirmenlerin ortak isteği: kahraman duruş (contrapposto, bükülü kol), robot hacmi arabayla tutarlı olsun, omuz tekerleri ve vizör kafa klişe, panel çizgileri/menteşe, arabada etek/ön kanat gövdeye bağlansın, tekerler daha büyük, cam yansımalı, ikili görselde robot önde 3/4.
+- Ders: saf bpy kutu+loft yöntemi ~5.5'te tıkanıyor (sınıf B, 3 tur ölçüm). 8.5 için yöntem değişikliği gerekebilir.
+
 - Sahip 2026-12-14'te yönü değiştirdi (kendi sözleri, thread'de):
   - "Tek parca baskı yapmayalim o zaman tek parcada inatlaşmayalim" → tek parça print-in-place ŞART DEĞİL; parçalı, takılan kit serbest.
   - "Benzerse benzesin transformersa. Böyle kaliteli yap" → Transformers tarzına benzemesi kabul (isim/karakter kopyası yine YOK).
