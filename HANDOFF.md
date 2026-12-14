@@ -5,6 +5,24 @@ Store: **Savranne Studio** on **Cults3D** (account rmznsvrn). Listings in Englis
 Rules: original designs only; show only polished results; never type passwords; publish only with owner OK
 (owner said 2026-11-23: "upload everything except the flexi animals", then "produce and upload, produce and upload").
 
+## >>> GÜNCEL KARAR 2026-12-14 (önce bunu oku) <<<
+- Sahip 2026-12-14'te yönü değiştirdi (kendi sözleri, thread'de):
+  - "Tek parca baskı yapmayalim o zaman tek parcada inatlaşmayalim" → tek parça print-in-place ŞART DEĞİL; parçalı, takılan kit serbest.
+  - "Benzerse benzesin transformersa. Böyle kaliteli yap" → Transformers tarzına benzemesi kabul (isim/karakter kopyası yine YOK).
+  - Referans: mavi spor araba + robot ürün görseli (kavisli kaporta, gri iç iskelet, katmanlı zırh, ışıklı vizör). Hedef bu kalite.
+  - Puan raporu biçimi: her kalem ayrı, özgünlükte "Transformers kesintisi" açıkça, en sonda toplam.
+  - Sonraya fikir: F-35 ve Türk insansız savaş uçağı modeli (satışta marka izni gerekebilir).
+- T-07 (pilotlu çöl mekası, eklemsiz kaba model `system/blockout_t07.py`): t07a 4.6, t07b 5.3. Bırakıldı (yön değişti).
+- T-08 (spor araba robot, parçalı kit, kaba model `system/blockout_t08.py`, saf bpy):
+  - Araba: 14 noktalı halka kafesi, 12 istasyon loft + subsurf 3 + kemer çizgisine crease. Çamurluk kemerleri tek tek boolean
+    (kesici sadece dış yanda; tam genişlik kesici kaputu delip geçiyordu).
+  - Robot: arabanın burun loft'u 90° döndürülüp göğüs; omuz = ön çamurluk + teker; baldır = arka teker; kask kafa.
+  - t08a eleştirmen: A 5.3, B 5.4 (siluet 5.75, detay 5.0, malzeme 6.0, okunurluk 6.25, özgünlük 3.25 [Transformers -2.25,
+    kesintisiz 5.5], sunum 6.0). Ana açık: robot kutu gibi, arabanın kavisli panellerini taşımıyor; ikili görselde araba küçük.
+- GitHub taraması (yalnız yöntem, kod/model kopyası yok): BOSL2 (BSD-2; yuvarlatma, menteşe), fogleman/sdf (MIT; yumuşak SDF yüzey),
+  FlexiRex (CC-BY-SA; eklem gücü = mil deliği çevresinde malzeme, gereğinden fazla boşluk bırakma, dolgu değil duvar sayısı),
+  Procedural_hardsurface (MIT; kes, içe ofset, böl, özyinele ile detay).
+
 ## >>> SON DURUM 2026-12-13 — YENİ HESAP/OTURUM BURADAN BAŞLAR (ShiftBots dönüşen robot) <<<
 Bu bölüm tek başına yeterli olacak şekilde yazıldı. Aşağıdaki tarihli bölümler ayrıntı/geçmiş içindir.
 
