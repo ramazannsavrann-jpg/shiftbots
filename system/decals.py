@@ -20,6 +20,7 @@ def _f(path, size):
 TEXT = {"ridgeback": dict(name="RIDGEBACK", sub="SHIFTBOTS  //  T-03  ALL-TERRAIN DIVISION", bed="4X4  OFF-ROAD", tl="4X4", tr="RIDGEBACK", tyre="SHIFTBOTS  TERRA-GRIP  A/T", num=None),
         "sirocco": dict(name="SIROCCO", sub="SHIFTBOTS  //  T-04  DESERT RAID", bed="FLAT-4  AIR-COOLED", tl="04", tr="SIROCCO", tyre="SHIFTBOTS  DUNE-CLAW  X/T", num="04")}
 TEXT["sirocco2"] = TEXT["sirocco"]
+TEXT["dune"] = dict(name="DUNE RUNNER", sub="SHIFTBOTS  //  T-06  BUGGY DIVISION", bed="ROLL CAGE", tl="06", tr="DUNE", tyre="SHIFTBOTS  DUNE-CLAW  X/T", num="06")
 FAMILY = ["ridgeback"]
 
 

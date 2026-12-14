@@ -16,7 +16,7 @@ import factory as F, skeleton as S
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = 0.01
 MATS = ["BASE", "RUBBER", "RIM", "GLASS", "LED", "FRAME", "TAIL", "EYE", "ACCENT", "STEEL", "AMBER", "JOINT", "CHROME", "CLOTH"]
-PART_MAT = {"torso": "PAINT", "head": "PAINT", "upper": "PAINT", "fore": "PAINT", "thigh": "PAINT", "shin": "PAINT",
+PART_MAT = {"torso": "PAINT", "head": "PAINT", "hand": "PAINT", "cage": "PAINT", "upper": "PAINT", "fore": "PAINT", "thigh": "PAINT", "shin": "PAINT",
             "wheel": "RUBBER"}
 SCHEMES = {   # paint, stripe/secondary, accent metal, eye
     "orange": dict(paint=(0.62, 0.105, 0.012), stripe=(0.012, 0.012, 0.014), helm=(0.30, 0.31, 0.33), eye=(0.15, 0.85, 1.0), name="Lava Orange"),
@@ -700,9 +700,12 @@ if __name__ == "__main__":
         pass
     out = os.path.join(HERE, "out", "pro", a.name); os.makedirs(out, exist_ok=True)
     M_ = Model(a.family)
+    _sh = importlib.import_module(F.FAMILIES[a.family]["shell"])
+    HERO = dict(getattr(_sh, "HERO", HERO))                     # family hero pose
+    RYAW = getattr(_sh, "ROBOT_YAW", -18)                       # robot front = -Z families face the camera at +180
     for k in a.only.split(","):
         if k == "robot":
-            print(shot(M_, HERO, os.path.join(out, f"{a.name}_robot.png"), True, yaw=-18, cam=(0.55, -2.7, 0.22, 0.5), lens=85,
+            print(shot(M_, HERO, os.path.join(out, f"{a.name}_robot.png"), True, yaw=RYAW, cam=(0.55, -2.7, 0.22, 0.5), lens=85,
                        res=(a.res, a.res), spp=a.spp, scheme=a.scheme))
         if k == "vehicle":
             print(shot(M_, {}, os.path.join(out, f"{a.name}_vehicle.png"), False, yaw=232, cam=(1.0, -1.75, 0.42, 0.07), lens=70,

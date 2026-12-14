@@ -52,6 +52,8 @@ ROOF_GAP = 1.3            # vertical gap over a flat top (printcheck DEPTH = 1.2
 
 DETENTS = {"head": (0, 180), "sh": (-90, 0, 90), "el": (0, 45, 90), "hip": (-180, 0), "kn": (-90, -45, 0), "wr": (-180, 0)}
 ROBOT = {"head": 180, "hip_L": -180, "hip_R": -180, "wr_L": -180, "wr_R": -180}
+HERO = dict(ROBOT, **{"sh_L": 15, "el_L": 40, "sh_R": -20, "el_R": 20, "hip_R": -165, "kn_R": -20})
+ROBOT_YAW = 162
 POSES = {
     "robot_stand": dict(ROBOT),
     "action_arms": dict(ROBOT, sh_L=-90, sh_R=90, el_L=90, el_R=90),
@@ -105,6 +107,52 @@ def _head_robot():
     return neck + helm
 
 
+def hullp(*pts):
+    return M.hull_points([list(map(float, q)) for q in pts])
+
+
+def capsule(a, b, r, n=20):
+    return M.hull(M.sphere(r, n).translate(list(a)) + M.sphere(r, n).translate(list(b)))
+
+
+def wedge_x(x0, x1, yz):
+    """Prism along X with the (y, z) polygon yz (convex)."""
+    return hullp(*[(x, y, z) for x in (x0, x1) for y, z in yz])
+
+
+def style_torso(t):
+    """Vehicle body styling on the fixed torso (car top = +Z = robot back). All cuts open upward/outward."""
+    hx = TW / 2
+    # top edge chamfers along the body (45 deg, 5 mm) and a raked nose / rear deck
+    for s in (1, -1):
+        t = t - hullp(*[(s * x, y, z) for y in (T_Y0 - 1, T_Y1 + 3) for x, z in ((hx + 1, T_Z - 6), (hx + 1, T_Z + 1), (hx - 7, T_Z + 1))])
+    t = t - wedge_x(-hx - 1, hx + 1, ((T_Y1 - 16, T_Z + 0.01), (T_Y1 + 3, T_Z + 0.01), (T_Y1 + 3, T_Z - 6.5)))   # hood rake
+    t = t - wedge_x(-hx - 1, hx + 1, ((T_Y0 + 10, T_Z + 0.01), (T_Y0 - 1, T_Z + 0.01), (T_Y0 - 1, T_Z - 5)))     # rear deck
+    # cockpit tub between the leg channels (open to the sky), with a seat back
+    t = t - box(-7.0, 7.0, 90.0, 120.0, 24.0, T_Z + 1)
+    t = t + box(-6.0, 6.0, 90.5, 95.0, 24.0, 31.0)
+    t = t - hullp(*[(x, y, z) for x in (-7.0, 7.0) for y, z in ((120.0, 24.0), (120.0, T_Z + 1), (126.0, T_Z + 1))])  # dash slope
+    # roll cage: rear hoop (posts + 45 deg shoulders + short top bar), front hoop raked forward, rear braces
+    r = 1.6
+    def hoop(y0, y1, zt, w=13.0):
+        pts = [(w, y0, T_Z - 1), (w, y0 + 0.3 * (y1 - y0), zt - (w - 6)), (6.0, y1, zt), (-6.0, y1, zt),
+               (-w, y0 + 0.3 * (y1 - y0), zt - (w - 6)), (-w, y0, T_Z - 1)]
+        m = None
+        for a, b in zip(pts, pts[1:]):
+            cap = capsule(a, b, r)
+            m = cap if m is None else m + cap
+        return m
+    cage = hoop(88.0, 88.0, 52.0) + hoop(124.0, 116.0, 48.0, 12.5)
+    for s in (1, -1):
+        cage = cage + capsule((s * 6.0, 88.0, 52.0), (s * 6.0, 116.0, 48.0), r)            # roof bars (short bridge)
+        cage = cage + capsule((s * 12.0, 88.0, 44.0), (s * 12.0, 74.0, T_Z - 1), r)        # rear braces (45 deg)
+    t = t + cage
+    # headlight bezels and a grille on the nose face (shallow, 0.8 mm)
+    for s in (1, -1):
+        t = t - box(s * 13.5 - 4.0, s * 13.5 + 4.0, T_Y1 - 0.8, T_Y1 + 1, 21.0, 27.0)
+    return t
+
+
 def build(c):
     """Core in print pose. Returns parts, joints (8-tuples, print-pose ranges)."""
     P, J = _limbs_robot(c)
@@ -113,7 +161,7 @@ def build(c):
         xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
         bx0, bx1 = (TW / 2 - 1, xb) if s > 0 else (xa, -TW / 2 + 1)
         torso = torso + box(bx0, bx1, SH_Y, SH_Y + 12.5, 0, D)
-    P["torso"] = torso
+    P["torso"] = style_torso(torso)
     P["head"] = _head_robot()
     ay, az = HEAD_AX
     J.append(("head", "torso", "head", ay, az, -HEAD_HW, HEAD_HW, (-180, 0), HEAD_R, -1, 7.2 / (2 * HEAD_HW)))
@@ -123,7 +171,7 @@ def build(c):
     for s in (1, -1):                       # leg channels: open toward the bed (= robot chest), 45 deg roof
         la, lb = sorted((s * LEG_X[0], s * LEG_X[1]))
         t = t - gable(la - g, lb + g, T_Y0 - 1.0, T_Y0 + math.hypot(T_Y0 - SOLE_Y, 9.0) + 2.0, D + ROOF_GAP)
-    t = t - gable(-HEAD_HW - g, HEAD_HW + g, ay - math.hypot(HEAD_L, 5.5) - g, T_Y1 + 1.0, az + 7.0 + ROOF_GAP)   # head pocket (nose)
+    t = t - gable(-HEAD_HW - g, HEAD_HW + g, ay - math.hypot(HEAD_L, 5.5) - g, ay, az + 7.0 + ROOF_GAP)   # head pocket (nose)
     P["torso"] = t
     for s, n in ((1, "R"), (-1, "L")):      # hand slots in the forearms
         xa, xb = sorted((s * ARM_X[0], s * ARM_X[1]))
@@ -153,6 +201,14 @@ def build(c):
         P[f"shin_{n}"] = rotx(P[f"shin_{n}"], T_Y0, 9.0, 180)
         P[f"hand_{n}"] = rotx(P[f"hand_{n}"], WR_Y, 9.0, 180)
     P["head"] = rotx(P["head"], ay, az, -180)
+    # the helmet leaves through a low slot in the nose (front wall kept above it): cut its actual sweep there
+    g = c + 0.35
+    helm = P["head"].minkowski_sum(M.sphere(g, 8))
+    sw = None
+    for a in range(0, 181, 4):
+        r_ = rotx(helm, ay, az, a)
+        sw = r_ if sw is None else sw + r_
+    P["torso"] = P["torso"] - (sw ^ box(-60, 60, ay - 0.2, ay + 60, -60, 80))
     joints = []
     conv = {"hip": lambda r: (-180, 0), "wr": lambda r: (-180, 0), "head": lambda r: (0, 180)}
     for name, pa, ch, y, z, x0, x1, rng, R, pdir, mf in J:
