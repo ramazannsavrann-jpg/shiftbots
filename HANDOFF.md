@@ -7,6 +7,14 @@ Rules: original designs only; show only polished results; never type passwords; 
 
 ## >>> GÜNCEL KARAR 2026-12-14 (önce bunu oku) <<<
 
+### t08d AI vitrin kiti (2026-12-14) — sahip seçti, buradan devam et
+- Sahip (14 Ara): "Tamam vitrin kitiyle devam edelim puanlamasi cok yuksek olsun". Temel araba: figures/out/t08ai_car_b/concept.webp (sahip beğendi).
+- Kuyruk: t08ai_robot_c..f (FLUX konsept, öncelik -1, logosuz/yazısız istem), t08ai_car_b (TRELLIS 3D, öncelik 0).
+- 14 Ara: HF ZeroGPU ücretsiz kotası bitti ("exceeded your ZeroGPU runs limit"). figure.yml artık 4 saatte bir kendiliğinden dener (cron); sadece log değişirse commit atmaz.
+- hf_scan (figures/out/_hfscan.json): ücretli GPU'da çalışan herkese açık TRELLIS alanı yok; CPU'daki "TRELLIS" alanları başka servislere aracılık ediyor, kullanılmadı. Kaggle hesabı silinmiş (satır ~262), kullanma.
+- Araba B kaputunda küçük bir amblem var: 3D temizlikte zımparala/sil.
+- Sonraki adım: model.glb gelince system/figure_post.py ile temizlik, parçalara bölme, studio render, 2 eleştirmen (critic_rubric.md), ayrıntılı döküm.
+
 ### t08c + KÖK NEDEN (2026-12-14) — buradan devam et
 - t08c (tekerler sırta/baldır arkasına, iki gözlü kafa + yan kanatlar, bükülü kol, adım, büyük teker, bağlı etek, koyu cam): A 5.4, B 5.1, ort 5.25. t08b 5.4 idi -> 2 tur artış yok = plato.
 - Kalibrasyon (sınıf B): sahibin mavi örnek görseli (/mnt/project-files/shiftbots/ref/owner_ref_blue.jpg) aynı eleştirmen + rubrikle A 7.6, B 7.3 (ort 7.45). Kalite kalemleri 7.5-9.0, özgünlük 2.5-3.0 (Transformers kesintisi -3.5). Kesintisiz ort ~8.0.
