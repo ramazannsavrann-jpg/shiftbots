@@ -12,6 +12,9 @@ ap = argparse.ArgumentParser(); ap.add_argument("glb"); ap.add_argument("out")
 ap.add_argument("--kind", default="car"); ap.add_argument("--res", type=int, default=900)
 ap.add_argument("--spp", type=int, default=48); ap.add_argument("--coat", type=float, default=0.6)
 ap.add_argument("--yaw", type=float, default=0.0)
+ap.add_argument("--front", type=float, default=0.0, help="camera azimuth (deg) that sees the model front")
+ap.add_argument("--dist", type=float, default=1.6)
+ap.add_argument("--views", default="hero,side,back")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -45,13 +48,18 @@ for m in ob.data.materials:
             b.inputs["Coat Weight"].default_value = a.coat; b.inputs["Coat Roughness"].default_value = 0.08
 h = size.z * s; L = max(size.x, size.y) * s
 sc = bpy.context.scene
-views = {"hero": (35, 0.30), "side": (90, 0.18), "back": (155, 0.30)}
-for name, (az, el) in views.items():
+CAM_AZ = 30.0
+allv = {"hero": a.front, "side": a.front - 65, "back": a.front + 150, "front": a.front - 30, "probe0": 0, "probe90": 90, "probe180": 180, "probe270": 270}
+ob.rotation_mode = "XYZ"
+base_rot = ob.rotation_euler.z
+for name in a.views.split(","):
     for o in list(sc.objects):
         if o != ob: bpy.data.objects.remove(o)
-    d = max(L, h) * 2.35
-    cam = (math.sin(math.radians(az)) * d, -math.cos(math.radians(az)) * d, max(h * 0.5, d * el))
-    RP.studio((0, 0, h * 0.42), cam, lens=60, res=(a.res, a.res), samples=a.spp)
+    ob.rotation_euler.z = base_rot + math.radians(CAM_AZ - allv[name])
+    d = max(L, h) * a.dist
+    el = 0.30 if a.kind == "car" else 0.22
+    cam = (math.sin(math.radians(CAM_AZ)) * d, -math.cos(math.radians(CAM_AZ)) * d, max(h * 0.55, d * el))
+    RP.studio((0, 0, h * (0.35 if a.kind == "car" else 0.48)), cam, lens=60, res=(a.res, a.res), samples=a.spp)
     for o in sc.objects:
         if o.type == "LIGHT" and abs(o.data.energy - 950) < 1: o.data.energy = 720
     hdri_world(sc)
